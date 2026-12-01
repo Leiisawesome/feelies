@@ -39687,6 +39687,88 @@ OWNER:       campaign 15.
                  c7548a4f78f82f060edad2f143ce565d8ca17c21,
                  ledger this commit. No src/ or
                  tests/ edit. Plan row at line 34.
+                 Recovery evidence observed
+                 2026-12-01. The pending fields
+                 above describe the original
+                 EXEC session; the following
+                 stamp records the post-merge
+                 closeout.
+                 The original A2 expectation of
+                 four commits was incorrect:
+                 base-to-step includes the four
+                 above; base-to-merge includes
+                 those four plus the merge
+                 commit. Step and merge trees
+                 are identical.
+                 Freeze tag 14e-setup-base,
+                 object
+                 e0bd85a0f53fa87e779539236c5bf0de1ab99889,
+                 target
+                 7bc3d21a113971d582f8342d313ae41f8f8c5989,
+                 tagger 2026-12-01T02:16:21Z,
+                 annotation: Campaign 14E setup
+                 baseline (D-262).
+  CI:            PR-head run 45947309996, check
+                 job 140334857366, success at
+                 f0e9600f7f97f1c5e30c07108fdb8d43be05e980
+                 (check 745 s). Tests 5503 passed
+                 in 651.78s; determinism 148
+                 passed in 7.79s. Delayed
+                 merge-head run 46554704514,
+                 attempt 1, check job
+                 142326730617, a pull_request run
+                 through draft integration
+                 PR #323, created
+                 2026-12-01T01:36:41Z, success at
+                 7bc3d21a113971d582f8342d313ae41f8f8c5989
+                 (check 1026 s). Tests 5503
+                 passed in 924.61s; determinism
+                 148 passed in 11.09s. Both
+                 runs: required jobs succeeded;
+                 reference battery (real) was
+                 skipped. The later
+                 workflow_dispatch runs were not
+                 substituted for a qualifying
+                 check job. The original A3 did
+                 not obtain a qualifying
+                 merge-head run. A4 was
+                 unavailable then; it was
+                 evaluated on 2026-12-01.
+  MERGE:         RESULT SHA
+                 7bc3d21a113971d582f8342d313ae41f8f8c5989,
+                 parents
+                 d26fd6ea7174bb72479edcf33a602d04f2fc9a07
+                 and
+                 f0e9600f7f97f1c5e30c07108fdb8d43be05e980,
+                 tree
+                 e4114e3b8353e924d7d506ae61434f4fd10cc170
+                 = step tree. PR #322 merged
+                 into arch/exec. Merged
+                 2026-11-27T05:58:37Z. Original
+                 T-16-M report: Cursor Bugbot
+                 completed success; no review
+                 findings or threads on PR #322.
+                 PR #323
+                 check 142326758238 completed
+                 success, no issues:
+                 annotations, reviews, issue
+                 comments, review comments,
+                 review threads and unresolved
+                 threads all zero.
+  CI WATCH:      Evaluated 2026-12-01. PR-head
+                 745 s, ratio 651.78 / 7.79 =
+                 83.66880616174583; delayed
+                 merge-head 1026 s, ratio
+                 924.61 / 11.09 =
+                 83.37330928764653. Two-run
+                 geometric mean approximately
+                 83.52092704137915. Mean above
+                 86.66: false. Either check
+                 duration above 1350 s: false.
+                 Watch did not fire. The
+                 original prompt's 1215-second
+                 figure was incorrect; D-256 and
+                 contract v8 prescribe 1350 s.
 
 ## CAMPAIGN CLOSE  Phase 14 position engine
 
