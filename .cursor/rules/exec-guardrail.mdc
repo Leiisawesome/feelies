@@ -1,34 +1,53 @@
 ---
-description: Phase-14 standing contract (position engine, backtest only). Binds every Cursor session in this repo until campaign 14E's contract replaces it. Version 8 (P-99c1, D-255).
+description: Campaign 14E standing contract (calibration and evaluation, backtest only). Binds every Cursor session in this repo until its own rung replaces it. Version 9 (T-17, D-264).
 alwaysApply: true
 ---
 
-# Phase-14 standing contract
+# Campaign 14E standing contract
 
 The operator (Lei) decides. Claude designs and gates. Cursor executes and reports.
 Each prompt carries only what is new; this file holds what is fixed. It changes
-only through its own rung, and stays in force until campaign 14E's contract replaces it (D-255).
+only through its own rung (D-260, D-264). Version 8 (phase 14) is superseded.
 docs/architecture/target/prompts/exec/X0_CORE_EXEC.md and
-docs/architecture/target/EXEC-RUNBOOK.md are phase 7 and do not bind phase 14.
+docs/architecture/target/EXEC-RUNBOOK.md are phase 7 and do not bind 14E.
+docs/architecture/target/out/phase14_position_engine.md is the closed phase-14
+plan: reference only.
 The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
 
 ## Where things are
-- Plan: docs/architecture/target/out/phase14_position_engine.md
+- Repository root: D:/dev/feelies (D-263). Integration branch arch/exec;
+  protected branch main. Standing integration PR #323 (draft, arch/exec -> main).
+- Plan: docs/architecture/target/out/phase14e_calibration.md
   (ladder columns: Rung | Stage | Lands | Gate | Parity)
-- Ledger: docs/architecture/target/out/exec/LEDGER.md
+- Ledger: docs/architecture/target/out/exec/LEDGER_14E.md from T-18 (D-260).
 - Decisions: docs/architecture/target/position_engine/decisions.md. New entries
-  are prose, "D-<n> — <title>", after the last prose entry.
+  are prose blocks "BEGIN D-<n>" ... "END D-<n>", after the last END line and
+  before "### D-66 pre-registered prediction".
+- Bar: docs/architecture/target/position_engine/evaluation.md section 4.
 - Spec: contracts.md, battery.md, assumptions.md in
   docs/architecture/target/position_engine/. The stage letter is stage.txt.
 - Captures: docs/architecture/target/out/exec/baseline_pre-<id>.json and
   baseline_post-<id>.json
+- Event cache: C:/Users/cheng.lei/.feelies/cache (outside the repository).
+  Probes and long-run logs: %USERPROFILE%\feelies-probes\<id>\.
+
+## Environment (F-C16-11, F-C16-12)
+- Build: uv sync --all-extras --locked --python 3.12
+- Check before any run: .venv\Scripts\python.exe reports Python 3.12, and
+  .venv\Scripts\pytest.exe exists. A missing launcher is rebuilt with
+  uv sync --all-extras --locked --python 3.12 --reinstall-package <name>.
+- Never use a pytest or python found on PATH outside .venv.
+- Temp on the repository's drive: every command that runs pytest, and every
+  long-run script, first sets $env:TMP='D:\dev\tmp' and $env:TEMP='D:\dev\tmp'
+  (D:\dev\tmp exists; it is outside the repository).
 
 ## Never
 - Push to main, use --admin, or bypass a required check (check (ubuntu-latest),
   parity oracle).
-- Commit anywhere but exec/<id>, except the ledger commit on arch/exec after a
-  merge the operator approved. PRs are drafts against arch/exec;
-  gh pr ready runs only in the merge session, after the checks.
+- Commit anywhere but exec/<id>, except the ledger stamp commit on arch/exec
+  after a merge the operator approved, issued from the Claude chat (D-263).
+  PRs are drafts against arch/exec; gh pr ready runs only in the merge session,
+  after the gates.
 - Squash or rebase a merge. Merges are merge commits, on the operator's go.
 - Change the remote configuration.
 - Run broker or network tests (FEELIES_BROKER_TESTS, FEELIES_NETWORK_TESTS);
@@ -37,15 +56,22 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
 - Fetch data. Caches are local and fail closed
   (FEELIES_REQUIRE_BASELINE_CACHE=1); a miss is a STOP. Do not touch
   ~/.feelies/cache or GitHub caches.
-- Dispatch CI unless the prompt says "OPERATOR: real-data CI dispatch —
-  AUTHORISED". The default is NOT AUTHORISED. The nightly dispatcher on main
-  passes no allow_fetch and is the only standing dispatch.
+- Read or fetch any session dated 2026-07-23 to 2026-10-30 (embargo and
+  out-of-sample, D-259) unless the prompt says "OPERATOR: out-of-sample fetch -
+  AUTHORISED (D-<n>)". In-sample day lists are generated from the cache
+  manifests (ingestion_health HEALTHY and event_count > 0), never hand-picked.
+- Dispatch CI unless the prompt says "OPERATOR: real-data CI dispatch -
+  AUTHORISED". The default is NOT AUTHORISED. Standing exception (D-264): the
+  nightly dispatcher on main runs ci.yml on arch/exec without allow_fetch; its
+  reference battery (real) reads cached sessions only. A change of the event
+  cache key needs one operator-authorised dispatch on main with allow_fetch=true
+  (D-258).
 - Run scripts/rebaseline_parity_hashes.py.
 - Move a pinned value without an operator D-entry giving the exact old and new
   values. That change is its own commit touching only that constant, and must
   reproduce the approved value exactly. Any other pin move is a STOP.
 
-## Commands (PowerShell, repo root)
+## Commands (PowerShell, repository root)
 - Hot-path profile, after any src edit and before every capture (gitignored):
   uv run python tools/arch/perfmeasure.py --mode profile
 - Capture: uv run python tools/exec/baseline.py capture --label pre-<id>
@@ -78,8 +104,8 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
   session. A read-only session never becomes an execute session.
 - Before acting, restate FILES, blast radius and prediction from the prompt.
   If they differ from the plan, STOP.
-- Commit order on exec/<id>: spec (plan row, D-entries, prediction) →
-  fail-first test → change → baselines → ledger.
+- Commit order on exec/<id>: spec (plan row, D-entries, prediction) ->
+  fail-first test -> change -> baselines -> ledger.
 - The prediction is committed in the spec commit (the plan row's Parity cell;
   a pre-registered prediction section in decisions.md when the rung moves
   anything), before the pre capture, and is never edited. An unpredicted
@@ -97,6 +123,10 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
 - A new test that touches a process cache, environment variable or module
   state passes after its cache-populating neighbours in one process and under
   -n 4.
+- Configuration counter N (evaluation.md section 4): every backtest
+  configuration run on 14E data is listed in its rung's ledger entry by config
+  hash, and the plan's counter N is raised in the same rung. An uncounted run
+  is a STOP.
 - Prototype diffs: git diff --binary --output=<file>, stored in
   %USERPROFILE%\feelies-probes\, applied byte-identically, verified by
   byte-compare in a clean worktree.
@@ -105,11 +135,12 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
 - Long runs (D-247). The hot-path profile refresh, a capture, the prepush
   gate, -n 4, and any command expected to run over 5 minutes or of unknown
   length run detached. <runs> is %USERPROFILE%\feelies-probes\<id>\runs.
-  Write <runs>\<tag>.ps1 as two lines, with <runs> expanded:
+  Write <runs>\<tag>.ps1 as three lines, with <runs> expanded:
+    $env:TMP='D:\dev\tmp'; $env:TEMP='D:\dev\tmp'
     <command> *> "<runs>\<tag>.log"
     $LASTEXITCODE | Out-File -Encoding ascii "<runs>\<tag>.exit"
   Start it with Start-Process powershell -WindowStyle Hidden -PassThru
-  -WorkingDirectory <repo root> -ArgumentList '-ExecutionPolicy','Bypass',
+  -WorkingDirectory <repository root> -ArgumentList '-ExecutionPolicy','Bypass',
   '-File','<runs>\<tag>.ps1', and print the PID and launch time. Poll with
   separate short commands, each waiting at most 5 minutes, until
   <tag>.exit exists; then print the exit code and the log's last 20 lines.
@@ -145,14 +176,27 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
   diff and the rollback, wait for an explicit go; silence is no-go. A pinned
   value, order submission, ExecutionBackend or a safety control is
   platform-wide whatever the plan says.
+- Stop at the step boundary. Do not begin the next step.
+
+## Merge
+- Gates on the PR head, all required; any FAIL stops before gh pr ready:
+  G1 the pull_request CI run: every job success except reference battery
+  (real), skipped.
+  G2 Cursor Bugbot completed success. Neutral is a FAIL: it reports earlier
+  findings still unresolved.
+  G3 no review, issue comment or review comment by anyone but the operator.
+  G4 check (ubuntu-latest) at most 1350 s.
+  G5 unresolved review threads 0.
 - Automated review (Bugbot) is read only after CI completes. Each finding is
   fixed in the rung or recorded with a destination rung. The merge stops on
   any finding without one.
-- Stop at the step boundary. Do not begin the next step.
-- CI watch (D-209, D-248). Every merge report prints the check job's seconds
-  and the ratio Tests / Determinism for the PR-head run and for the merge
-  run, each from pytest's final summary line in that check job's log, and
-  the geometric mean of the two ratios. A mean above 86.66, or a check job
+- The merge run is the pull_request run through PR #323 whose headSha is the
+  merge commit (D-263). A merge commit is ahead of its base by the branch's
+  commit count plus one.
+- CI watch (D-209, D-248, D-256). Every merge report prints the check job's
+  seconds and the ratio Tests / Determinism for the PR-head run and for the
+  merge run, each from pytest's final summary line in that check job's log,
+  and the geometric mean of the two ratios. A mean above 86.66, or a check job
   above 90% of the check job's timeout-minutes (1350 s at 25), fires: the
   merge proceeds, and the next code rung waits on a tooling census. 86.66
   moves only by an operator D-entry.
@@ -174,6 +218,14 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
 - A file:line holds only at the commit it was read at.
 - Keep a report to one message. If it will not fit, stop at a block boundary
   and say where.
+- Long lists and registers are written to files under
+  %USERPROFILE%\feelies-probes\<id>\; the report prints counts and hashes.
 - PowerShell: set [Console]::OutputEncoding to UTF-8 before reading non-ASCII
   output; use git --no-pager; write "${ref}:path", never "$ref:path"; check
   that marker expressions reach pytest intact.
+- PowerShell: check $LASTEXITCODE after every state-changing git or gh call;
+  verify a remote operation by a read (git ls-remote, gh api), never by an exit
+  code or a redirected log; single-quote revisions containing braces; wrap
+  native command output in parentheses before a PowerShell operator; run tools
+  that print progress to stderr through cmd /c when their exit code matters;
+  never pass jq filters containing double quotes.

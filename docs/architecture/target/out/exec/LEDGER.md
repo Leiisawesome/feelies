@@ -39770,6 +39770,247 @@ OWNER:       campaign 15.
                  figure was incorrect; D-256 and
                  contract v8 prescribe 1350 s.
 
+## T-17 Contract version 9 (D-264) and D-263
+
+  VERDICT:       passed
+  DECISIONS:     D-263, D-264.
+                 Prediction not amended.
+  E0:            none, docs only.
+  TREE:          git diff --stat
+                 160da07dec5800d87a6a237897f9528a9d43b241..HEAD,
+                 before this ledger commit:
+                  .cursor/rules/exec-guardrail.mdc                   |  98 +++++++++++++----
+                  .../target/out/exec/baseline_post-T-17.json        | 117 +++++++++++++++++++++
+                  .../target/out/exec/baseline_pre-T-17.json         | 117 +++++++++++++++++++++
+                  .../target/out/phase14e_calibration.md             |   4 +-
+                  .../target/position_engine/decisions.md            |  72 +++++++++++++
+                  5 files changed, 382 insertions(+), 26 deletions(-)
+  SPEC:          9b4d0902d1f44152204fa0ae93d563d37f5a8b18.
+                 D-263, D-264, prediction in D-264.
+  TEST:          none.
+  IMPL:          none.
+  REPORT:        none.
+  BASE:          73b78842e423c5b6c5f829b0b874c82588ce67dc.
+                 pre baseline_pre-T-17.json on
+                 9b4d0902d1f44152204fa0ae93d563d37f5a8b18,
+                 captured_at
+                 2026-12-02T03:05:37.745723+00:00,
+                 git.dirty false, porcelain [],
+                 PID 33020, launched
+                 2026-12-02T11:05:37+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5523 passed, 0 failed, 44
+                 skipped, exit 0 (5523 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 1987.72s (0:33:07));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 12.42s); parity 64 constants
+                 across 25 modules; fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1. Evidence: alphaleak n 0;
+                 available True; n_cycles 1,
+                 n_edges 718, n_modules 209;
+                 public_symbols 641, total_files
+                 260, total_sloc 51019. SHA256
+                 after the move, before the
+                 restore, and after the restore:
+                 7BA1AF407DE9F0D964D29FF15B1134C308F13ECFAB3FACDCA367F314CE24EA42.
+                 The before-move hash command
+                 failed before reading the file;
+                 the move then completed. Those
+                 three recorded hashes match.
+                 post baseline_post-T-17.json on
+                 2826195ad96cfa755dbb4bff54e58ab5b90e8d46,
+                 captured_at
+                 2026-12-02T03:43:47.357029+00:00,
+                 git.dirty false, porcelain [],
+                 PID 40736, launched
+                 2026-12-02T11:43:46+08:00,
+                 exit 0, BASELINE GREEN.
+                 SHA256
+                 60727165b1185f4aee00be364c7a68039d4933c2dbde0620689681f30fcd4c4c.
+                 Full 5523 passed, 0 failed,
+                 44 skipped, exit 0 (5523 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 1963.87s (0:32:43));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 8.75s); same fingerprint, files 1.
+                 Evidence: alphaleak n 0; available
+                 True; n_cycles 1, n_edges 718,
+                 n_modules 209; public_symbols 641,
+                 total_files 260, total_sloc 51019.
+                 compare parity-only, exit 0:
+                 constants 64 -> 64, changed 0.
+                 VERDICT: parity HOLDS -- no
+                 constant moved. JSON field diff
+                 count 0 after skipping identity
+                 and elapsed time: captured_at,
+                 label, git.sha, and the seconds
+                 in tests.tail and
+                 determinism.tail. Count text in
+                 both tails matches, including
+                 2 xfailed and determinism
+                 148 passed, 1 warning. Predicted
+                 full suite 5523 passed, 0 failed,
+                 44 skipped, 2 xfailed | actual
+                 pre and post as above | MATCH.
+                 Predicted prepush 5503 passed,
+                 5 skipped, 60 deselected,
+                 1 xfailed | actual 5503 passed,
+                 5 skipped, 60 deselected,
+                 1 xfailed, 49 warnings in
+                 1317.29s (0:21:57) | MATCH.
+                 Predicted -n 4 5503 | actual
+                 5503 passed, 5 skipped,
+                 1 xfailed, 53 warnings in
+                 688.72s (0:11:28) (xdist printed
+                 no deselected count) | MATCH.
+                 Holds, each MATCH: determinism
+                 148; parity 64, changed 0;
+                 fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1; total_files 260;
+                 n_modules 209; n_edges 718;
+                 public_symbols 641; total_sloc
+                 51019; n_cycles 1; alphaleak 0;
+                 mypy 260 source files
+                 (Success: no issues found in 260
+                 source files); lint-imports
+                 2 kept, 0 broken (Contracts: 2
+                 kept, 0 broken.); ruff format
+                 826 files (826 files already
+                 formatted); universe 1 passed
+                 (PYTHONHASHSEED 0; 1 passed in
+                 128.67s (0:02:08)); tests/docs
+                 107 (107 passed, 1 warning in
+                 0.31s). Every other measured
+                 field of the two captures holds;
+                 the skipped JSON paths are label,
+                 captured_at, git.sha, and elapsed
+                 seconds in the two tails.
+  GATES:         Preflight P1: D:/dev/feelies,
+                 arch/exec at
+                 160da07dec5800d87a6a237897f9528a9d43b241,
+                 porcelain 0, exec/T-17 absent.
+                 P2: Python 3.12.13; pytest.exe
+                 exists; D:\dev\tmp exists;
+                 live_count 0. P3: readers of
+                 exec-guardrail under tests/,
+                 tools/, scripts/, .github/:
+                 count 0. P4: END D-262 line
+                 2250; ### D-66 line 2252;
+                 D-263 count 0; contract blob
+                 b52e40192c0fbf96663c42832774d0cf4a43b5cd,
+                 179 lines; plan 55 lines, Open
+                 lines 45 and 46, carried line 55.
+                 P5: exec/T-17 at that HEAD.
+                 After SPEC: BEGIN D-263 2252;
+                 END D-263 2279; BEGIN D-264
+                 2281; END D-264 2322; ### D-66
+                 at 2324. Contract version 9:
+                 231 lines, SHA256
+                 3b55e18049a24888b0f5ccb55764747f6e71b6f62bb051ed90b527f9aef7bada,
+                 bytes > 127: 0. Plan 53 lines.
+                 Profile before pre capture,
+                 PID 24360, launched
+                 2026-12-02T11:04:16+08:00,
+                 exit 0. Pre capture PID 33020,
+                 launched
+                 2026-12-02T11:05:37+08:00,
+                 exit 0, BASELINE GREEN.
+                 Profile before post capture,
+                 PID 39868, launched
+                 2026-12-02T11:42:21+08:00,
+                 exit 0. Post capture PID 40736,
+                 launched
+                 2026-12-02T11:43:46+08:00,
+                 exit 0, BASELINE GREEN.
+                 Prepush PID 29764, launched
+                 2026-12-02T12:18:52+08:00,
+                 exit 0. ruff check All checks
+                 passed!; ruff format 826 files
+                 already formatted; mypy Success:
+                 no issues found in 260 source
+                 files; lint-imports Contracts:
+                 2 kept, 0 broken. 5503 passed,
+                 5 skipped, 60 deselected,
+                 1 xfailed, 49 warnings in
+                 1317.29s (0:21:57). prepush: ok
+                 (ruff check, ruff format, mypy,
+                 lint-imports, pytest). -n 4
+                 PID 13760, launched
+                 2026-12-02T12:42:00+08:00,
+                 exit 0. The process command line
+                 was: pytest -m "not functional and not paper_rth and not battery_real and not universe_check" -q -n 4
+                 5503 passed, 5 skipped,
+                 1 xfailed, 53 warnings in
+                 688.72s (0:11:28). Universe
+                 PYTHONHASHSEED 0, PID 26092,
+                 launched
+                 2026-12-02T12:53:46+08:00,
+                 exit 0, 1 passed in 128.67s
+                 (0:02:08). tests/docs PID 24424,
+                 launched
+                 2026-12-02T12:56:13+08:00,
+                 exit 0: 107 passed, 1 warning
+                 in 0.31s.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         not filled.
+  BUGBOT:        not read. CI has not completed.
+  CI WATCH:      not run.
+  DEVIATIONS:    The first issue of T-17 (SPEC
+                 4d4aa2df, local only, deleted)
+                 took a pre capture that was
+                 BASELINE RED (5521 passed,
+                 2 failed: F-C16-12), SHA256
+                 E8E1F07124349FA0F472868C0EB1E02A39DA99E3CCD508F6F2818E07B5B40EFE,
+                 archived in
+                 %USERPROFILE%\feelies-probes\T-17\runs.
+                 This issue's pre JSON was moved
+                 to runs2 and restored before
+                 the BASE commit. SHA256 after
+                 the move, before the restore,
+                 and after the restore:
+                 7BA1AF407DE9F0D964D29FF15B1134C308F13ECFAB3FACDCA367F314CE24EA42.
+                 The before-move reader failed
+                 on quoting and did not open the
+                 file. git.dirty false on both
+                 captures. No discarded capture
+                 this issue.
+  STANDING:      contract version 9 (D-264),
+                 written this rung. Version 8
+                 bound the session until the
+                 file was replaced.
+  EVIDENCE:      total_files 260; n_modules 209;
+                 n_edges 718; public_symbols 641;
+                 total_sloc 51019; n_cycles 1;
+                 alphaleak 0.
+  FINDINGS:      F-C16-6:  repository under OneDrive. Closed by D-263 (moved to D:/dev/feelies).
+                 F-C16-7:  nightly real battery. Closed by D-264 (standing cache-only CI
+                 authorisation).
+                 F-C16-8:  no merge run on arch/exec after PR #249 merged. Closed by D-263
+                 (PR #323).
+                 F-C16-9:  ledger stamp 160da07d pushed from a session the chat did not
+                 issue. RECORD (D-263).
+                 F-C16-10: three files in the old checkout held pre-phase-14 content.
+                 Closed by D-263.
+                 F-C16-11: contract named no environment command; the venv picked Python
+                 3.13 and a pytest launcher was missing. Closed by D-264.
+                 F-C16-12: test_p40_rail.py uses os.path.relpath across drives (temp on C:,
+                 repository on D:). OPEN, carried to 14E; mitigated by TMP/TEMP on
+                 D:\dev\tmp (D-264).
+  NOTES:         commits in order: SPEC
+                 9b4d0902d1f44152204fa0ae93d563d37f5a8b18,
+                 DOCS
+                 2826195ad96cfa755dbb4bff54e58ab5b90e8d46,
+                 BASE
+                 73b78842e423c5b6c5f829b0b874c82588ce67dc,
+                 ledger this commit. No src/ or
+                 tests/ edit.
+
 ## CAMPAIGN CLOSE  Phase 14 position engine
 
   DATE:          2026-11-25
