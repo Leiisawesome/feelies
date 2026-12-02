@@ -42,8 +42,6 @@ Rows after T-18 are added by plan amendment once stage-1 design fixes them.
 - delta, the alpha and configuration set under evaluation, and the counter N
   (before any out-of-sample read).
 - Out-of-sample fetch authorisation (D-259).
-- Repository location outside OneDrive (F-C16-6).
-- Nightly dispatch that runs reference battery (real) (F-C16-7).
 - Local PYTHONHASHSEED; exposure-cap policy including in-flight orders (F-P23g-9,
   F-P23g-13, F-P23b2-18); default fill-report latency; maker adverse-selection
   calibration; feelies-probes disk use.
@@ -52,4 +50,4 @@ Rows after T-18 are added by plan amendment once stage-1 design fixes them.
 ## Carried into 14E
 
 F-P13, F-P23c-f, F-P23c-g, F-P23c-l, F-P23c-m, F-P23e-8, F-P23e-9, F-P23f-9,
-F-P99a-1, F-P99b-2 (P-99c register, D-255); F-C16-1 (D-257).
+F-P99a-1, F-P99b-2 (P-99c register, D-255); F-C16-1 (D-257); F-C16-12 (D-264).
