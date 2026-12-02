@@ -2249,6 +2249,78 @@ tests/docs 107; and every other field of the baseline capture.
 Mechanism: docs text only; no code path reads these entries.
 END D-262
 
+BEGIN D-263
+D-263 - Post-T-16 dispositions; repository moved out of OneDrive
+
+Decided by the operator, 2026-12-02 (chat 16).
+(a) 160da07dec5800d87a6a237897f9528a9d43b241 ("T-16: record delayed merge
+verification and freeze tag", direct to arch/exec, 2026-12-01) is accepted as
+T-16's merge stamp after review in chat 16: T-16 merged 7bc3d21a (PR #322); CI
+watch head 745 s ratio 83.67, merge leg run 46554704514 via PR #323 1026 s ratio
+83.37, mean 83.52, not fired; freeze tag 14e-setup-base (object e0bd85a0) at
+7bc3d21a.
+(b) PR #323 (draft, arch/exec -> main, "Campaign 14E integration") is the
+standing integration PR; merge runs on arch/exec are its pull_request runs.
+F-C16-8 closed.
+(c) F-C16-9 (RECORD): a ledger stamp was pushed to arch/exec from a session the
+chat did not issue. Rule: stamp commits are issued only from the Claude chat.
+(d) F-C16-10 closed: three files in the old checkout (pyproject.toml,
+src/feelies/kernel/orchestrator.py, uv.lock) held pre-phase-14 content not made
+by anyone in the loop; the diff was archived
+(%USERPROFILE%\feelies-probes\C16-7\local_dirt.diff, SHA256
+9B5438B3CAB972748BC66B6F7A15C7A839908082C62B6B96786AA481DB7030C3) and the files
+restored.
+(e) The repository moved to D:/dev/feelies: fresh clone of arch/exec at 160da07d;
+local-only refs restored from a bundle (SHA256
+D43771F1F409A21E8D83CFA2B90331C5ADFF2B9705A6F45E9D42D23B196FC99E), stash kept as
+branch archive/stash-codebase-optimization; environment Python 3.12.13, 50
+packages identical (name==version) to the old environment; determinism 148
+passed. The OneDrive copy is kept untouched until T-17 merges. F-C16-6 closed.
+END D-263
+
+BEGIN D-264
+D-264 - Contract version 9; nightly real battery; temp on the repository's drive
+
+Decided by the operator, 2026-12-02 (chat 16).
+- .cursor/rules/exec-guardrail.mdc version 9 replaces version 8 (D-255). It adds:
+  the repository root and integration PR (D-263); the environment build and check
+  (F-C16-11); temp on the repository's drive (F-C16-12); the out-of-sample read
+  barrier and generated in-sample lists (D-259); the main event-cache rule
+  (D-258); stamps from the chat only (D-263); the configuration counter N
+  (evaluation.md section 4); merge gates G1-G5 (Bugbot neutral is a fail); the
+  merge run via PR #323; PowerShell rules from chat 16. Thresholds, the rollover
+  limit and the never-list otherwise carry over. Written in ASCII.
+- F-C16-7 closed: the nightly dispatcher on main runs ci.yml on arch/exec without
+  allow_fetch; its reference battery (real) reads cached sessions only. This is a
+  standing CI authorisation; it authorises no data fetch.
+- F-C16-11 closed by the Environment section.
+- F-C16-12 (OPEN): tests/conformance/test_p40_rail.py builds a path with
+  os.path.relpath from pytest's temp directory to configs/bt_app.yaml, which
+  raises when they are on different drives (test_t2_negative_slippage_ticks,
+  test_t2_negative_dwell_ns). Mitigated by TMP and TEMP set to D:\dev\tmp for
+  every run (probe: 2 failed without, 2 passed with). The test fix is a later
+  code rung.
+- Deviation: the first issue of T-17 (SPEC 4d4aa2df, local only, deleted) took a
+  pre capture that was BASELINE RED (5521 passed, 2 failed: F-C16-12), SHA256
+  E8E1F07124349FA0F472868C0EB1E02A39DA99E3CCD508F6F2818E07B5B40EFE, archived in
+  %USERPROFILE%\feelies-probes\T-17\runs. This entry was amended before the second
+  issue ran.
+Pre-registered prediction (T-17), against the pre capture:
+Changes: none in the baseline. Files: decisions.md (D-263, D-264), the contract
+(version 9), the 14E plan (two Open lines removed; F-C16-12 carried), LEDGER.md
+(the T-17 entry), two new captures.
+Holds: full suite 5523 passed, 0 failed, 44 skipped, 2 xfailed; prepush 5503
+passed, 5 skipped, 60 deselected, 1 xfailed; -n 4 5503; determinism 148;
+parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 826 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; and every other field of the baseline capture.
+Mechanism: docs text only; no code path reads these files (P3). Every run sets
+TMP and TEMP to D:\dev\tmp.
+END D-264
+
 ### D-66 pre-registered prediction
 
 ```
