@@ -40010,6 +40010,56 @@ OWNER:       campaign 15.
                  73b78842e423c5b6c5f829b0b874c82588ce67dc,
                  ledger this commit. No src/ or
                  tests/ edit.
+                 Post-merge stamp 2026-12-03
+                 (chat 17), issued from the
+                 Claude chat under contract
+                 line 47 (D-263). The pending
+                 fields above describe the
+                 original EXEC session; the
+                 following stamp records the
+                 post-merge closeout. Values
+                 are copied from chat-16
+                 reports carried in the
+                 chat-17 handoff. The chat-17
+                 census corrections (exec/T-16
+                 and exec/T-17 branches found
+                 and deleted by the operator;
+                 clone fast-forwarded to this
+                 merge) are recorded at T-18
+                 as D-265.
+  CI:            PR-head run 46814442913,
+                 success at
+                 2c049e9411892e9319197483f7b5de26631f31d4
+                 (check 943 s). Tests 829.49 s;
+                 determinism 9.77 s. Merge-head
+                 run 46816666650, a pull_request
+                 run through draft integration PR
+                 #323, success at
+                 9445f7ffe6bd70d22883fcb63df3b9d532f437c6
+                 (check 730 s). Tests 635.75 s;
+                 determinism 7.93 s. No dispatch.
+  MERGE:         RESULT SHA
+                 9445f7ffe6bd70d22883fcb63df3b9d532f437c6,
+                 parents
+                 160da07dec5800d87a6a237897f9528a9d43b241
+                 and
+                 2c049e9411892e9319197483f7b5de26631f31d4,
+                 tree
+                 e324030f01ba71653693851c6a63e364bdc649f0
+                 = step tree. PR #324 merged
+                 into arch/exec
+                 2026-12-02T05:22:37Z. Cursor
+                 Bugbot success on both runs.
+  CI WATCH:      PR-head 943 s, ratio
+                 829.49 / 9.77 =
+                 84.90174002047084; merge-head
+                 730 s, ratio 635.75 / 7.93 =
+                 80.1702395964691. Mean
+                 82.50207778958223. Mean above
+                 86.66: false. Either check
+                 duration above 1350 s: false
+                 (943 s, 730 s).
+                 Watch did not fire.
 
 ## CAMPAIGN CLOSE  Phase 14 position engine
 
