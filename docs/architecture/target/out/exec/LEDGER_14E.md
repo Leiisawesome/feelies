@@ -204,4 +204,66 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  37b7f575d452d5eb20964406acd7ed9d79443169,
                  ledger this commit. No src/ or
                  tests/ edit. No push.
+                 Post-merge stamp 2026-12-03
+                 (chat 17), issued from the
+                 Claude chat under contract
+                 line 47 (D-263). The pending
+                 fields above describe the
+                 original EXEC session; the
+                 following stamp records the
+                 post-merge closeout.
+                 exec/T-18 deleted local and
+                 remote by the operator after
+                 the merge. Clarification of
+                 BASE: the parity-only
+                 compare's differing JSON leaf
+                 paths are captured_at,
+                 determinism.tail, git.sha,
+                 label, tests.tail (5); the
+                 phrase 'JSON field diff count
+                 2, both tails' counts
+                 determinism.tail and
+                 tests.tail, the two tail
+                 leaves among these paths.
+  CI:            PR-head run 47042527626,
+                 success at
+                 cb7744460e5aa2004f7df786d9b211264fe6df9c
+                 (check 1039 s). Tests 928.71 s;
+                 determinism 11.25 s. Merge-head
+                 run 47046415166, a pull_request
+                 run through draft integration PR
+                 #323, success at
+                 0b508a50efb0c7a72efc3b1bd864cfdbfc20af68
+                 (check 718 s). Tests 630.42 s;
+                 determinism 7.54 s. Both runs:
+                 required jobs succeeded;
+                 reference battery (real)
+                 skipped. No dispatch.
+  MERGE:         RESULT SHA
+                 0b508a50efb0c7a72efc3b1bd864cfdbfc20af68,
+                 parents
+                 01e9351c24a73944d3ad512171778a2a02439a49
+                 and
+                 cb7744460e5aa2004f7df786d9b211264fe6df9c,
+                 tree
+                 5a20c6347b11498672938ed80a2fea39da7d34b9
+                 = head tree. PR #325 merged
+                 into arch/exec
+                 2026-12-03T05:57:37Z by merge
+                 commit after gates G1-G5
+                 PASS. Cursor Bugbot completed
+                 success, no issues found;
+                 reviews 0, review comments 0,
+                 issue comments 0, review
+                 threads 0.
+  CI WATCH:      PR-head 1039 s, ratio
+                 928.71 / 11.25 =
+                 82.552; merge-head
+                 718 s, ratio 630.42 / 7.54 =
+                 83.61007957559681. Mean
+                 83.07935537258741. Mean above
+                 86.66: false. Either check
+                 duration above 1350 s: false
+                 (1039 s, 718 s).
+                 Watch did not fire.
 
