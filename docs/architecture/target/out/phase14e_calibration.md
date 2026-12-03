@@ -33,7 +33,7 @@ failure campaign 15 does not start: fix the engine or the calibration, never the
 |---|---|---|---|---|
 | T-16 | setup | DONE (merged 7bc3d21a113971d582f8342d313ae41f8f8c5989, PR #322). 14E state files (this plan, LEDGER_14E.md); D-258 to D-262: main event cache, data split, state, cleanup, setup decisions. Docs only. | operator | hold |
 | T-17 | setup | DONE (merged 9445f7ffe6bd70d22883fcb63df3b9d532f437c6, PR #324). Contract version 9 (D-260): 14E paths, fetch-authorisation rule, configuration counter N, main event-cache rule (D-258), repository-location decision (F-C16-6). | operator | hold |
-| T-18 | setup | open. Generated 14E findings register, seeded from the CARRIED-14E items, F-C16-1, F-C16-6 and F-C16-7. | operator | hold |
+| T-18 | setup | open. Generated 14E findings register (D-266), full register; carried set is the 10 P-99c CARRIED-14E items plus F-C16-1, F-C16-12 and F-P23b-c. | operator | hold |
 
 Rows after T-18 are added by plan amendment once stage-1 design fixes them.
 
@@ -45,9 +45,9 @@ Rows after T-18 are added by plan amendment once stage-1 design fixes them.
 - Local PYTHONHASHSEED; exposure-cap policy including in-flight orders (F-P23g-9,
   F-P23g-13, F-P23b2-18); default fill-report latency; maker adverse-selection
   calibration; feelies-probes disk use.
-- F-P23b-c (HIGH): check whether D-191 closed it.
+- F-P23b-c (HIGH): carried into 14E (D-266); entry order_id and drain RNG seed need a code census in stage 1.
 
 ## Carried into 14E
 
 F-P13, F-P23c-f, F-P23c-g, F-P23c-l, F-P23c-m, F-P23e-8, F-P23e-9, F-P23f-9,
-F-P99a-1, F-P99b-2 (P-99c register, D-255); F-C16-1 (D-257); F-C16-12 (D-264).
+F-P99a-1, F-P99b-2 (P-99c register, D-255); F-C16-1 (D-257); F-C16-12 (D-264); F-P23b-c (D-266).
