@@ -2321,6 +2321,77 @@ Mechanism: docs text only; no code path reads these files (P3). Every run sets
 TMP and TEMP to D:\dev\tmp.
 END D-264
 
+BEGIN D-265
+D-265 - Chat 17 confirming census: STATE corrections and exec branch cleanup
+
+Decided by the operator, 2026-12-03 (chat 17).
+- The chat-17 handoff said no exec/* branches remained. The census found
+  remote exec/T-16 at f0e9600f7f97f1c5e30c07108fdb8d43be05e980, remote
+  exec/T-17 at 2c049e9411892e9319197483f7b5de26631f31d4, and a local
+  exec/T-17; the D:/dev/feelies clone not fetched after the T-17 merge
+  (local arch/exec 160da07dec5800d87a6a237897f9528a9d43b241, checkout on
+  exec/T-17); and Cursor's workspace on the OneDrive checkout.
+- Evidence: census C17-A and C17-B (merge-base --is-ancestor f0e9600f and
+  2c049e94 into 9445f7ff both exit 0; merge tree equals step tree); GitHub
+  compare 9445f7ff...f0e9600f behind, ahead_by 0, behind_by 7;
+  9445f7ff...2c049e94 behind, ahead_by 0, behind_by 1.
+- Answer (a): delete all three. Done by the operator 2026-12-03: git branch
+  -d exec/T-17 exit 0; git push origin --delete exec/T-16 exec/T-17 exit 0;
+  fetch --prune exit 0; ls-remote refs/heads/exec/* no lines; local and
+  remote exec/* counts 0 and 0. Clone fast-forwarded 160da07d..9445f7ff
+  (ff-only, exit 0, porcelain 0). Cursor sessions open on D:\dev\feelies
+  only. Deleting the OneDrive checkout stays an open operator decision.
+- The T-17 stamp 01e9351c24a73944d3ad512171778a2a02439a49 was issued from
+  the chat (contract line 47); its PR #323 run 47021886418 succeeded.
+- Supersedes: none.
+END D-265
+
+BEGIN D-266
+D-266 - 14E findings register: method and dispositions
+
+Decided by the operator, 2026-12-03 (chat 17).
+- Method: P-14E_make_register.ps1 reads, at ref
+  01e9351c24a73944d3ad512171778a2a02439a49 via git show, the P-99c register
+  CSV (297 ids, D-255) and the sources after it: LEDGER.md from line 38973
+  to the end, and decisions.md from "BEGIN D-256" (line 2069) to the line
+  before "### D-66". It applies an explicit change list; each entry names a
+  file:line at that ref and a phrase the script checks is on that line (or
+  the next). It asserts that the ids scanned in those ranges equal the
+  change list's scanned ids, so no new id goes unlisted. Output: the full
+  register, every id with its P-99c and 14E disposition (option 2a),
+  written to %USERPROFILE%\feelies-probes\T-18\ and copied into
+  docs/architecture/target/out/exec/ with hashes recorded.
+- Changes: F-P96-3, F-P99b-4 BACKLOG -> CLOSED (D-256). F-T2-7, F-T2-10
+  OPERATOR-POLICY -> CLOSED (PR #249 merged to main). New: F-C16-1 and
+  F-C16-12 CARRIED-14E; F-C16-2 ACCEPTED; F-C16-9 RECORD; F-C16-3..8,
+  F-C16-10, F-C16-11 CLOSED.
+- F-P23b-c (HIGH) BACKLOG -> CARRIED-14E (option 1a). D-191 keys cell_id
+  and derived exit order ids only; F-P23b-c (LEDGER.md 31474-31477) is
+  entry order_id from the global sequence and a drain RNG seeded by it,
+  which D-191 does not address. Whether the code still does so is
+  unverified. A stage-1 code census settles it before any multi-symbol
+  result, since order ids from a global sequence would make a symbol's
+  fills depend on universe width.
+- Plan row 36 corrected: F-C16-6 and F-C16-7 closed at T-17 (LEDGER.md
+  39991-39992). The 14E carried set is the 10 P-99c CARRIED-14E ids plus
+  F-C16-1, F-C16-12 and F-P23b-c.
+Pre-registered prediction (T-18), against the pre capture:
+Changes: register counts CARRIED-14E 13, CARRIED-PAPER-LIVE 18,
+OPERATOR-POLICY 4, BACKLOG 23, ACCEPTED 21, CLOSED 68, RECORD 162, total 309.
+Scanned post-P-99c id set at 01e9351c = 16 ids, equal to the change list
+minus F-P23b-c. Files: the 8 above.
+Holds: full suite 5523 passed, 0 failed, 44 skipped, 2 xfailed; prepush 5503
+passed, 5 skipped, 60 deselected, 1 xfailed; -n 4 5503; determinism 148;
+parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 826 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; and every other field of the baseline capture.
+Mechanism: docs and a PowerShell script outside src/ and tests/; no code path
+or test reads them. Every run sets TMP and TEMP to D:\dev\tmp.
+END D-266
+
 ### D-66 pre-registered prediction
 
 ```
