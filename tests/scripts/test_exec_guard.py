@@ -29,6 +29,10 @@ _DENY = (
     "gh pr merge 325 --merge",
     "gh pr ready 325",
     "gh -R Leiisawesome/feelies pr merge 1",
+    "cmd /c git push origin exec/T-19",
+    'git "push" origin arch/exec',
+    'gh pr "merge" 326 --merge',
+    'powershell -NoProfile -Command "git push"',
 )
 
 _ALLOW = (
@@ -166,3 +170,14 @@ def test_missing_command(tmp_path: Path) -> None:
         name = Path(shell).name
         result = _run(shell, payload, tmp_path / f"{name}.log")
         assert result.returncode != 0, f"{name}: expected non-zero, stdout={result.stdout!r}"
+
+
+def test_log_unwritable(tmp_path: Path) -> None:
+    _require_guard()
+    log_dir = tmp_path / "logdir"
+    log_dir.mkdir()
+    for shell in _shells():
+        name = Path(shell).name
+        result = _run(shell, _payload("git status --porcelain"), log_dir)
+        permission = _permission(result, name)
+        assert permission == "allow", f"{name}: {permission!r}"
