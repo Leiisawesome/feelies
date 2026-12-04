@@ -2457,6 +2457,41 @@ Mechanism: a test file and a PowerShell hook outside src/; no production
 code path reads them. Every run sets TMP and TEMP to D:\dev\tmp.
 END D-267
 
+BEGIN D-268
+D-268 - T-19 Bugbot findings fixed in the rung
+Decided by the operator, 2026-12-04 (chat 17).
+- PR #326 merge gate T-19-M: G2 FAIL (Bugbot neutral, 2 findings), G3 FAIL
+  (cursor[bot] review), G5 FAIL (2 unresolved threads); G1 and G4 PASS
+  (run 47336968227, check 749 s, Tests 5528 passed, ratio 81.89).
+- B1 (High, thread 4800016243): quoted and wrapped forms bypassed the
+  start-anchored matcher; contract line 230's cmd /c advice makes the
+  wrapper form likely. Fix: match on the command with quotes and
+  backticks removed, anywhere in the string. Cost: a command whose text
+  contains the denied words in a message is denied (safe direction).
+- B2 (Medium, thread 4800016272): a logging error threw before the output
+  and failClosed blocked allowed commands. Fix: output first; logging in
+  try/catch that cannot change the decision.
+- Disposition: both fixed in T-19 (fixing commit named in the ledger and
+  on each thread); the candidate guard proven through the live runner
+  (probe H-P5) before it replaces .cursor/hooks/guard.ps1. Limits stay as
+  D-267: the hook sees only the command line; the never-list binds by
+  itself.
+- Supersedes: none.
+Pre-registered prediction (T-19 fix), against baseline_pre-T-19.json:
+Changes: full suite 5523 -> 5553 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5533 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5533; guard cases 25 -> 30.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; contract version 10 unchanged; hooks.json unchanged; every
+other field of the baseline capture.
+Mechanism: test and hook files outside src/; no production code path reads
+them.
+END D-268
+
 ### D-66 pre-registered prediction
 
 ```
