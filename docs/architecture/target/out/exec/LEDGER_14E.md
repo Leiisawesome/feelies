@@ -545,4 +545,166 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  05e906dadca7d2d7fbc84fcda4c3dd6c0382fd05,
                  ledger this commit. No src/ edit.
                  No push. No CI dispatch.
+  FIX (D-268):   Bugbot findings fixed in
+                 the rung. Prediction not
+                 amended.
+  BUGBOT:        B1 High, thread 4800016243,
+                 "Guard allows quoted and
+                 wrapped pushes".
+                 B2 Medium, thread
+                 4800016272, "Log failure
+                 blocks allowed commands".
+                 Fixing commit
+                 3d8c1033d434569725ab7611077c62f74a4a4008.
+  TESTS:         F2 fail-first, exit 1:
+                 5 failed, 25 passed,
+                 1 warning in 22.97s.
+                 Failed:
+                 tests/scripts/test_exec_guard.py::test_deny[cmd /c git push origin exec/T-19]
+                 tests/scripts/test_exec_guard.py::test_deny[git "push" origin arch/exec]
+                 tests/scripts/test_exec_guard.py::test_deny[gh pr "merge" 326 --merge]
+                 tests/scripts/test_exec_guard.py::test_deny[powershell -NoProfile -Command "git push"]
+                 tests/scripts/test_exec_guard.py::test_log_unwritable
+                 F5 in-session, exit 0:
+                 30 passed, 1 warning in
+                 24.58s.
+                 Hidden console tag guardfix,
+                 PID 28276, launched
+                 2026-12-04T21:22:31+08:00,
+                 exit 0. Code page lines:
+                 936
+                 Active code page: 936
+                 30 passed, 1 warning in
+                 24.01s.
+  H-P5:          operator-relayed evidence,
+                 not this session's output:
+                 Probe H-P5
+                 (D:\dev\hooks-probe, fresh
+                 window, 2026-12-04) proved
+                 this exact candidate through
+                 the live runner: sha256
+                 A7E956C6... matched;
+                 "echo HOOKPROBE-ALLOW" ran;
+                 "cmd /c git push hooks-sentinel-none HEAD"
+                 and
+                 'git "push" hooks-sentinel-none HEAD'
+                 blocked "Blocked by the 14E
+                 guard (D-267): git push";
+                 'gh pr "merge" 1' blocked
+                 "... pr merge";
+                 "git stash push -m x" and
+                 'git commit -m "T-19 spec"'
+                 ran; every log line
+                 ps=5.1.26100.9444, items=1,
+                 bom=no, command filled,
+                 decisions allow, allow,
+                 deny:git push, deny:git push,
+                 deny:pr merge, allow, allow,
+                 allow.
+  BASE:          3cdbad02eb8f415de8cee65654902862a27abac0.
+                 post
+                 baseline_post-T-19-fix.json
+                 on
+                 3d8c1033d434569725ab7611077c62f74a4a4008,
+                 captured_at
+                 2026-12-04T13:23:34.044485+00:00,
+                 git.dirty false, porcelain [],
+                 run tag post-T-19-fix,
+                 PID 22260, launched
+                 2026-12-04T21:23:33+08:00,
+                 exit 0, BASELINE GREEN.
+                 SHA256
+                 A843B2DB4247E77EE0BA7045F8E5E76294FE04C815547203F3494752D1972999.
+                 Full 5553 passed, 0 failed,
+                 44 skipped, exit 0 (5553 passed,
+                 44 skipped, 2 xfailed,
+                 49 warnings in 1672.61s
+                 (0:27:52)); determinism
+                 148 passed, 0 failed, exit 0
+                 (148 passed, 1 warning in
+                 9.39s); same fingerprint,
+                 files 1. Evidence unchanged.
+                 compare parity-only, exit 0:
+                 constants 64 -> 64, changed 0.
+                 VERDICT: parity HOLDS -- no
+                 constant moved. JSON paths that
+                 differ: captured_at,
+                 determinism.tail, git.sha,
+                 label, tests.passed, tests.tail
+                 (6).
+                 Predicted full suite
+                 5523 -> 5553 passed, 0 failed,
+                 44 skipped, 2 xfailed | actual
+                 as above | MATCH.
+                 Predicted prepush
+                 5503 -> 5533 passed, 5 skipped,
+                 60 deselected, 1 xfailed |
+                 actual 5533 passed, 5 skipped,
+                 60 deselected, 1 xfailed,
+                 49 warnings in 1047.85s
+                 (0:17:27) | MATCH.
+                 Predicted -n 4 5503 -> 5533 |
+                 actual 5533 passed, 5 skipped,
+                 1 xfailed, 53 warnings in
+                 827.03s (0:13:47) (xdist printed
+                 no deselected count) | MATCH.
+                 Predicted guard cases
+                 25 -> 30 | actual 30 passed |
+                 MATCH.
+                 Holds, each MATCH: determinism
+                 148; parity 64, changed 0;
+                 fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1; total_files 260;
+                 n_modules 209; n_edges 718;
+                 public_symbols 641; total_sloc
+                 51019; n_cycles 1; alphaleak 0;
+                 mypy 260 source files
+                 (Success: no issues found in
+                 260 source files);
+                 lint-imports 2 kept, 0 broken
+                 (Contracts: 2 kept, 0 broken.);
+                 ruff format 827 files
+                 (827 files already formatted);
+                 ruff check All checks passed!;
+                 universe 1 passed
+                 (PYTHONHASHSEED 0; 1 passed in
+                 195.24s (0:03:15)); tests/docs
+                 107 (107 passed, 1 warning in
+                 0.29s). Contract version 10
+                 unchanged, sha256
+                 35207e3fac0724b66844d487ae70f25866e22fcd0ee5eab3dd56e1edd991161f.
+                 hooks.json unchanged, sha256
+                 fee2949866582b47f89a73a99d87bb2734a8b2728f4a21f008effeb039eefa10.
+                 Every other measured field of
+                 the capture holds.
+                 No profile refresh (no src
+                 edit). Prepush PID 18612,
+                 launched
+                 2026-12-04T21:53:04+08:00,
+                 exit 0. prepush: ok (ruff
+                 check, ruff format, mypy,
+                 lint-imports, pytest). -n 4
+                 PID 3656, launched
+                 2026-12-04T22:11:30+08:00,
+                 exit 0. Script command:
+                 uv run pytest -m "$(Get-Content scripts/ci_gate_expr.txt)" -q -n 4
+                 Marker reached pytest intact:
+                 not functional and not paper_rth and not battery_real and not universe_check
+                 Universe relaunch not needed.
+                 PYTHONHASHSEED 0, exit 0,
+                 1 passed in 195.24s (0:03:15);
+                 hashseed removed. tests/docs
+                 exit 0: 107 passed, 1 warning
+                 in 0.29s.
+  GUARD:         sha256
+                 a7e956c6ad93ed89d24346e29d7e79c0f19a7ee288e2580627a8ec658e96dcb8.
+                 Candidate and
+                 .cursor/hooks/guard.ps1
+                 matched.
+  NOTES:         Observed: the live runner
+                 delivered the commit command
+                 with Cursor's added
+                 '--trailer "Co-authored-by: Cursor <cursoragent@cursor.com>"'.
+                 No action.
 
