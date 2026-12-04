@@ -2392,6 +2392,71 @@ Mechanism: docs and a PowerShell script outside src/ and tests/; no code path
 or test reads them. Every run sets TMP and TEMP to D:\dev\tmp.
 END D-266
 
+BEGIN D-267
+D-267 - Project hooks guard; contract version 10
+Decided by the operator, 2026-12-04 (chat 17).
+- Probe H-P1 (D:\dev\hooks-probe, outside the repository; Cursor 3.32.25,
+  Windows): the hook fired on every command; a deny blocked
+  "echo HOOKPROBE-DENY"; a crashing hook blocked "echo HOOKPROBE-CRASH"
+  (failClosed); allowed commands ran. "ask" is not used.
+- Probe H-P3: the live runner is Windows PowerShell 5.1.26100.9444 and
+  delivers the payload as one pipeline object in $input (ExpectingInput
+  True, items 1, payload begins "{").
+- Decision (1a, 2a, 3a): a project hook denies, in Cursor sessions, every
+  git push, gh workflow run, gh run rerun, gh pr merge and gh pr ready.
+  The operator pushes step branches and stamps, opens draft PRs, runs any
+  authorised CI dispatch, and runs gh pr ready and gh pr merge after a
+  merge session reports G1-G5 PASS.
+- Limits: the hook sees only the command line it is given; a command
+  inside a script file (the long-run method) is not inspected. The
+  never-list binds by itself; the hook is a second layer. A hook block is
+  a STOP. An empty payload or command fails closed. The hook files change
+  only through their own rung, and a hook is proven through the live
+  runner, with the exact file to be committed, before its change commit.
+- Deviation, first issue (2026-12-04): SPEC
+  7ccbd5548b0be7cb3b32de4aba5c08aa57571dce, TEST
+  a17fe57df9817b76a1a456e0772655c647f9acb4, CHANGE
+  9341aa3d3775826b5cca4d5fbdcb9e7903bce8b3, local only; post capture RED
+  (5545 passed, 1 failed: test_bom), SHA256
+  DA8D2B5CE73B0B2E696152ECD869D55036F59F79B781915FC7A5E719AFEA1CCD; pre
+  capture SHA256
+  269FD90F719ADF6FCA91629DDFAA905C0C82BDE68B5492AD8268C0F210A47553; both
+  in %USERPROFILE%\feelies-probes\T-19\first-issue. Cause: stdin decoded
+  by the console code page (936 in the capture's hidden console). Tag
+  archive/exec-T-19a (object 1a66726f882252a1f0773a974d25a0a18d9b4a05).
+- Deviation, second issue (2026-12-04): SPEC
+  22ae46a57956acdedfe39361c76377b25ff1aa1d, TEST
+  c0fee3a57deb7eb6dfd714b1018fb81c62b623d7, CHANGE
+  359be7275ee1a31dc379172caf80f93c02e3b4b2, BASE
+  22a4be4b9cc86cc68fc9a46dd6aab813b2cef176, LEDGER
+  c45bf295d4fe2d02fa570a2e1f2398ad6ee79e44, local only; captures GREEN,
+  but probe H-P2 showed the guard failed open under the live runner: it
+  read stdin bytes (none sent), lost $input inside Invoke-Expression, and
+  allowed an empty command (log lines "bytes=0|bom=no|allow|" with no
+  command; git push and gh pr ready ran). Tag archive/exec-T-19b (object
+  287da72a63ddeed4fcdb82fed38bb25514bbf5d1).
+- Verification: 25 cases in tests/scripts/test_exec_guard.py delivered as
+  a pipeline object under every installed PowerShell and in a hidden
+  console; the exact guard proven through the live runner (probe H-P4)
+  before hooks.json is written; after the merge, a read-only session in a
+  fresh Cursor window shows a denied sentinel blocked before the stamp.
+- Contract version 10: Hooks section; push, PR and merge moved to the
+  operator; dispatch by the operator; playbook v1.4 reference.
+- Supersedes: none.
+Pre-registered prediction (T-19), against the pre capture:
+Changes: full suite 5523 -> 5548 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5528 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5528; ruff format 826 -> 827 files; contract version 9 -> 10.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; universe 1 passed (PYTHONHASHSEED 0); tests/docs 107; every other
+field of the baseline capture.
+Mechanism: a test file and a PowerShell hook outside src/; no production
+code path reads them. Every run sets TMP and TEMP to D:\dev\tmp.
+END D-267
+
 ### D-66 pre-registered prediction
 
 ```
