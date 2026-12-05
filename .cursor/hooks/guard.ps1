@@ -30,6 +30,16 @@ function T([string]$s) {
         if ($quote -ne [char]0) {
             if ($c -eq $bt) {
                 if (($i + 1) -lt $n) {
+                    $n1 = $s[$i + 1]
+                    if ($n1 -eq [char]10 -or $n1 -eq [char]13) {
+                        [void]$buf.Append(' ')
+                        if ($n1 -eq [char]13 -and ($i + 2) -lt $n -and $s[$i + 2] -eq [char]10) {
+                            $i += 3
+                        } else {
+                            $i += 2
+                        }
+                        continue
+                    }
                     [void]$buf.Append($s[$i + 1])
                     $i += 2
                 } else {
@@ -48,6 +58,19 @@ function T([string]$s) {
         }
         if ($c -eq $bt) {
             if (($i + 1) -lt $n) {
+                $n1 = $s[$i + 1]
+                if ($n1 -eq [char]10 -or $n1 -eq [char]13) {
+                    if ($buf.Length -gt 0) {
+                        $acc.Add($buf.ToString())
+                        [void]$buf.Clear()
+                    }
+                    if ($n1 -eq [char]13 -and ($i + 2) -lt $n -and $s[$i + 2] -eq [char]10) {
+                        $i += 3
+                    } else {
+                        $i += 2
+                    }
+                    continue
+                }
                 [void]$buf.Append($s[$i + 1])
                 $i += 2
             } else {
@@ -66,6 +89,14 @@ function T([string]$s) {
                 [void]$buf.Clear()
             }
             $acc.Add([string]$c)
+            $i += 1
+            continue
+        }
+        if ($c -eq ',') {
+            if ($buf.Length -gt 0) {
+                $acc.Add($buf.ToString())
+                [void]$buf.Clear()
+            }
             $i += 1
             continue
         }
@@ -122,7 +153,7 @@ function Scan([object[]]$incoming) {
     $n = $seq.Count
     for ($i = 0; $i -lt $n; $i++) {
         $low = $seq[$i].ToLowerInvariant()
-        if ($low -match '^(?:.*[\\/])?git(?:\.exe)?$') {
+        if ($low -match '^(?:.*[\\/])?git(?:\.exe|\.cmd|\.bat)?$') {
             $j = $i + 1
             while ($j -lt $n -and $seq[$j].StartsWith('-')) {
                 $opt = [string]$seq[$j]
@@ -132,8 +163,23 @@ function Scan([object[]]$incoming) {
                     $j += 1
                 }
             }
-            if ($j -lt $n -and $seq[$j].ToLowerInvariant().Equals('push')) {
-                return 'git push'
+            if ($j -lt $n) {
+                $sub = $seq[$j].ToLowerInvariant()
+                if ($sub.Equals('push')) {
+                    return 'git push'
+                }
+                if ($sub.Equals('send-pack')) {
+                    return 'git send-pack'
+                }
+                if ($sub.Equals('subtree')) {
+                    $k = $j + 1
+                    while ($k -lt $n -and $seq[$k].StartsWith('-')) {
+                        $k += 1
+                    }
+                    if ($k -lt $n -and $seq[$k].ToLowerInvariant().Equals('push')) {
+                        return 'git subtree push'
+                    }
+                }
             }
         }
         if ($low -match '^(?:.*[\\/])?gh(?:\.exe)?$') {
@@ -152,6 +198,14 @@ function Scan([object[]]$incoming) {
                 $pair = $a + ' ' + $b
                 if ($pair.Equals('workflow run') -or $pair.Equals('run rerun') -or $pair.Equals('pr merge') -or $pair.Equals('pr ready')) {
                     return $pair
+                }
+            }
+            if ($j -lt $n -and $seq[$j].ToLowerInvariant().Equals('api')) {
+                for ($k = $j + 1; $k -lt $n; $k++) {
+                    $tok = $seq[$k].ToLowerInvariant()
+                    if ($tok.EndsWith('/merge') -or $tok.Contains('/dispatches') -or $tok.Contains('/rerun') -or $tok.Contains('mergepullrequest') -or $tok.Contains('markpullrequestreadyforreview') -or $tok.Contains('enablepullrequestautomerge')) {
+                        return 'gh api write'
+                    }
                 }
             }
         }

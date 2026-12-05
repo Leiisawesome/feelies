@@ -212,6 +212,9 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.4; D-202).
   gh pr merge and gh pr ready. It reads the payload only from $input; an
   empty payload or command fails closed. Log:
   %USERPROFILE%\feelies-probes\hooks\guard.log.
+- Equivalent forms are denied too (D-269, D-270): quoted, wrapped,
+  line-continued and comma-listed commands; git send-pack and git subtree
+  push; gh api calls that merge, dispatch, rerun or mark a PR ready.
 - A hook block is a STOP: report it verbatim; never work around it.
 - The hook sees only the command line it is given; commands inside script
   files are not inspected. The never-list binds by itself.
