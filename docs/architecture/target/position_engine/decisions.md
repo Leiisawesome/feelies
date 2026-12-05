@@ -2492,6 +2492,42 @@ Mechanism: test and hook files outside src/; no production code path reads
 them.
 END D-268
 
+BEGIN D-269
+D-269 - T-19 guard reads quoting (Bugbot head finding fixed in the rung)
+Decided by the operator, 2026-12-05 (chat 17).
+- PR #326 re-gate T-19-M2 at 20a672cc: G2 FAIL (Bugbot neutral, 1
+  finding), G3 FAIL (cursor[bot] review 6191512823, comment 4801745809
+  on the head); G1, G4, G5 PASS (run 47362650129, check 774 s, Tests 5533
+  passed, ratio 84.26).
+- B3 (High, comment 4801745809): a quoted -C or -c value with whitespace
+  split once quotes were stripped, and the push check missed. Fix: the
+  guard tokenizes with quoting (quoted runs stay one token; separators
+  ; | & ( ) split; backtick escapes; quoted tokens with whitespace are
+  re-tokenized to depth 3) and checks git and gh subcommands by token,
+  skipping options and their separate arguments.
+- Scope: forms an honest command line uses (quotes, wrappers, paths,
+  options) are covered. Deliberate evasion (aliases, variables, iex,
+  encoded or runtime-built commands) is out of scope; D-267's limits
+  stand.
+- Disposition: fixed in T-19 (fixing commit named in the ledger and on
+  the thread); candidate proven through the live runner (probe H-P6)
+  before it replaces .cursor/hooks/guard.ps1.
+- Supersedes: none.
+Pre-registered prediction (T-19 fix 2), against baseline_pre-T-19.json:
+Changes: full suite 5523 -> 5558 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5538 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5538; guard cases 30 -> 35.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; contract version 10 unchanged; hooks.json unchanged; every
+other field of the baseline capture.
+Mechanism: test and hook files outside src/; no production code path reads
+them.
+END D-269
+
 ### D-66 pre-registered prediction
 
 ```
