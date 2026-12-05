@@ -33,6 +33,10 @@ _DENY = (
     'git "push" origin arch/exec',
     'gh pr "merge" 326 --merge',
     'powershell -NoProfile -Command "git push"',
+    'git -C "D:\\my dir" push',
+    'git -c "user.name=a b" push',
+    'git --git-dir "D:\\x y\\.git" push',
+    "powershell -Command \"& 'C:\\Program Files\\Git\\cmd\\git.exe' push\"",
 )
 
 _ALLOW = (
@@ -46,6 +50,7 @@ _ALLOW = (
     "Start-Process powershell -ArgumentList '-File','x.ps1'",
     "git ls-remote origin refs/heads/arch/exec",
     "git stash push -m x",
+    'git commit -m "fix push handling"',
 )
 
 
