@@ -1,5 +1,5 @@
 ---
-description: Campaign 14E standing contract (calibration and evaluation, backtest only). Binds every Cursor session in this repo until its own rung replaces it. Version 9 (T-17, D-264).
+description: Campaign 14E standing contract (calibration and evaluation, backtest only). Binds every Cursor session in this repo until its own rung replaces it. Version 10 (T-19, D-267).
 alwaysApply: true
 ---
 
@@ -7,12 +7,12 @@ alwaysApply: true
 
 The operator (Lei) decides. Claude designs and gates. Cursor executes and reports.
 Each prompt carries only what is new; this file holds what is fixed. It changes
-only through its own rung (D-260, D-264). Version 8 (phase 14) is superseded.
+only through its own rung (D-260, D-264, D-267). Versions 8 (phase 14) and 9 are superseded.
 docs/architecture/target/prompts/exec/X0_CORE_EXEC.md and
 docs/architecture/target/EXEC-RUNBOOK.md are phase 7 and do not bind 14E.
 docs/architecture/target/out/phase14_position_engine.md is the closed phase-14
 plan: reference only.
-The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
+The Claude chat rollover limit is 3 merged steps (playbook v1.4; D-202).
 
 ## Where things are
 - Repository root: D:/dev/feelies (D-263). Integration branch arch/exec;
@@ -46,9 +46,11 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
   parity oracle).
 - Commit anywhere but exec/<id>, except the ledger stamp commit on arch/exec
   after a merge the operator approved, issued from the Claude chat (D-263).
-  PRs are drafts against arch/exec; gh pr ready runs only in the merge session,
-  after the gates.
+  The operator pushes step branches and stamps and opens draft PRs
+  against arch/exec (D-267).
 - Squash or rebase a merge. Merges are merge commits, on the operator's go.
+- Push, mark a PR ready, or merge a PR: the operator runs git push, gh pr
+  ready and gh pr merge (D-267). Cursor never runs them.
 - Change the remote configuration.
 - Run broker or network tests (FEELIES_BROKER_TESTS, FEELIES_NETWORK_TESTS);
   start, stop or configure TWS/IB Gateway; place, cancel or query orders.
@@ -61,7 +63,7 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
   AUTHORISED (D-<n>)". In-sample day lists are generated from the cache
   manifests (ingestion_health HEALTHY and event_count > 0), never hand-picked.
 - Dispatch CI unless the prompt says "OPERATOR: real-data CI dispatch -
-  AUTHORISED". The default is NOT AUTHORISED. Standing exception (D-264): the
+  AUTHORISED". The default is NOT AUTHORISED. An authorised dispatch is run by the operator (D-267). Standing exception (D-264): the
   nightly dispatcher on main runs ci.yml on arch/exec without allow_fetch; its
   reference battery (real) reads cached sessions only. A change of the event
   cache key needs one operator-authorised dispatch on main with allow_fetch=true
@@ -163,7 +165,7 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
   %USERPROFILE%\feelies-probes\<id>\discarded, its SHA256 recorded as a
   deviation, and retaken once by the long-run method after those checks. A
   second dirty capture is a STOP (D-240).
-- Network commands (D-240). A git push or other network command that
+- Network commands (D-240). A network command (git fetch, gh reads) that
   returns at the runner's limit is retried only after git ls-remote shows
   the ref did not move and no git process is live; a moved ref is success,
   not a retry.
@@ -179,7 +181,7 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
 - Stop at the step boundary. Do not begin the next step.
 
 ## Merge
-- Gates on the PR head, all required; any FAIL stops before gh pr ready:
+- Gates on the PR head, all required; any FAIL stops the merge session:
   G1 the pull_request CI run: every job success except reference battery
   (real), skipped.
   G2 Cursor Bugbot completed success. Neutral is a FAIL: it reports earlier
@@ -193,6 +195,9 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
 - The merge run is the pull_request run through PR #323 whose headSha is the
   merge commit (D-263). A merge commit is ahead of its base by the branch's
   commit count plus one.
+- On G1-G5 PASS the merge session reports and stops; the operator runs
+  gh pr ready <n> and gh pr merge <n> --merge --match-head-commit <head>,
+  and the session's read-back follows in a CONTINUE (D-267).
 - CI watch (D-209, D-248, D-256). Every merge report prints the check job's
   seconds and the ratio Tests / Determinism for the PR-head run and for the
   merge run, each from pytest's final summary line in that check job's log,
@@ -200,6 +205,21 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.3; D-202).
   above 90% of the check job's timeout-minutes (1350 s at 25), fires: the
   merge proceeds, and the next code rung waits on a tooling census. 86.66
   moves only by an operator D-entry.
+
+## Hooks (D-267)
+- .cursor/hooks.json runs .cursor/hooks/guard.ps1 before every agent shell
+  command, failClosed. It denies git push, gh workflow run, gh run rerun,
+  gh pr merge and gh pr ready. It reads the payload only from $input; an
+  empty payload or command fails closed. Log:
+  %USERPROFILE%\feelies-probes\hooks\guard.log.
+- Equivalent forms are denied too (D-269, D-270): quoted, wrapped,
+  line-continued and comma-listed commands; git send-pack and git subtree
+  push; gh api calls that merge, dispatch, rerun or mark a PR ready.
+- A hook block is a STOP: report it verbatim; never work around it.
+- The hook sees only the command line it is given; commands inside script
+  files are not inspected. The never-list binds by itself.
+- The hook files and tests/scripts/test_exec_guard.py change only through
+  their own rung; a changed hook is proven through the live runner first.
 
 ## Engine independence
 - src/ never imports tests/. The reference imports only the D-92 allowlist.

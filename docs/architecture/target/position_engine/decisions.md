@@ -2392,6 +2392,223 @@ Mechanism: docs and a PowerShell script outside src/ and tests/; no code path
 or test reads them. Every run sets TMP and TEMP to D:\dev\tmp.
 END D-266
 
+BEGIN D-267
+D-267 - Project hooks guard; contract version 10
+Decided by the operator, 2026-12-04 (chat 17).
+- Probe H-P1 (D:\dev\hooks-probe, outside the repository; Cursor 3.32.25,
+  Windows): the hook fired on every command; a deny blocked
+  "echo HOOKPROBE-DENY"; a crashing hook blocked "echo HOOKPROBE-CRASH"
+  (failClosed); allowed commands ran. "ask" is not used.
+- Probe H-P3: the live runner is Windows PowerShell 5.1.26100.9444 and
+  delivers the payload as one pipeline object in $input (ExpectingInput
+  True, items 1, payload begins "{").
+- Decision (1a, 2a, 3a): a project hook denies, in Cursor sessions, every
+  git push, gh workflow run, gh run rerun, gh pr merge and gh pr ready.
+  The operator pushes step branches and stamps, opens draft PRs, runs any
+  authorised CI dispatch, and runs gh pr ready and gh pr merge after a
+  merge session reports G1-G5 PASS.
+- Limits: the hook sees only the command line it is given; a command
+  inside a script file (the long-run method) is not inspected. The
+  never-list binds by itself; the hook is a second layer. A hook block is
+  a STOP. An empty payload or command fails closed. The hook files change
+  only through their own rung, and a hook is proven through the live
+  runner, with the exact file to be committed, before its change commit.
+- Deviation, first issue (2026-12-04): SPEC
+  7ccbd5548b0be7cb3b32de4aba5c08aa57571dce, TEST
+  a17fe57df9817b76a1a456e0772655c647f9acb4, CHANGE
+  9341aa3d3775826b5cca4d5fbdcb9e7903bce8b3, local only; post capture RED
+  (5545 passed, 1 failed: test_bom), SHA256
+  DA8D2B5CE73B0B2E696152ECD869D55036F59F79B781915FC7A5E719AFEA1CCD; pre
+  capture SHA256
+  269FD90F719ADF6FCA91629DDFAA905C0C82BDE68B5492AD8268C0F210A47553; both
+  in %USERPROFILE%\feelies-probes\T-19\first-issue. Cause: stdin decoded
+  by the console code page (936 in the capture's hidden console). Tag
+  archive/exec-T-19a (object 1a66726f882252a1f0773a974d25a0a18d9b4a05).
+- Deviation, second issue (2026-12-04): SPEC
+  22ae46a57956acdedfe39361c76377b25ff1aa1d, TEST
+  c0fee3a57deb7eb6dfd714b1018fb81c62b623d7, CHANGE
+  359be7275ee1a31dc379172caf80f93c02e3b4b2, BASE
+  22a4be4b9cc86cc68fc9a46dd6aab813b2cef176, LEDGER
+  c45bf295d4fe2d02fa570a2e1f2398ad6ee79e44, local only; captures GREEN,
+  but probe H-P2 showed the guard failed open under the live runner: it
+  read stdin bytes (none sent), lost $input inside Invoke-Expression, and
+  allowed an empty command (log lines "bytes=0|bom=no|allow|" with no
+  command; git push and gh pr ready ran). Tag archive/exec-T-19b (object
+  287da72a63ddeed4fcdb82fed38bb25514bbf5d1).
+- Verification: 25 cases in tests/scripts/test_exec_guard.py delivered as
+  a pipeline object under every installed PowerShell and in a hidden
+  console; the exact guard proven through the live runner (probe H-P4)
+  before hooks.json is written; after the merge, a read-only session in a
+  fresh Cursor window shows a denied sentinel blocked before the stamp.
+- Contract version 10: Hooks section; push, PR and merge moved to the
+  operator; dispatch by the operator; playbook v1.4 reference.
+- Supersedes: none.
+Pre-registered prediction (T-19), against the pre capture:
+Changes: full suite 5523 -> 5548 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5528 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5528; ruff format 826 -> 827 files; contract version 9 -> 10.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; universe 1 passed (PYTHONHASHSEED 0); tests/docs 107; every other
+field of the baseline capture.
+Mechanism: a test file and a PowerShell hook outside src/; no production
+code path reads them. Every run sets TMP and TEMP to D:\dev\tmp.
+END D-267
+
+BEGIN D-268
+D-268 - T-19 Bugbot findings fixed in the rung
+Decided by the operator, 2026-12-04 (chat 17).
+- PR #326 merge gate T-19-M: G2 FAIL (Bugbot neutral, 2 findings), G3 FAIL
+  (cursor[bot] review), G5 FAIL (2 unresolved threads); G1 and G4 PASS
+  (run 47336968227, check 749 s, Tests 5528 passed, ratio 81.89).
+- B1 (High, thread 4800016243): quoted and wrapped forms bypassed the
+  start-anchored matcher; contract line 230's cmd /c advice makes the
+  wrapper form likely. Fix: match on the command with quotes and
+  backticks removed, anywhere in the string. Cost: a command whose text
+  contains the denied words in a message is denied (safe direction).
+- B2 (Medium, thread 4800016272): a logging error threw before the output
+  and failClosed blocked allowed commands. Fix: output first; logging in
+  try/catch that cannot change the decision.
+- Disposition: both fixed in T-19 (fixing commit named in the ledger and
+  on each thread); the candidate guard proven through the live runner
+  (probe H-P5) before it replaces .cursor/hooks/guard.ps1. Limits stay as
+  D-267: the hook sees only the command line; the never-list binds by
+  itself.
+- Supersedes: none.
+Pre-registered prediction (T-19 fix), against baseline_pre-T-19.json:
+Changes: full suite 5523 -> 5553 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5533 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5533; guard cases 25 -> 30.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; contract version 10 unchanged; hooks.json unchanged; every
+other field of the baseline capture.
+Mechanism: test and hook files outside src/; no production code path reads
+them.
+END D-268
+
+BEGIN D-269
+D-269 - T-19 guard reads quoting (Bugbot head finding fixed in the rung)
+Decided by the operator, 2026-12-05 (chat 17).
+- PR #326 re-gate T-19-M2 at 20a672cc: G2 FAIL (Bugbot neutral, 1
+  finding), G3 FAIL (cursor[bot] review 6191512823, comment 4801745809
+  on the head); G1, G4, G5 PASS (run 47362650129, check 774 s, Tests 5533
+  passed, ratio 84.26).
+- B3 (High, comment 4801745809): a quoted -C or -c value with whitespace
+  split once quotes were stripped, and the push check missed. Fix: the
+  guard tokenizes with quoting (quoted runs stay one token; separators
+  ; | & ( ) split; backtick escapes; quoted tokens with whitespace are
+  re-tokenized to depth 3) and checks git and gh subcommands by token,
+  skipping options and their separate arguments.
+- Scope: forms an honest command line uses (quotes, wrappers, paths,
+  options) are covered. Deliberate evasion (aliases, variables, iex,
+  encoded or runtime-built commands) is out of scope; D-267's limits
+  stand.
+- Disposition: fixed in T-19 (fixing commit named in the ledger and on
+  the thread); candidate proven through the live runner (probe H-P6)
+  before it replaces .cursor/hooks/guard.ps1.
+- Supersedes: none.
+Pre-registered prediction (T-19 fix 2), against baseline_pre-T-19.json:
+Changes: full suite 5523 -> 5558 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5538 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5538; guard cases 30 -> 35.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; contract version 10 unchanged; hooks.json unchanged; every
+other field of the baseline capture.
+Mechanism: test and hook files outside src/; no production code path reads
+them.
+END D-269
+
+BEGIN D-270
+D-270 - T-19 guard: line continuation, comma lists, equivalent commands
+Decided by the operator, 2026-12-05 (chat 17).
+- PR #326 re-gate T-19-M3 at 31e6cfdd: G2 FAIL (Bugbot neutral, 2
+  findings), G3 FAIL (cursor[bot] review 6200351780, comments 4808939231
+  and 4808939236 on the head), G5 FAIL (2 unresolved threads); G1, G4
+  PASS (run 47475684661, check 779 s, Tests 5538 passed, ratio 83.98).
+- B4 (High, 4808939231): a backtick line continuation stayed inside the
+  next token (a regression from D-269; D-268's stripping had turned it
+  into whitespace). B5 (High, 4808939236): comma argument lists stayed one
+  token; the contract's own long-run method uses Start-Process
+  -ArgumentList lists. Fix: commas split tokens outside quotes; a
+  backtick before a line break is whitespace.
+- Equivalent forms closed in the same rung: git send-pack, git subtree
+  push, git.cmd/git.bat, and gh api calls that merge, dispatch, rerun or
+  mark ready (path markers /merge, /dispatches, /rerun; GraphQL
+  mergePullRequest, markPullRequestReadyForReview,
+  enablePullRequestAutoMerge). Contract version 10 Hooks gains one bullet
+  naming them.
+- Scope unchanged from D-269: deliberate evasion (aliases, variables, iex,
+  encoded or runtime-built commands) is out of scope.
+- Disposition: fixed in T-19 (fixing commit named in the ledger and on
+  both threads); candidate proven through the live runner (probe H-P7)
+  before it replaces .cursor/hooks/guard.ps1.
+- Supersedes: none.
+Pre-registered prediction (T-19 fix 3), against baseline_pre-T-19.json:
+Changes: full suite 5523 -> 5570 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5550 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5550; guard cases 35 -> 47; contract version 10 text gains one Hooks
+bullet (version stays 10).
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; hooks.json unchanged; every other field of the baseline
+capture.
+Mechanism: test, hook and contract files outside src/; no production code
+path reads them.
+END D-270
+
+BEGIN D-271
+D-271 - T-19 guard: two comma readings, subtree push, merge paths
+Decided by the operator, 2026-12-05 (chat 17), option b (fix in the rung)
+over accepting the findings with a one-time gate exception.
+- PR #326 re-gate T-19-M4 at a1b10e90: G2 FAIL (Bugbot neutral, 3
+  findings), G3 FAIL (cursor[bot] review 6201455113, comments 4809835734,
+  4809835738, 4809835746 on the head), G5 FAIL (3 unresolved threads);
+  G1, G4 PASS (run 47494771310, check 1083 s, Tests 5550 passed; Tests
+  974.51 s / Determinism 11.33 s; the gate report's printed ratio 37.5
+  was a count ratio, not the seconds ratio).
+- B6 (4809835734): subtree option arguments were read as the subcommand.
+  Fix: subtree is denied when a later token in the same segment is push.
+- B7 (4809835738): a comma inside a -c or -C value shifted tokens. Fix:
+  two readings (commas split / commas literal); a deny in either wins.
+  Cost: a command that reads as a push in only one reading is denied
+  (safe direction).
+- B8 (4809835746): "/merge/", "/merge?..." and "/merges" escaped an
+  ends-with check. Fix: contains "/merge". Reads such as
+  --jq .mergeable_state stay allowed.
+- Scope unchanged from D-269/D-270: deliberate evasion is out of scope.
+- Disposition: fixed in T-19 (fixing commit named in the ledger and on
+  all three threads); candidate proven through the live runner (probe
+  H-P8) before it replaces .cursor/hooks/guard.ps1.
+- Supersedes: none.
+Pre-registered prediction (T-19 fix 4), against baseline_pre-T-19.json:
+Changes: full suite 5523 -> 5579 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5559 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5559; guard cases 47 -> 56.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; contract (version 10, sha256
+ac2e7d004e122595909dee3f731e51a9774646cb9684a32cb53e461ffd0761cd) and
+hooks.json unchanged; every other field of the baseline capture.
+Mechanism: test and hook files outside src/; no production code path reads
+them.
+END D-271
+
 ### D-66 pre-registered prediction
 
 ```
