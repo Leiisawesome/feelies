@@ -1242,3 +1242,76 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  .cursor/hooks/guard.ps1
                  matched.
 
+  NOTES:         Post-merge stamp 2026-12-05
+                 (chat 17), issued from the
+                 Claude chat under contract line
+                 47 (D-263). Merged at head
+                 7f610e80 after five Bugbot
+                 rounds (D-268 to D-271). At that
+                 head G2 (Bugbot neutral) and G3
+                 (bot review on the head) were
+                 accepted by a one-time operator
+                 exception for PR #326 only,
+                 recorded as D-272 at the next
+                 rung's spec commit; the two open
+                 findings were over-blocking only
+                 and are carried as F-C17-1
+                 (subtree scan crosses newline
+                 statements, comment 4810783747)
+                 and F-C17-2 (merge substring
+                 denies ordinary API reads,
+                 comment 4810783761), BACKLOG;
+                 disposition replies 4810889435
+                 and 4810889773 were posted
+                 before the merge; the two
+                 threads were resolved by the
+                 operator after the merge, so G5
+                 was not met at merge time
+                 (deviation, recorded here; D-272
+                 to note it). exec/T-19 deleted
+                 local and remote by the
+                 operator. After-merge hook
+                 check: Blocked by the 14E guard
+                 (D-267): git push.
+  CI:            PR-head run 47514979140,
+                 success at
+                 7f610e805dc42b14ffa2b5e0e81692198c40906b
+                 (check 1076 s). Tests 966.74 s;
+                 determinism 11.13 s. Merge-head
+                 run 47518239029, a pull_request
+                 run through draft integration PR
+                 #323, success at
+                 c75b2430d6d6f7e89291ecef6069f5046dd7b140
+                 (check 764 s). Tests 682.39 s;
+                 determinism 7.94 s. Both runs:
+                 required jobs succeeded;
+                 reference battery (real)
+                 skipped. No dispatch.
+  MERGE:         RESULT SHA
+                 c75b2430d6d6f7e89291ecef6069f5046dd7b140,
+                 parents
+                 9fc2b39f8957a287bde24f5a8c6e1d8ee2256688
+                 and
+                 7f610e805dc42b14ffa2b5e0e81692198c40906b,
+                 tree
+                 f910eb5cc1fc1b8368915b1fecc50293ec077876
+                 = head tree. PR #326 merged into
+                 arch/exec 2026-12-05T12:10:28Z
+                 by the operator (gh pr merge
+                 --merge --match-head-commit,
+                 contract version 10). Gate
+                 T-19-M5: G1 PASS, G4 PASS, G2
+                 and G3 accepted (D-272), G5 not
+                 met at merge time (two threads
+                 resolved after the merge);
+                 threads 10/0.
+  CI WATCH:      PR-head 1076 s, ratio
+                 966.74 / 11.13 =
+                 86.85893980233602; merge-head
+                 764 s, ratio 682.39 / 7.94 =
+                 85.9433249370277. Mean
+                 86.39991948559845. Mean above
+                 86.66: false. Either check
+                 duration above 1350 s: false
+                 (1076 s, 764 s).
+                 Watch did not fire.
