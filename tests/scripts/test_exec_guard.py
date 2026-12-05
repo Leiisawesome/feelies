@@ -46,6 +46,12 @@ _DENY = (
     "gh api -X PUT repos/Leiisawesome/feelies/pulls/326/merge",
     "gh api -X POST repos/Leiisawesome/feelies/actions/workflows/ci.yml/dispatches -f ref=arch/exec",
     "gh api graphql -f query='mutation { markPullRequestReadyForReview(input: {pullRequestId: \"x\"}) { clientMutationId } }'",
+    "git subtree -P x push origin y",
+    "git subtree --prefix x push origin y",
+    'cmd /c "git -c user.name=a,b push origin exec/T-20"',
+    "gh api -X PUT repos/Leiisawesome/feelies/pulls/326/merge/",
+    'gh api -X PUT "repos/Leiisawesome/feelies/pulls/326/merge?x=1"',
+    "gh api -X POST repos/Leiisawesome/feelies/merges -f base=main -f head=x",
 )
 
 _ALLOW = (
@@ -63,6 +69,9 @@ _ALLOW = (
     "Start-Process git -ArgumentList 'stash','push'",
     "gh api repos/Leiisawesome/feelies/pulls/326/comments",
     "gh api repos/Leiisawesome/feelies/actions/runs/47475684661/jobs",
+    "git subtree split -P x",
+    "gh api repos/Leiisawesome/feelies/pulls/326 --jq .mergeable_state",
+    "git -c user.name=a,b status",
 )
 
 
