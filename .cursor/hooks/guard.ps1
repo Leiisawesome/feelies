@@ -14,24 +14,162 @@ $Command = $payload.command
 if ($null -eq $Command -or $Command -isnot [string] -or [string]::IsNullOrWhiteSpace($Command)) {
     throw 'no command'
 }
-$flat = $Command.Replace('"', '').Replace("'", '').Replace('`', '')
-$gitRe = '(?i)\bgit(?:\.exe)?(?:\s+(?:-C\s+\S+|-c\s+\S+|-{1,2}\S+))*\s+push\b'
-$ghRe = '(?i)\bgh(?:\.exe)?(?:\s+(?:-R|--repo)\s+\S+)?\s+(?:workflow\s+run|run\s+rerun|pr\s+merge|pr\s+ready)\b'
-$gitMatch = [regex]::Match($flat, $gitRe)
-$ghMatch = [regex]::Match($flat, $ghRe)
-if ($gitMatch.Success) {
-    $decision = 'deny'
-    $rule = 'git push'
-} elseif ($ghMatch.Success) {
-    $decision = 'deny'
-    $verb = [regex]::Match(
-        $ghMatch.Value,
-        '(?i)(workflow\s+run|run\s+rerun|pr\s+merge|pr\s+ready)'
-    )
-    $rule = ([regex]::Replace($verb.Value, '\s+', ' ')).Trim()
-} else {
-    $decision = 'allow'
-    $rule = ''
+
+function T([string]$s) {
+    $bt = [char]96
+    $dq = [char]34
+    $sq = [char]39
+    $seps = ';|&()'
+    $buf = New-Object System.Text.StringBuilder
+    $acc = New-Object System.Collections.Generic.List[string]
+    $quote = [char]0
+    $i = 0
+    $n = $s.Length
+    while ($i -lt $n) {
+        $c = $s[$i]
+        if ($quote -ne [char]0) {
+            if ($c -eq $bt) {
+                if (($i + 1) -lt $n) {
+                    [void]$buf.Append($s[$i + 1])
+                    $i += 2
+                } else {
+                    $i += 1
+                }
+                continue
+            }
+            if ($c -eq $quote) {
+                $quote = [char]0
+                $i += 1
+                continue
+            }
+            [void]$buf.Append($c)
+            $i += 1
+            continue
+        }
+        if ($c -eq $bt) {
+            if (($i + 1) -lt $n) {
+                [void]$buf.Append($s[$i + 1])
+                $i += 2
+            } else {
+                $i += 1
+            }
+            continue
+        }
+        if ($c -eq $dq -or $c -eq $sq) {
+            $quote = $c
+            $i += 1
+            continue
+        }
+        if ($seps.IndexOf($c) -ge 0) {
+            if ($buf.Length -gt 0) {
+                $acc.Add($buf.ToString())
+                [void]$buf.Clear()
+            }
+            $acc.Add([string]$c)
+            $i += 1
+            continue
+        }
+        if ([char]::IsWhiteSpace($c)) {
+            if ($buf.Length -gt 0) {
+                $acc.Add($buf.ToString())
+                [void]$buf.Clear()
+            }
+            $i += 1
+            continue
+        }
+        [void]$buf.Append($c)
+        $i += 1
+    }
+    if ($buf.Length -gt 0) {
+        $acc.Add($buf.ToString())
+    }
+    return ,$acc.ToArray()
+}
+
+function Walk([string]$s, [int]$depth, $bucket) {
+    $raw = T $s
+    $seq = New-Object System.Collections.Generic.List[string]
+    foreach ($item in @($raw)) {
+        if ($item -is [string]) {
+            [void]$seq.Add($item)
+        }
+    }
+    [void]$bucket.Add($seq)
+    if ($depth -ge 3) {
+        return
+    }
+    foreach ($tok in $seq) {
+        $has = $false
+        foreach ($ch in $tok.ToCharArray()) {
+            if ([char]::IsWhiteSpace($ch)) {
+                $has = $true
+                break
+            }
+        }
+        if ($has) {
+            Walk $tok ($depth + 1) $bucket
+        }
+    }
+}
+
+function Scan([object[]]$incoming) {
+    $seq = New-Object System.Collections.Generic.List[string]
+    foreach ($item in @($incoming)) {
+        if ($item -is [string]) {
+            [void]$seq.Add($item)
+        }
+    }
+    $n = $seq.Count
+    for ($i = 0; $i -lt $n; $i++) {
+        $low = $seq[$i].ToLowerInvariant()
+        if ($low -match '^(?:.*[\\/])?git(?:\.exe)?$') {
+            $j = $i + 1
+            while ($j -lt $n -and $seq[$j].StartsWith('-')) {
+                $opt = [string]$seq[$j]
+                if ($opt.Equals('-C') -or $opt.Equals('-c') -or $opt.Equals('--git-dir') -or $opt.Equals('--work-tree') -or $opt.Equals('--namespace') -or $opt.Equals('--config-env')) {
+                    $j += 2
+                } else {
+                    $j += 1
+                }
+            }
+            if ($j -lt $n -and $seq[$j].ToLowerInvariant().Equals('push')) {
+                return 'git push'
+            }
+        }
+        if ($low -match '^(?:.*[\\/])?gh(?:\.exe)?$') {
+            $j = $i + 1
+            while ($j -lt $n -and $seq[$j].StartsWith('-')) {
+                $opt = [string]$seq[$j]
+                if ($opt.Equals('-R') -or $opt.Equals('--repo')) {
+                    $j += 2
+                } else {
+                    $j += 1
+                }
+            }
+            if (($j + 1) -lt $n) {
+                $a = $seq[$j].ToLowerInvariant()
+                $b = $seq[$j + 1].ToLowerInvariant()
+                $pair = $a + ' ' + $b
+                if ($pair.Equals('workflow run') -or $pair.Equals('run rerun') -or $pair.Equals('pr merge') -or $pair.Equals('pr ready')) {
+                    return $pair
+                }
+            }
+        }
+    }
+    return ''
+}
+
+$seqs = New-Object System.Collections.Generic.List[object]
+$null = Walk $Command 0 $seqs
+$decision = 'allow'
+$rule = ''
+foreach ($seq in $seqs) {
+    $hit = Scan -incoming @($seq)
+    if (-not [string]::IsNullOrEmpty([string]$hit)) {
+        $decision = 'deny'
+        $rule = [string]$hit
+        break
+    }
 }
 if ($decision -eq 'allow') {
     $out = '{"permission":"allow"}'
