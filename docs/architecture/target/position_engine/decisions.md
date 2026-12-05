@@ -2569,6 +2569,46 @@ Mechanism: test, hook and contract files outside src/; no production code
 path reads them.
 END D-270
 
+BEGIN D-271
+D-271 - T-19 guard: two comma readings, subtree push, merge paths
+Decided by the operator, 2026-12-05 (chat 17), option b (fix in the rung)
+over accepting the findings with a one-time gate exception.
+- PR #326 re-gate T-19-M4 at a1b10e90: G2 FAIL (Bugbot neutral, 3
+  findings), G3 FAIL (cursor[bot] review 6201455113, comments 4809835734,
+  4809835738, 4809835746 on the head), G5 FAIL (3 unresolved threads);
+  G1, G4 PASS (run 47494771310, check 1083 s, Tests 5550 passed; Tests
+  974.51 s / Determinism 11.33 s; the gate report's printed ratio 37.5
+  was a count ratio, not the seconds ratio).
+- B6 (4809835734): subtree option arguments were read as the subcommand.
+  Fix: subtree is denied when a later token in the same segment is push.
+- B7 (4809835738): a comma inside a -c or -C value shifted tokens. Fix:
+  two readings (commas split / commas literal); a deny in either wins.
+  Cost: a command that reads as a push in only one reading is denied
+  (safe direction).
+- B8 (4809835746): "/merge/", "/merge?..." and "/merges" escaped an
+  ends-with check. Fix: contains "/merge". Reads such as
+  --jq .mergeable_state stay allowed.
+- Scope unchanged from D-269/D-270: deliberate evasion is out of scope.
+- Disposition: fixed in T-19 (fixing commit named in the ledger and on
+  all three threads); candidate proven through the live runner (probe
+  H-P8) before it replaces .cursor/hooks/guard.ps1.
+- Supersedes: none.
+Pre-registered prediction (T-19 fix 4), against baseline_pre-T-19.json:
+Changes: full suite 5523 -> 5579 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5559 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5559; guard cases 47 -> 56.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; contract (version 10, sha256
+ac2e7d004e122595909dee3f731e51a9774646cb9684a32cb53e461ffd0761cd) and
+hooks.json unchanged; every other field of the baseline capture.
+Mechanism: test and hook files outside src/; no production code path reads
+them.
+END D-271
+
 ### D-66 pre-registered prediction
 
 ```
