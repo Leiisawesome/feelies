@@ -37,6 +37,15 @@ _DENY = (
     'git -c "user.name=a b" push',
     'git --git-dir "D:\\x y\\.git" push',
     "powershell -Command \"& 'C:\\Program Files\\Git\\cmd\\git.exe' push\"",
+    "git `\npush origin exec/T-20",
+    "Start-Process git -ArgumentList 'push','origin','exec/T-20'",
+    "Start-Process -FilePath git -ArgumentList push,origin",
+    "git subtree push --prefix x origin y",
+    "git send-pack origin HEAD",
+    "git.cmd push origin exec/T-20",
+    "gh api -X PUT repos/Leiisawesome/feelies/pulls/326/merge",
+    "gh api -X POST repos/Leiisawesome/feelies/actions/workflows/ci.yml/dispatches -f ref=arch/exec",
+    "gh api graphql -f query='mutation { markPullRequestReadyForReview(input: {pullRequestId: \"x\"}) { clientMutationId } }'",
 )
 
 _ALLOW = (
@@ -51,6 +60,9 @@ _ALLOW = (
     "git ls-remote origin refs/heads/arch/exec",
     "git stash push -m x",
     'git commit -m "fix push handling"',
+    "Start-Process git -ArgumentList 'stash','push'",
+    "gh api repos/Leiisawesome/feelies/pulls/326/comments",
+    "gh api repos/Leiisawesome/feelies/actions/runs/47475684661/jobs",
 )
 
 
