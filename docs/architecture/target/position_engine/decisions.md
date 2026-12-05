@@ -2528,6 +2528,47 @@ Mechanism: test and hook files outside src/; no production code path reads
 them.
 END D-269
 
+BEGIN D-270
+D-270 - T-19 guard: line continuation, comma lists, equivalent commands
+Decided by the operator, 2026-12-05 (chat 17).
+- PR #326 re-gate T-19-M3 at 31e6cfdd: G2 FAIL (Bugbot neutral, 2
+  findings), G3 FAIL (cursor[bot] review 6200351780, comments 4808939231
+  and 4808939236 on the head), G5 FAIL (2 unresolved threads); G1, G4
+  PASS (run 47475684661, check 779 s, Tests 5538 passed, ratio 83.98).
+- B4 (High, 4808939231): a backtick line continuation stayed inside the
+  next token (a regression from D-269; D-268's stripping had turned it
+  into whitespace). B5 (High, 4808939236): comma argument lists stayed one
+  token; the contract's own long-run method uses Start-Process
+  -ArgumentList lists. Fix: commas split tokens outside quotes; a
+  backtick before a line break is whitespace.
+- Equivalent forms closed in the same rung: git send-pack, git subtree
+  push, git.cmd/git.bat, and gh api calls that merge, dispatch, rerun or
+  mark ready (path markers /merge, /dispatches, /rerun; GraphQL
+  mergePullRequest, markPullRequestReadyForReview,
+  enablePullRequestAutoMerge). Contract version 10 Hooks gains one bullet
+  naming them.
+- Scope unchanged from D-269: deliberate evasion (aliases, variables, iex,
+  encoded or runtime-built commands) is out of scope.
+- Disposition: fixed in T-19 (fixing commit named in the ledger and on
+  both threads); candidate proven through the live runner (probe H-P7)
+  before it replaces .cursor/hooks/guard.ps1.
+- Supersedes: none.
+Pre-registered prediction (T-19 fix 3), against baseline_pre-T-19.json:
+Changes: full suite 5523 -> 5570 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5550 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5550; guard cases 35 -> 47; contract version 10 text gains one Hooks
+bullet (version stays 10).
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; hooks.json unchanged; every other field of the baseline
+capture.
+Mechanism: test, hook and contract files outside src/; no production code
+path reads them.
+END D-270
+
 ### D-66 pre-registered prediction
 
 ```
