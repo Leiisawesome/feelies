@@ -15,7 +15,7 @@ if ($null -eq $Command -or $Command -isnot [string] -or [string]::IsNullOrWhiteS
     throw 'no command'
 }
 
-function T([string]$s) {
+function T([string]$s, [bool]$splitComma) {
     $bt = [char]96
     $dq = [char]34
     $sq = [char]39
@@ -92,7 +92,7 @@ function T([string]$s) {
             $i += 1
             continue
         }
-        if ($c -eq ',') {
+        if ($splitComma -and $c -eq ',') {
             if ($buf.Length -gt 0) {
                 $acc.Add($buf.ToString())
                 [void]$buf.Clear()
@@ -117,8 +117,8 @@ function T([string]$s) {
     return ,$acc.ToArray()
 }
 
-function Walk([string]$s, [int]$depth, $bucket) {
-    $raw = T $s
+function Walk([string]$s, [int]$depth, $bucket, [bool]$splitComma) {
+    $raw = T $s $splitComma
     $seq = New-Object System.Collections.Generic.List[string]
     foreach ($item in @($raw)) {
         if ($item -is [string]) {
@@ -138,7 +138,7 @@ function Walk([string]$s, [int]$depth, $bucket) {
             }
         }
         if ($has) {
-            Walk $tok ($depth + 1) $bucket
+            Walk $tok ($depth + 1) $bucket $splitComma
         }
     }
 }
@@ -172,12 +172,14 @@ function Scan([object[]]$incoming) {
                     return 'git send-pack'
                 }
                 if ($sub.Equals('subtree')) {
-                    $k = $j + 1
-                    while ($k -lt $n -and $seq[$k].StartsWith('-')) {
-                        $k += 1
-                    }
-                    if ($k -lt $n -and $seq[$k].ToLowerInvariant().Equals('push')) {
-                        return 'git subtree push'
+                    for ($k = $j + 1; $k -lt $n; $k++) {
+                        $seg = [string]$seq[$k]
+                        if ($seg.Equals(';') -or $seg.Equals('|') -or $seg.Equals('&') -or $seg.Equals('(') -or $seg.Equals(')')) {
+                            break
+                        }
+                        if ($seg.ToLowerInvariant().Equals('push')) {
+                            return 'git subtree push'
+                        }
                     }
                 }
             }
@@ -203,7 +205,7 @@ function Scan([object[]]$incoming) {
             if ($j -lt $n -and $seq[$j].ToLowerInvariant().Equals('api')) {
                 for ($k = $j + 1; $k -lt $n; $k++) {
                     $tok = $seq[$k].ToLowerInvariant()
-                    if ($tok.EndsWith('/merge') -or $tok.Contains('/dispatches') -or $tok.Contains('/rerun') -or $tok.Contains('mergepullrequest') -or $tok.Contains('markpullrequestreadyforreview') -or $tok.Contains('enablepullrequestautomerge')) {
+                    if ($tok.Contains('/merge') -or $tok.Contains('/dispatches') -or $tok.Contains('/rerun') -or $tok.Contains('mergepullrequest') -or $tok.Contains('markpullrequestreadyforreview') -or $tok.Contains('enablepullrequestautomerge')) {
                         return 'gh api write'
                     }
                 }
@@ -214,7 +216,8 @@ function Scan([object[]]$incoming) {
 }
 
 $seqs = New-Object System.Collections.Generic.List[object]
-$null = Walk $Command 0 $seqs
+$null = Walk $Command 0 $seqs $true
+$null = Walk $Command 0 $seqs $false
 $decision = 'allow'
 $rule = ''
 foreach ($seq in $seqs) {
