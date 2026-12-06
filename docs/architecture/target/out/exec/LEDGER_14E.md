@@ -1315,3 +1315,198 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  duration above 1350 s: false
                  (1076 s, 764 s).
                  Watch did not fire.
+
+## T-20 Stage-1 decisions and 14E ladder (D-272 to D-276)
+
+  VERDICT:       passed
+  DECISIONS:     D-272 to D-276.
+                 Prediction not amended.
+  E0:            none, docs only.
+  TREE:          git diff --stat
+                 6f94f7d5dd38f158115d12a396b24702e7429fc3..HEAD,
+                 before this ledger commit:
+                  .../target/out/exec/baseline_post-T-20.json        | 117 ++++++++++++++++
+                  .../target/out/exec/baseline_pre-T-20.json         | 117 ++++++++++++++++
+                  .../target/out/phase14e_calibration.md             |  20 ++-
+                  .../target/position_engine/decisions.md            | 152 +++++++++++++++++++++
+                  4 files changed, 401 insertions(+), 5 deletions(-)
+  SPEC:          42ba7d9ae173933eed4213541b3a27a5fc63a7b7.
+                 D-272 to D-276, plan rows T-20 to
+                 T-29, prediction in D-272.
+                 decisions.md 2747 -> 2899 lines;
+                 BLOCK A 151 lines at 2612-2762,
+                 byte-equal to the probe copy
+                 (SHA256
+                 DA7CD58A33C4122AC122F630AB51E009F889DFBD05F385A4E0F97BC98AE59BDF).
+                 phase14e_calibration.md 54 -> 64
+                 lines.
+  TEST:          none.
+  IMPL:          none.
+  BASE:          aca8425907eeb8fa89239097f579f799f922f1f8.
+                 pre baseline_pre-T-20.json on
+                 42ba7d9ae173933eed4213541b3a27a5fc63a7b7,
+                 captured_at
+                 2026-12-06T03:55:23.204986+00:00,
+                 git.dirty false, porcelain [],
+                 PID 27300, launched
+                 2026-12-06T11:55:22+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5579 passed, 0 failed, 44
+                 skipped, exit 0 (5579 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 1692.08s (0:28:12));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 8.66s); parity 64 constants
+                 across 25 modules; fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1. Evidence: alphaleak n 0;
+                 available True; n_cycles 1,
+                 n_edges 718, n_modules 209;
+                 public_symbols 641, total_files
+                 260, total_sloc 51019. SHA256
+                 31B72D513E019032ECD4C88D1ABAD64ADF08CF1B54B8110EED1B53DB9F9321CA.
+                 post baseline_post-T-20.json on
+                 42ba7d9ae173933eed4213541b3a27a5fc63a7b7,
+                 captured_at
+                 2026-12-06T04:24:49.415741+00:00,
+                 git.dirty false, porcelain [],
+                 PID 33288, launched
+                 2026-12-06T12:24:48+08:00,
+                 exit 0, BASELINE GREEN.
+                 SHA256
+                 E8B750BC25BD0D2233521CFCF0B063044C1192066DB4E7EE04D6B269406D154E.
+                 Full 5579 passed, 0 failed,
+                 44 skipped, exit 0 (5579 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 1714.51s (0:28:34));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 8.69s); same fingerprint, files 1.
+                 Evidence unchanged.
+                 compare parity-only, exit 0:
+                 constants 64 -> 64, changed 0.
+                 VERDICT: parity HOLDS -- no
+                 constant moved. JSON paths that
+                 differ: captured_at,
+                 determinism.tail, label,
+                 tests.tail (4).
+                 Predicted full suite 5579 passed,
+                 0 failed, 44 skipped, 2 xfailed |
+                 actual pre and post as above |
+                 MATCH.
+                 Predicted prepush 5559 passed,
+                 5 skipped, 60 deselected,
+                 1 xfailed | actual 5559 passed,
+                 5 skipped, 60 deselected,
+                 1 xfailed, 49 warnings in
+                 1002.66s (0:16:42) | MATCH.
+                 Predicted -n 4 5559 passed |
+                 actual 5559 passed, 5 skipped,
+                 1 xfailed, 53 warnings in
+                 531.60s (0:08:51) (xdist printed
+                 no deselected count) | MATCH.
+                 Holds, each MATCH: determinism
+                 148; parity 64, changed 0;
+                 fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1; total_files 260;
+                 n_modules 209; n_edges 718;
+                 public_symbols 641; total_sloc
+                 51019; n_cycles 1; alphaleak 0;
+                 mypy 260 source files
+                 (Success: no issues found in 260
+                 source files); lint-imports
+                 2 kept, 0 broken (Contracts:
+                 2 kept, 0 broken.); ruff format
+                 827 files (827 files already
+                 formatted); ruff check All checks
+                 passed!; universe 1 passed
+                 (PYTHONHASHSEED 0; 1 passed in
+                 119.02s (0:01:59)); tests/docs
+                 107 (107 passed, 1 warning in
+                 0.31s); contract version 10,
+                 sha256
+                 ac2e7d004e122595909dee3f731e51a9774646cb9684a32cb53e461ffd0761cd;
+                 guard.ps1 and hooks.json
+                 unchanged (git diff --stat
+                 6f94f7d5 HEAD -- .cursor empty).
+                 Every other measured field of
+                 the two captures holds.
+  GATES:         Preflight P0-P5 MATCH: workspace
+                 D:\dev\feelies, toplevel
+                 D:/dev/feelies, arch/exec at
+                 6f94f7d5dd38f158115d12a396b24702e7429fc3,
+                 porcelain empty; exec/T-20
+                 created at that HEAD. Python
+                 3.12.13; .venv pytest.exe present.
+                 No profile refresh (no src edit).
+                 Launch checks before each
+                 capture: baseline file and exit
+                 file absent, live 0.
+                 Pre capture PID 27300, launched
+                 2026-12-06T11:55:22+08:00,
+                 exit 0, BASELINE GREEN.
+                 Post capture PID 33288, launched
+                 2026-12-06T12:24:48+08:00,
+                 exit 0, BASELINE GREEN.
+                 Compare not detached, exit 0.
+                 Prepush PID 36128, launched
+                 2026-12-06T12:54:48+08:00,
+                 exit 0. ruff check All checks
+                 passed!; ruff format 827 files
+                 already formatted; mypy Success:
+                 no issues found in 260 source
+                 files; lint-imports Contracts:
+                 2 kept, 0 broken. 5559 passed,
+                 5 skipped, 60 deselected,
+                 1 xfailed, 49 warnings in
+                 1002.66s (0:16:42). prepush: ok
+                 (ruff check, ruff format, mypy,
+                 lint-imports, pytest). -n 4
+                 PID 18428, launched
+                 2026-12-06T13:12:22+08:00,
+                 exit 0. The process command line
+                 was: "D:\dev\feelies\.venv\Scripts\pytest.exe" -m "not functional and not paper_rth and not battery_real and not universe_check" -q -n 4
+                 5559 passed, 5 skipped,
+                 1 xfailed, 53 warnings in
+                 531.60s (0:08:51). Universe
+                 PYTHONHASHSEED 0, launched
+                 2026-12-06T13:21:28+08:00,
+                 exit 0, 1 passed in 119.02s
+                 (0:01:59); hashseed removed.
+                 tests/docs launched
+                 2026-12-06T13:23:35+08:00,
+                 exit 0: 107 passed, 1 warning
+                 in 0.31s.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        not read. CI has not completed.
+  CI WATCH:      not run.
+  DEVIATIONS:    baseline_pre-T-20.json was
+                 moved to
+                 %USERPROFILE%\feelies-probes\T-20\held
+                 before the post capture and
+                 restored before the BASE commit,
+                 so the post capture's porcelain
+                 was empty. SHA256 before the
+                 move and after the restore:
+                 31B72D513E019032ECD4C88D1ABAD64ADF08CF1B54B8110EED1B53DB9F9321CA.
+                 git.dirty false on both
+                 captures. No discarded capture.
+  STANDING:      contract version 10 (D-267).
+                 Unchanged this rung.
+  EVIDENCE:      total_files 260; n_modules 209;
+                 n_edges 718; public_symbols 641;
+                 total_sloc 51019; n_cycles 1;
+                 alphaleak 0.
+  N:             unchanged; no configuration run
+                 on 14E data in this rung.
+  FINDINGS:      none.
+  NOTES:         commits in order: SPEC
+                 42ba7d9ae173933eed4213541b3a27a5fc63a7b7,
+                 BASE
+                 aca8425907eeb8fa89239097f579f799f922f1f8,
+                 ledger this commit. No src/ or
+                 tests/ edit. No push.

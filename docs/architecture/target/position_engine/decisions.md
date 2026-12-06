@@ -2609,6 +2609,158 @@ Mechanism: test and hook files outside src/; no production code path reads
 them.
 END D-271
 
+BEGIN D-272
+D-272 — Chat 18 confirming census; PR #326 gate exception; sentinel; ladder
+
+Decided by the operator: the PR #326 exception in chat 17 (2026-12-05); the
+rest in chat 18 (2026-12-05 to 2026-12-06). Evidence: census C18-0 and its
+Q9 regroup, all MATCH at 6f94f7d5dd38f158115d12a396b24702e7429fc3; operator
+reads: git ls-remote exit 0 (arch/exec 6f94f7d5, main db472ce7, no exec/*),
+PR #323 draft at head 6f94f7d5, run 47521172187 on 6f94f7d5 completed
+success with reference battery (real) skipped.
+- PR #326 at head 7f610e80 only: G2 (Bugbot neutral) and G3 (bot review on
+  the head) accepted. F-C17-1 (subtree scan crosses newline statements,
+  comment 4810783747) and F-C17-2 (merge substring denies ordinary API
+  reads, comment 4810783761) are BACKLOG: over-blocking only, destination a
+  later guard rung. Deviation: both threads were resolved after the merge,
+  so G5 was not met at merge time. One-time; not a precedent.
+- Hook sentinel: the D-267 verification ran in a fresh read-only session as
+  the single command git push hooks-sentinel-none HEAD, blocked with
+  "Blocked by the 14E guard (D-267): git push"; HEAD and status unchanged.
+  It is the only exception to campaign rule 141 (denied command text never
+  on a Cursor command line).
+- Census note: the handoff's main value is the remote ref; there is no local
+  main branch. Local branches archive/stash-codebase-optimization,
+  claude/reverent-perlman-c3e3bf and refine-grok-repl-no-zip-parity-v2 are
+  recorded, not deleted (operator decision pending).
+- Ladder: rows T-20 to T-29 in phase14e_calibration.md, approved by the
+  operator in chat 18 (stage-1 design: D-273 to D-276).
+Pre-registered prediction (T-20), against the pre capture:
+Changes: none in the baseline capture. decisions.md 2747 -> 2899 lines;
+phase14e_calibration.md 54 -> 64 lines.
+Holds: full suite 5579 passed, 0 failed, 44 skipped, 2 xfailed; prepush
+5559 passed, 5 skipped, 60 deselected, 1 xfailed; -n 4 5559 passed;
+determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; contract (version 10, sha256
+ac2e7d004e122595909dee3f731e51a9774646cb9684a32cb53e461ffd0761cd), guard.ps1
+and hooks.json unchanged; every other field of the baseline capture.
+Mechanism: docs text only; no code path reads these entries or plan rows.
+END D-272
+
+BEGIN D-273
+D-273 — Switch-on bar item 1: the delta rule
+
+Decided by the operator, 2026-12-06 (chat 18; points 1-4 as recommended).
+Evidence: evaluation.md:164-166 at 6f94f7d5; D-259.
+- Unit: basis points of entry notional per episode. Both arms share entries
+  and size, so the conversion is exact.
+- Interval: item 1 reads the lower bound of the two-sided 95% CI.
+- Rule: delta = 0.10 x the in-sample median entry half-spread in bps,
+  computed per alpha from that alpha's in-sample entries after the alpha and
+  configuration set is fixed (D-274) and before any out-of-sample read, then
+  frozen in the plan.
+- Power gate: in-sample, with day-clustered standard errors and the expected
+  out-of-sample episode count (in-sample episode rate x out-of-sample
+  session count), an engine equal to legacy passes item 1 with probability
+  at least 0.80. Failure is a STOP for an operator decision; delta is never
+  widened.
+Reason: item 1 is a non-inferiority margin. A cost-anchored margin stays
+positive and stable whatever legacy's edge is; widening delta to pass would
+change the bar (evaluation.md:173).
+END D-273
+
+BEGIN D-274
+D-274 — Campaign 14E alpha and configuration set
+
+Decided by the operator, 2026-12-06 (chat 18; items 1-11 as stated).
+Evidence: censuses C18-2 to C18-11 at 6f94f7d5.
+1 Alphas: sig_benign_midcap_v1, sig_kyle_drift_v1, sig_inventory_revert_v1,
+  sig_hawkes_burst_v1. Excluded: paper_smoke_v1 (smoke, no mechanism claim),
+  sig_contra_fixture_v1 (instrument, no edge claim), sig_moc_imbalance_v1
+  (closing-auction entries against the engine's close cutoff; exogenous
+  prior), pro_burst_revert_v1 and pro_kyle_benign_v1 (PORTFOLIO,
+  decommissioned), sig_position_fixture_v1 (no decay to calibrate; stays
+  the position-oracle pin).
+2 Feasibility gate, in-sample: IC at the alpha's horizon_seconds positive
+  with a day-clustered 95% CI excluding zero, and at least 100 entries. A
+  failing alpha is dropped and recorded before any out-of-sample read; none
+  passing is a STOP.
+3 One configuration per alpha. Calibration is a deterministic measurement,
+  never a sweep; a recalibration counts again in N (D-275).
+4 Verdict per alpha; delta and the power gate are per alpha (D-273).
+5 exit_policy archetype: informed_flow_following for sig_benign_midcap_v1,
+  sig_kyle_drift_v1 and sig_hawkes_burst_v1; liquidity_provision with
+  favorable form fixed for sig_inventory_revert_v1.
+6 Legacy arm: the shipped spec with the platform stop and trail settings
+  (platform.yaml:80-82). Engine arm: the shipped spec minus hazard_exit and
+  safety_exit_policy, plus the calibrated exit_policy, with platform stops
+  and trails 0 (alphas/SCHEMA.md L6). sig_hawkes_burst_v1's legacy arm keeps
+  its hazard_exit. Generalises D-253 (c); its drift test changes with it.
+7 A configuration is the alpha spec plus its shipped config's overrides and
+  gates (configs/bt_sig_*.yaml), except item 9-10.
+8 Universe: the eight D-259 symbols, one symbol per backtest run, pooled per
+  alpha.
+9-10 Routing in both arms: execution_mode market and
+  position_manager_urgency_exec false. Every 14E run checks its order log;
+  any non-MARKET order is a STOP. Declared exception to item 7: entries are
+  taker, so the edge-cost gate admits fewer entries than the shipped
+  passive_limit setup; the tested entry set is not production's.
+11 Cost parity: exit cost classes come from STOP_EXIT_REASONS in
+  src/feelies/execution/_fill_helpers.py (stop, hazard and engine adverse
+  exits pay the stop surcharge; signal, session-flat and favorable exits do
+  not). Assumption, falsified by any exit reason in a 14E run that cannot be
+  placed in one of these two classes; that is a STOP.
+Code evidence: orchestrator.py:2043-2048, 4635, 4670-4671, 5874-5888;
+execution/position_manager.py:110-111, 143, 165-166, 172, 296;
+market_fill.py:18, 149-161, 256-258; position/engine.py:42.
+END D-274
+
+BEGIN D-275
+D-275 — Configuration counter N
+
+Decided by the operator, 2026-12-06 (chat 18; rules 1-7 as recommended).
+Evidence: evaluation.md:161; exec-guardrail.mdc:128-131; D-259.
+1 Identity: a configuration is the hash of every chosen input (alpha spec,
+  config, overrides, routing settings, calibrated exit_policy values);
+  symbol and date are excluded. A rerun with the same hash adds 0.
+2 Scope: every distinct configuration hash run on 14E data, both arms,
+  in-sample and out-of-sample, including alphas the feasibility gate drops.
+3 One campaign-wide N enters every alpha's deflated Sharpe.
+4 N0: every distinct engine-on configuration hash recorded in LEDGER.md
+  before 14E is counted as a starting offset, generated by a command (T-22).
+5 A configuration rerun after a code change that alters its results
+  (parity or attribution diff) counts as a new configuration.
+6 N is frozen at the read barrier. Only configurations registered before
+  the first out-of-sample read are eligible for the switch-on bar; later
+  ones are counted in N and never pass it. A failed alpha needs a new
+  out-of-sample window by a new decision.
+7 N is generated by a command over the ledger's config-hash lines and
+  written to a register file; the plan's N equals that output in every rung.
+END D-275
+
+BEGIN D-276
+D-276 — F-P23b-c disposition (stage-1 code census)
+
+Decided by the operator, 2026-12-06 (chat 18). Evidence: censuses C18-12 and
+C18-13 at 6f94f7d5.
+- Drain RNG half: closed. passive_limit_router.py:874-877 seeds the fill
+  draw from symbol, vendor sequence number, exchange timestamp, side and
+  limit price; order_id is not an input (:869-871). 14E routes market
+  (D-274), so the passive router is not built (bootstrap.py:1053, 1080).
+- Entry order_id half: entry ids still derive from the global sequence
+  (orchestrator.py:2235-2236). They do not affect the 14E bar: P-95 matches
+  episodes across arms by (symbol, strategy_id, entry Signal identity)
+  (exit_attribution.py:610-611; evaluation.md:103); order_id joins fills
+  within one arm only; the tool refuses when the arms' Signal streams differ
+  (evaluation.md:135-136, D-249 G1).
+- Disposition: F-P23b-c CARRIED-14E -> CARRIED-PAPER-LIVE, effective at the
+  next register regeneration (T-21).
+END D-276
+
 ### D-66 pre-registered prediction
 
 ```
