@@ -4,10 +4,10 @@ $ProgressPreference = 'SilentlyContinue'
 $Repo = (git --no-pager rev-parse --show-toplevel)
 if ($LASTEXITCODE -ne 0) { throw "git rev-parse failed: $LASTEXITCODE" }
 $Repo = $Repo.Trim()
-$Ref = '01e9351c24a73944d3ad512171778a2a02439a49'
+$Ref = 'b4e872bcdc4de15f3d09bd0fa5a9038471646a6b'
 $Utf8 = New-Object System.Text.UTF8Encoding $false
 $IdRe = [regex]::new('\bF-[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)?\b')
-$OutDir = Join-Path $env:USERPROFILE 'feelies-probes\T-18'
+$OutDir = Join-Path $env:USERPROFILE 'feelies-probes\T-21'
 if (-not (Test-Path -LiteralPath $OutDir)) {
     New-Item -ItemType Directory -Path $OutDir | Out-Null
 }
@@ -132,7 +132,7 @@ for ($i = 0; $i -lt $decLines.Length; $i++) {
         break
     }
 }
-if ($d66 -ne 2324) { throw "### D-66 line is $d66, expected 2324" }
+if ($d66 -ne 2764) { throw "### D-66 line is $d66, expected 2764" }
 
 $rows = New-Object System.Collections.Generic.List[object]
 foreach ($csvLine in $csvLines) {
@@ -195,9 +195,11 @@ $changes = @(
     @{ id = 'F-C16-10'; from = 'NEW'; to = 'CLOSED'; rel = 'docs/architecture/target/out/exec/LEDGER.md'; line = 39999; phrase = 'Closed by D-263.'; source = 'LEDGER.md:39999' }
     @{ id = 'F-C16-11'; from = 'NEW'; to = 'CLOSED'; rel = 'docs/architecture/target/out/exec/LEDGER.md'; line = 40001; phrase = 'Closed by D-264.'; source = 'LEDGER.md:40001' }
     @{ id = 'F-C16-12'; from = 'NEW'; to = 'CARRIED-14E'; rel = 'docs/architecture/target/out/exec/LEDGER.md'; line = 40003; phrase = 'OPEN, carried to 14E'; source = 'LEDGER.md:40003' }
-    @{ id = 'F-P23b-c'; from = 'BACKLOG'; to = 'CARRIED-14E'; rel = ''; line = 0; phrase = ''; source = 'D-266' }
+    @{ id = 'F-P23b-c'; from = 'BACKLOG'; to = 'CARRIED-PAPER-LIVE'; rel = 'docs/architecture/target/position_engine/decisions.md'; line = 2760; phrase = 'F-P23b-c CARRIED-14E -> CARRIED-PAPER-LIVE'; source = 'decisions.md:2760' }
+    @{ id = 'F-C17-1'; from = 'NEW'; to = 'BACKLOG'; rel = 'docs/architecture/target/position_engine/decisions.md'; line = 2624; phrase = 'are BACKLOG: over-blocking only'; source = 'decisions.md:2624' }
+    @{ id = 'F-C17-2'; from = 'NEW'; to = 'BACKLOG'; rel = 'docs/architecture/target/position_engine/decisions.md'; line = 2624; phrase = 'are BACKLOG: over-blocking only'; source = 'decisions.md:2624' }
 )
-if ($changes.Count -ne 17) { throw "change list $($changes.Count), expected 17" }
+if ($changes.Count -ne 19) { throw "change list $($changes.Count), expected 19" }
 
 foreach ($ch in $changes) {
     $id = [string]$ch.id
@@ -208,12 +210,10 @@ foreach ($ch in $changes) {
         if (-not $reg.ContainsKey($id)) { throw "$id missing from P-99c" }
         if ($reg[$id].P99 -ne $from) { throw "$id P-99c disposition $($reg[$id].P99), change from $from" }
     }
-    if ($id -ne 'F-P23b-c') {
-        $blob = $decLines
-        if ($ch.rel -eq 'docs/architecture/target/out/exec/LEDGER.md') { $blob = $ledLines }
-        if (-not (Test-Phrase $blob ([int]$ch.line) ([string]$ch.phrase))) {
-            throw "phrase not on line $($ch.line) or the next for ${id}: $($ch.phrase)"
-        }
+    $blob = $decLines
+    if ($ch.rel -eq 'docs/architecture/target/out/exec/LEDGER.md') { $blob = $ledLines }
+    if (-not (Test-Phrase $blob ([int]$ch.line) ([string]$ch.phrase))) {
+        throw "phrase not on line $($ch.line) or the next for ${id}: $($ch.phrase)"
     }
     if ($from -eq 'NEW') {
         $reg[$id] = [pscustomobject]@{
@@ -230,7 +230,7 @@ foreach ($ch in $changes) {
     }
 }
 
-$reg['F-P23b-c'].Note = 'D-191 covers cell_id and exit order ids only; entry order_id and drain RNG seed need a stage-1 code census (D-266).'
+$reg['F-P23b-c'].Note = 'Drain-RNG half closed; entry order_id half does not affect the 14E bar (D-276).'
 $reg['F-T2-7'].Note = ''
 $reg['F-T2-10'].Note = ''
 
@@ -247,10 +247,10 @@ for ($ln = 38973; $ln -le $ledLines.Length; $ln++) {
 }
 $expectedScan = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
 foreach ($ch in $changes) {
-    if ([string]$ch.id -ne 'F-P23b-c') { [void]$expectedScan.Add([string]$ch.id) }
+    [void]$expectedScan.Add([string]$ch.id)
 }
-if ($scanned.Count -ne 16) { throw "scanned $($scanned.Count), expected 16" }
-if ($expectedScan.Count -ne 16) { throw "expected scan set $($expectedScan.Count), expected 16" }
+if ($scanned.Count -ne 19) { throw "scanned $($scanned.Count), expected 19" }
+if ($expectedScan.Count -ne 19) { throw "expected scan set $($expectedScan.Count), expected 19" }
 foreach ($sid in $scanned) {
     if (-not $expectedScan.Contains($sid)) { throw "scanned id not in change list: $sid" }
 }
@@ -260,10 +260,10 @@ foreach ($sid in $expectedScan) {
 
 $order = @('CARRIED-14E', 'CARRIED-PAPER-LIVE', 'OPERATOR-POLICY', 'BACKLOG', 'ACCEPTED', 'CLOSED', 'RECORD')
 $want = @{
-    'CARRIED-14E'        = 13
-    'CARRIED-PAPER-LIVE' = 18
+    'CARRIED-14E'        = 12
+    'CARRIED-PAPER-LIVE' = 19
     'OPERATOR-POLICY'    = 4
-    'BACKLOG'            = 23
+    'BACKLOG'            = 25
     'ACCEPTED'           = 21
     'CLOSED'             = 68
     'RECORD'             = 162
@@ -285,7 +285,7 @@ foreach ($name in $order) {
         throw "14E $name is $($counts[$name]), expected $($want[$name])"
     }
 }
-if ($ids.Length -ne 309) { throw "total $($ids.Length), expected 309" }
+if ($ids.Length -ne 311) { throw "total $($ids.Length), expected 311" }
 
 $csv = New-Object System.Text.StringBuilder
 [void]$csv.Append("id,disposition_p99c,disposition_14e,source,note`n")
@@ -304,7 +304,7 @@ foreach ($id in $ids) {
 
 $md = New-Object System.Text.StringBuilder
 [void]$md.Append("# P-14E findings register`n`n")
-[void]$md.Append("Generated by P-14E_make_register.ps1 at 01e9351c (D-266). Not hand-edited.`n`n")
+[void]$md.Append("Generated by P-14E_make_register.ps1 at b4e872bc (D-266, D-276). Not hand-edited.`n`n")
 [void]$md.Append("| disposition | n |`n")
 [void]$md.Append("|---|---|`n")
 foreach ($name in $order) {
