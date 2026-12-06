@@ -1787,3 +1787,54 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  change); the prepush launch was
                  issued afresh after a live-process
                  check.
+
+  NOTES:         Post-merge stamp 2026-12-06
+                 (T-21s, chat 18), issued from
+                 the Claude chat under contract
+                 lines 47-48 (D-263). Merged at
+                 head 9b2ccc49; gates G1 to G5
+                 PASS at T-21-M. The original
+                 CI, MERGE, BUGBOT and CI WATCH
+                 lines above are left as written.
+                 No capture: the stamp touches
+                 the ledger and the plan row only,
+                 as the T-20 stamp did.
+  CI:            Merge run 47641878052, a
+                 pull_request run, completed
+                 success at
+                 deef9aeea0b260be8038d1999309ae35073fed7b
+                 (check 609 s). Jobs: check
+                 (ubuntu-latest) success; parity
+                 oracle success; reference
+                 battery success; mutant kill (A)
+                 success; mutant kill (B)
+                 success; reference battery
+                 (real) skipped. Tests:
+                 5559 passed, 5 skipped, 1 xfailed, 50 warnings in 541.56s (0:09:01)
+                 Determinism:
+                 148 passed, 1 warning in 6.48s
+                 PR-head check 1054 s; Tests
+                 944.64 s; determinism 11.14 s
+                 (T-21-M). No dispatch.
+  MERGE:         RESULT SHA
+                 deef9aeea0b260be8038d1999309ae35073fed7b,
+                 parents
+                 b4e872bcdc4de15f3d09bd0fa5a9038471646a6b
+                 and
+                 9b2ccc49e572cbbb49eec52247d5e19fbd9fdd16,
+                 tree
+                 efe1c7a0198a149186c8174e75f2f4931992b568
+                 = head tree. PR #328 merged into
+                 arch/exec 2026-12-06T11:04:58Z
+                 by the operator. Gate T-21-M:
+                 G1 to G5 PASS.
+  CI WATCH:      PR-head 1054 s, ratio
+                 944.64 / 11.14 =
+                 84.79712746858168; merge-head
+                 609 s, ratio 541.56 / 6.48 =
+                 83.57407407407406. Mean
+                 84.18337966800777. Mean above
+                 86.66: false. Either check
+                 duration above 1350 s: false
+                 (1054 s, 609 s).
+                 Watch did not fire.
