@@ -35,20 +35,30 @@ failure campaign 15 does not start: fix the engine or the calibration, never the
 | T-17 | setup | DONE (merged 9445f7ffe6bd70d22883fcb63df3b9d532f437c6, PR #324). Contract version 9 (D-260): 14E paths, fetch-authorisation rule, configuration counter N, main event-cache rule (D-258), repository-location decision (F-C16-6). | operator | hold |
 | T-18 | setup | DONE (merged 0b508a50efb0c7a72efc3b1bd864cfdbfc20af68, PR #325). Generated 14E findings register (D-266), full register; carried set is the 10 P-99c CARRIED-14E items plus F-C16-1, F-C16-12 and F-P23b-c. | operator | hold |
 | T-19 | setup | DONE (merged c75b2430d6d6f7e89291ecef6069f5046dd7b140, PR #326). Project hooks guard (D-267): .cursor/hooks.json and .cursor/hooks/guard.ps1 deny git push, gh workflow run, gh run rerun, gh pr merge and gh pr ready in Cursor sessions; tests/scripts/test_exec_guard.py; contract version 10. | operator | hold |
+| T-20 | setup | open. Stage-1 decisions D-272 to D-276 (census and exceptions, delta rule, alpha and configuration set, counter N rules, F-P23b-c disposition) and this ladder. Docs only. | operator | hold |
+| T-21 | setup | planned. Register regeneration: P-14E_make_register.ps1 reworked for F-C17-1 and F-C17-2 (BACKLOG) and F-P23b-c (CARRIED-PAPER-LIVE, D-276). | operator | hold |
+| T-22 | tooling | planned. Counter N tooling (D-275): configuration-identity hash, ledger counter, N0 from LEDGER.md, register file; fail-first tests. | operator | hold |
+| T-23 | tooling | planned. 14E arm runner (D-274): per-alpha, per-symbol legacy and engine configs; STOP on any non-MARKET order or unclassified exit reason; config hash per run. Boundary. | operator | hold |
+| T-24 | tooling | planned. Calibration and bar tooling: T from IC decay, adverse band from MAE, favorable target from reversion (liquidity provision only), delta from entry half-spread (D-273), power and feasibility gates, bar evaluator (evaluation.md section 4); tested on constructed data. | operator | hold |
+| T-25 | calibration | planned. In-sample legacy runs for the four alphas: feasibility verdicts, calibrated exit_policy values, delta, power check, N. No fetch. | operator | hold |
+| T-26 | calibration | planned. Registration: engine-arm specs with a named curve_ref; battery green on each; delta and N frozen. Last rung before the read barrier. Platform-wide. | operator | hold |
+| T-27 | evaluation | planned. Out-of-sample fetch 2026-08-03 to 2026-10-30 under a per-run operator authorisation (D-259); a day not HEALTHY with event_count > 0 is a STOP. | operator | hold |
+| T-28 | evaluation | planned. Out-of-sample evaluation of registered configurations only (D-275 rule 6); bar items 1-5 per alpha; generated verdict register. | operator | hold |
+| T-29 | close | planned. Plan and ledger reconciled; campaign-15 switch-on list. | operator | hold |
 
-Rows after T-18 are added by plan amendment once stage-1 design fixes them.
+Rows T-20 to T-29: stage-1 design (D-272 to D-276), approved by the operator in chat 18.
 
 ## Open (operator decisions)
 
-- delta, the alpha and configuration set under evaluation, and the counter N
-  (before any out-of-sample read).
+- delta rule (D-273), alpha and configuration set (D-274) and counter N rules
+  (D-275) decided; delta and N values are frozen at T-26.
 - Out-of-sample fetch authorisation (D-259).
 - Local PYTHONHASHSEED; exposure-cap policy including in-flight orders (F-P23g-9,
   F-P23g-13, F-P23b2-18); default fill-report latency; maker adverse-selection
   calibration; feelies-probes disk use.
-- F-P23b-c (HIGH): carried into 14E (D-266); entry order_id and drain RNG seed need a code census in stage 1.
+- F-P23b-c: drain-RNG half closed; entry order_id half does not affect the bar (D-276).
 
 ## Carried into 14E
 
 F-P13, F-P23c-f, F-P23c-g, F-P23c-l, F-P23c-m, F-P23e-8, F-P23e-9, F-P23f-9,
-F-P99a-1, F-P99b-2 (P-99c register, D-255); F-C16-1 (D-257); F-C16-12 (D-264); F-P23b-c (D-266).
+F-P99a-1, F-P99b-2 (P-99c register, D-255); F-C16-1 (D-257); F-C16-12 (D-264); F-P23b-c (D-266; moves to CARRIED-PAPER-LIVE at T-21, D-276).
