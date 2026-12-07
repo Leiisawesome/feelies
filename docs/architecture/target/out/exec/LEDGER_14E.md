@@ -2092,3 +2092,131 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  against 1697.72 s and 1711.13 s at
                  T-21; single-core, no competing
                  load observed.
+  FIX 1:         passed. D-278 (new; amends D-277
+                 on the identity point). Bugbot
+                 finding (PR #329, High) fixed in
+                 the rung. Prediction committed in
+                 the spec commit and not amended.
+                 Commits in order: SPEC
+                 e7aa76f33378ac96b9da4d9ba392ca3ccfe95eed
+                 (D-278 inserted after END D-277
+                 with one empty line; BLOCK A 38
+                 lines; decisions.md 2938 -> 2977
+                 lines, byte-level LF count), TEST
+                 1b1a78b6770bda688222ca108b2dbad94d42cbe8,
+                 IMPL
+                 7c782066fff743e74653ef2f21eff2ed1f59b764,
+                 BASE
+                 3f46406ae7f603c40c0378daee09cb222633452c,
+                 ledger this commit. No src/ edit.
+                 No push.
+                 E0: uv run pytest
+                 tests/conformance/test_config_counter.py -q
+                 on 1b1a78b6770bda688222ca108b2dbad94d42cbe8,
+                 exit 2:
+                 E   ImportError: cannot import name 'CHOICE_KEYS' from 'tools.exec.config_counter' (D:\dev\feelies\tools\exec\config_counter.py)
+                 1 warning, 1 error in 0.25s
+                 No test passed.
+                 Tool: uv run python
+                 tools/exec/config_counter.py --write,
+                 exit 0:
+                 N=1
+                 ORACLE=94cccbc67a59726e0c07bda1f6edb029f6b36270159a74f1d736e41c6cd8c6cf
+                 SHA256=85608daeee933566b941dbd2cb53c63185510796eebc35fedb4c25bee639655e
+                 Register 147 bytes, 2 LF, no CR,
+                 no BOM; committed blob equal to
+                 the written file. RUN_KEYS 10 keys
+                 (gains ingest_terminal_symbol_health);
+                 CHOICE_KEYS cost_stress_multiplier,
+                 backtest_fill_latency_ns,
+                 market_data_latency_ns,
+                 sensor_specs. Test file 9 functions:
+                 9 passed, 1 warning in 0.57s.
+                 ruff check All checks passed!;
+                 ruff format --check 2 files
+                 already formatted (both files).
+                 Capture baseline_post-T-22-fix.json
+                 on 7c782066fff743e74653ef2f21eff2ed1f59b764,
+                 captured_at
+                 2026-12-07T05:49:35.436246+00:00,
+                 git.dirty false, PID 22416,
+                 launched
+                 2026-12-07T13:49:35+08:00, exit 0,
+                 BASELINE GREEN. SHA256
+                 f0ea93a7b96308724520b780234441e57d964d4ba349e80dfbfcac7202f2b489.
+                 Full 5588 passed, 0 failed,
+                 44 skipped, exit 0 (5588 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 1985.32s (0:33:05));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 8.47s). Profile refresh before the
+                 capture: PID 21452, launched
+                 2026-12-07T13:47:27+08:00, exit 0.
+                 Launch checks: baseline file and
+                 exit file absent, live 0.
+                 Compare parity-only post-T-22 ->
+                 post-T-22-fix, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 JSON paths that differ:
+                 captured_at, determinism.tail,
+                 git.sha, label, tests.passed,
+                 tests.tail (6).
+                 Prepush PID 27408, launched
+                 2026-12-07T14:24:08+08:00, exit 0:
+                 5568 passed, 5 skipped,
+                 60 deselected, 1 xfailed,
+                 49 warnings in 975.47s (0:16:15);
+                 prepush: ok (ruff check, ruff
+                 format, mypy, lint-imports,
+                 pytest). -n 4 PID 5896, launched
+                 2026-12-07T14:41:13+08:00, exit 0:
+                 5568 passed, 5 skipped, 1 xfailed,
+                 53 warnings in 524.29s (0:08:44).
+                 The process command line was: "D:\dev\feelies\.venv\Scripts\pytest.exe" -m "not functional and not paper_rth and not battery_real and not universe_check" -q -n 4
+                 Predicted (BLOCK A) | actual:
+                 full suite 5587 -> 5588 passed
+                 (0 failed, 44 skipped, 2 xfailed)
+                 | 5588, 0, 44, 2 | MATCH.
+                 prepush 5567 -> 5568 passed
+                 (5 skipped, 60 deselected,
+                 1 xfailed) | 5568, 5, 60, 1 |
+                 MATCH. -n 4 5567 -> 5568 passed
+                 | 5568 | MATCH. Oracle identity
+                 changes, register file changes |
+                 65ef01b5... -> 94cccbc6..., register
+                 SHA256 432111269e3f... ->
+                 85608daeee93... | MATCH. Counter
+                 N 1 | N=1 | MATCH.
+                 Holds, each MATCH: ruff format
+                 828 files (828 files already
+                 formatted); determinism 148;
+                 parity 64, changed 0; fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1; total_files 260;
+                 n_modules 209; n_edges 718;
+                 public_symbols 641; total_sloc
+                 51019; n_cycles 1; alphaleak 0;
+                 mypy 260 source files (Success:
+                 no issues found in 260 source
+                 files); lint-imports 2 kept,
+                 0 broken (Contracts: 2 kept,
+                 0 broken.); universe 1 passed
+                 (PYTHONHASHSEED 0, launched
+                 2026-12-07T14:50:17+08:00; 1 passed
+                 in 111.95s (0:01:51); hashseed
+                 removed); tests/docs 107 (107
+                 passed, 1 warning in 0.30s);
+                 contract version 10, sha256
+                 ac2e7d004e122595909dee3f731e51a9774646cb9684a32cb53e461ffd0761cd;
+                 hooks unchanged (git diff --stat
+                 0ec63c87 HEAD -- .cursor empty);
+                 every other capture field
+                 unchanged.
+                 Bugbot thread 0ea3107f... fixed
+                 by 7c782066fff743e74653ef2f21eff2ed1f59b764;
+                 to be resolved by the operator
+                 naming that commit (D-278 G3).
+                 The BUGBOT, CI and MERGE lines
+                 above are left as written.
