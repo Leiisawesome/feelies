@@ -21,6 +21,15 @@ RUN_KEYS = frozenset(
         "session_open_ns",
         "event_calendar_path",
         "disk_cache_ingestion_health_rows",
+        "ingest_terminal_symbol_health",
+    }
+)
+CHOICE_KEYS = frozenset(
+    {
+        "cost_stress_multiplier",
+        "backtest_fill_latency_ns",
+        "market_data_latency_ns",
+        "sensor_specs",
     }
 )
 ORACLE_CONFIG = Path("configs/bt_position_arbitrary_not_calibrated.yaml")
@@ -35,6 +44,8 @@ _HEADING = re.compile(r"^## (T-\d+)\b")
 
 
 def identity(config: PlatformConfig) -> str:
+    """Computed on the configuration as loaded (YAML plus declared 14E overrides),
+    before any harness or bootstrap step (D-278)."""
     data = {k: v for k, v in config.snapshot(ts_ns=0).data.items() if k not in RUN_KEYS}
     raw = json.dumps(data, sort_keys=True, default=str)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
