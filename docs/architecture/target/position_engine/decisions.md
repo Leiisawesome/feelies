@@ -2761,6 +2761,45 @@ C18-13 at 6f94f7d5.
   next register regeneration (T-21).
 END D-276
 
+BEGIN D-277
+D-277 — Counter N: configuration identity and the N0 seed (amends D-275)
+
+Decided by the operator, 2026-12-06 (chat 18). Evidence: censuses C18-16
+and C18-17 at 0ec63c8746f55e03eb5e8f618c3fe3213a5e7f34.
+- Identity (D-275 rule 1, made concrete): SHA-256 of
+  PlatformConfig.snapshot(ts_ns=0).data without RUN_KEYS, serialised as
+  snapshot() serialises (json.dumps, sort_keys=True, default=str). RUN_KEYS:
+  symbols, ssr_active_symbols, moc_session_date, rth_session_date,
+  early_close_dates, market_holiday_dates, session_open_ns,
+  event_calendar_path, disk_cache_ingestion_health_rows. Alpha specs enter
+  through their manifest hashes (platform_config.py:793-798). A change to
+  RUN_KEYS is its own declared change with a test.
+- N0 (replaces D-275 rule 4): the identity of
+  configs/bt_position_arbitrary_not_calibrated.yaml, the only engine-on
+  configuration run on a cached day before 14E: one commit (54e6a3a1), the
+  fixture alpha unchanged since P-21a (8d63fe88), the position oracle
+  pinned once (P-99b) with no recorded break. It seeds the counter's set,
+  so N0 = 1 and a 14E configuration with the same identity adds 0.
+- Ledger: every 14E rung lists each configuration it runs on 14E data as
+  "  CONFIG:        <identity> <alpha_id> <arm> <sample>". N is the size of
+  {oracle identity} plus every CONFIG identity in LEDGER_14E.md, generated
+  by tools/exec/config_counter.py, which also writes
+  docs/architecture/target/out/exec/P-14E_config_register.csv.
+Supersedes: D-275 rule 4.
+Pre-registered prediction (T-22), against the pre capture:
+Changes: full suite 5579 -> 5587 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5559 -> 5567 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5559 -> 5567 passed; ruff format 827 -> 829 files; Counter N 1.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; universe 1 passed (PYTHONHASHSEED 0); tests/docs 107; contract
+and hooks unchanged; every other field of the baseline capture.
+Mechanism: a tool under tools/exec and a test under tests/conformance; no
+src/ file changes, and no production code path imports either.
+END D-277
+
 ### D-66 pre-registered prediction
 
 ```
