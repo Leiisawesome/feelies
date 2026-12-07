@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import dataclasses
 import hashlib
 import json
@@ -12,6 +13,7 @@ from typing import Any
 import pytest
 
 from tools.exec.config_counter import (
+    CHOICE_KEYS,
     ORACLE_CONFIG,
     RUN_KEYS,
     identity,
@@ -40,6 +42,7 @@ def test_identity_ignores_run_keys() -> None:
         "session_open_ns": 1,
         "event_calendar_path": Path("other_calendar.json"),
         "disk_cache_ingestion_health_rows": (("ZZZZ", "2001-01-02", "HEALTHY"),),
+        "ingest_terminal_symbol_health": (("ZZZZ", "HEALTHY"),),
     }
     assert set(others) == RUN_KEYS
     base = identity(config)
@@ -131,3 +134,45 @@ def test_plan_counter_line() -> None:
 def test_committed_register_matches() -> None:
     expected = render_register(register_rows(_ROOT)).encode("utf-8")
     assert _REGISTER.read_bytes() == expected
+
+
+def test_run_keys_cover_config_replacements() -> None:
+    names: set[str] = set()
+    for path in sorted((_ROOT / "src/feelies").rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call) or not node.args:
+                continue
+            func = node.func
+            if isinstance(func, ast.Name):
+                is_replace = func.id in {"replace", "_cfg_replace"}
+            elif isinstance(func, ast.Attribute):
+                is_replace = (
+                    func.attr == "replace"
+                    and isinstance(func.value, ast.Name)
+                    and func.value.id in {"dataclasses", "_dc"}
+                )
+            else:
+                is_replace = False
+            first = node.args[0]
+            if (
+                is_replace
+                and isinstance(first, ast.Name)
+                and first.id in {"config", "cfg", "platform_config"}
+            ):
+                names.update(k.arg for k in node.keywords if k.arg is not None)
+    assert not RUN_KEYS & CHOICE_KEYS
+    assert names <= RUN_KEYS | CHOICE_KEYS, sorted(names - (RUN_KEYS | CHOICE_KEYS))
+    assert names == {
+        "symbols",
+        "rth_session_date",
+        "moc_session_date",
+        "event_calendar_path",
+        "session_open_ns",
+        "disk_cache_ingestion_health_rows",
+        "ingest_terminal_symbol_health",
+        "cost_stress_multiplier",
+        "backtest_fill_latency_ns",
+        "market_data_latency_ns",
+        "sensor_specs",
+    }
