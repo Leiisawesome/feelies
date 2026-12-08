@@ -2220,3 +2220,66 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  naming that commit (D-278 G3).
                  The BUGBOT, CI and MERGE lines
                  above are left as written.
+
+  NOTES:         Post-merge stamp 2026-12-08
+                 (T-22s, chat 18), issued from
+                 the Claude chat under contract
+                 lines 47-48 (D-263). Merged at
+                 head ae38f7e1 after fix round 1
+                 (D-278); gates G1 to G5 PASS at
+                 T-22-M2, G3 read with D-278
+                 (cursor[bot] review 6216010467,
+                 finding fixed by
+                 7c782066fff743e74653ef2f21eff2ed1f59b764,
+                 thread resolved, operator reply
+                 4834612075 naming 7c782066). The
+                 first head run 47755189120 at
+                 8e5cd73a was blocked at T-22-M
+                 (G2 neutral, G5 1 unresolved);
+                 its ratio 540.58 / 6.00 =
+                 90.0967, informational. The
+                 original CI, MERGE, BUGBOT and
+                 CI WATCH lines above are left as
+                 written. No capture: the stamp
+                 touches the ledger and the plan
+                 row only, as the T-21 stamp did.
+  CI:            Merge run 47963559345, a
+                 pull_request run, completed
+                 success at
+                 3ee6d549b00bf51a485a8f6bb2805f7dec0e14dc
+                 (check 776 s). Jobs: check
+                 (ubuntu-latest) success; parity
+                 oracle success; reference
+                 battery success; mutant kill (A)
+                 success; mutant kill (B)
+                 success; reference battery
+                 (real) skipped. Tests:
+                 5568 passed, 5 skipped, 1 xfailed, 50 warnings in 688.32s (0:11:28)
+                 Determinism:
+                 148 passed, 1 warning in 7.99s
+                 PR-head run 47959487693, check
+                 760 s; Tests 657.78 s;
+                 determinism 7.81 s (T-22-M2).
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 3ee6d549b00bf51a485a8f6bb2805f7dec0e14dc,
+                 parents
+                 0ec63c8746f55e03eb5e8f618c3fe3213a5e7f34
+                 and
+                 ae38f7e19e1cd63c8b2d2c7416addd51a25869f2,
+                 tree
+                 79aeaf090aadd6045caea139c5f2987b45fd9de5
+                 = head tree. PR #329 merged into
+                 arch/exec 2026-12-08T01:33:24Z
+                 by the operator, 10 commits.
+                 Gate T-22-M2: G1 to G5 PASS.
+  CI WATCH:      PR-head 760 s, ratio
+                 657.78 / 7.81 =
+                 84.22279129321383; merge-head
+                 776 s, ratio 688.32 / 7.99 =
+                 86.1476846057572. Mean
+                 85.17980078013977. Mean above
+                 86.66: false. Either check
+                 duration above 1350 s: false
+                 (760 s, 776 s).
+                 Watch did not fire.
