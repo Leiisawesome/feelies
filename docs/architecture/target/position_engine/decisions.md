@@ -2839,6 +2839,95 @@ Mechanism: tool and test changes under tools/exec and tests/conformance;
 no src/ file changes.
 END D-278
 
+BEGIN D-279
+D-279 — Chat-19 handoff corrections; campaign rules 146-148
+
+Decided by the operator, 2026-12-08 (chat 19). Evidence: censuses C19-0,
+C19-1, C19-2 at 9e78462db185e6491aba61d017de044f181b83e7.
+- Tags: refs/tags/14e-setup-base (e0bd85a0) and refs/tags/archive/exec-P-99a
+  (5f20eb7c) exist on origin and equal the local tags; only
+  archive/exec-T-19a and archive/exec-T-19b are local-only. The chat-18
+  handoff called all four local-only.
+- Plan row T-22 corrected: N0 is the oracle configuration identity (D-277),
+  not a count from LEDGER.md; the test file holds 9 tests (D-278).
+- Campaign rules: 146 a handoff calls a ref local-only only from a quoted
+  ls-remote line showing it absent; 147 under Windows PowerShell 5.1 no
+  argument to a native command contains a double-quote character; 148 every
+  shell call in a prompt defines the helpers it uses.
+END D-279
+
+BEGIN D-280
+D-280 — T-23 14E arm runner: design, exit-reason classes, F-T22-c
+
+Decided by the operator, 2026-12-08 (chat 19). Evidence: censuses C19-1,
+C19-2, C19-3 at 9e78462db185e6491aba61d017de044f181b83e7.
+1 Runner: scripts/p14e_arm_runner.py, a new script following
+  scripts/p95_attribution_report.py (disk cache only,
+  _run_backtest_phases_2_7, a bus recorder through the platform factory).
+  One alpha, one arm, one symbol, one sample per run. run_backtest_api is
+  not used, so the runner has no network path.
+2 Identity first: the runner loads the configuration with
+  tools/exec/config_counter.load_config and computes identity() before any
+  harness step (D-278), then runs.
+3 Order type: every OrderRequest in a run must be OrderType.MARKET; any
+  other is a STOP (D-274 items 9-10).
+4 Exit-reason classes, on OrderRequest.reason (read by market_fill.py:256):
+  surcharge class = STOP_EXIT_REASONS imported from
+  feelies.execution._fill_helpers; no-surcharge class = the empty reason
+  (signal-path orders, events.py:480, exit_attribution.py:444-454),
+  SESSION_FLAT (risk/stop_exit.py:78), FAVORABLE_EXCURSION
+  (position/engine.py:42). Any other reason is a STOP (D-274 item 11).
+  FORCE_FLATTEN orders are in the surcharge class and reported by count.
+5 CONFIG line: every run that reaches the backtest writes
+  "  CONFIG:        <identity> <alpha_id> <arm> <sample>" to its output,
+  STOP or not (D-275 rule 2). Run outputs go outside the repository. T-23
+  writes no CONFIG line to LEDGER_14E.md, so Counter N stays 1.
+6 Legacy arm: configs/bt_14e_legacy_benign_midcap.yaml,
+  bt_14e_legacy_kyle_drift.yaml, bt_14e_legacy_inventory_revert.yaml,
+  bt_14e_legacy_hawkes_burst.yaml, each extending its configs/bt_sig_*.yaml
+  and setting only execution_mode market and position_manager_urgency_exec
+  false. Drift test: each loaded legacy configuration differs from its
+  loaded shipped configuration in exactly those two fields. The D-253 tests
+  stay unchanged (the P-99a legacy arm still exists); the new test is the
+  generalisation D-274 item 6 names.
+7 Engine arm: the runner holds the spec transform (shipped spec minus
+  hazard_exit and safety_exit_policy, plus exit_policy) and the L6 platform
+  overrides (stop_loss_pct, stop_loss_per_share, trail_activate_pct,
+  trail_activate_per_share, all 0), tested on constructed exit_policy
+  values. Committed engine-arm files arrive at T-26.
+8 F-T22-c: load_config resolves relative alpha_specs against the repository
+  root; identity() refuses an alpha spec whose manifest hash is empty. The
+  snapshot carries spec names and hashes only (platform_config.py:793-803),
+  so no identity changes.
+9 Real-path test: the oracle configuration on APP 2026-03-26 through the
+  runner, skipped on a cache miss as the APP baseline test is. Its identity
+  is N0, so it adds 0. Expected: a STOP on a non-MARKET order (INFERRED:
+  the oracle inherits the platform execution_mode; T-23 P4 prints it).
+Findings: F-C19-1 (RECORD) two frozensets are named STOP_EXIT_REASONS:
+execution/_fill_helpers.py:11 is the cost set, risk/stop_exit.py:79 is the
+routing set. F-C19-2 (BACKLOG) the bus recorder is duplicated in
+scripts/p95_attribution_report.py and scripts/p14e_arm_runner.py.
+Pre-registered prediction (T-23), against the pre capture:
+Changes: full-suite passed plus skipped rises by exactly 10 (2 in
+tests/conformance/test_config_counter.py, 8 in
+tests/scripts/test_p14e_arm_runner.py, no parametrisation); the split
+between passed and skipped follows the real-path test's cache gate and is
+stated at S2; prepush, -n 4 and CI Tests rise by the subset prepush selects,
+stated at S2; ruff format 828 -> 830 files (prepush scope src/ tests/
+scripts/).
+Holds: 0 failed; 2 xfailed (full); determinism 148; parity 64 constants,
+changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; universe 1 passed (PYTHONHASHSEED 0); tests/docs 107; Counter N 1;
+config register sha256
+85608daeee933566b941dbd2cb53c63185510796eebc35fedb4c25bee639655e; contract
+and hooks unchanged; every other field of the baseline capture.
+Mechanism: new files outside src/ and a tool change under tools/exec; no
+src/ file changes.
+END D-280
+
 ### D-66 pre-registered prediction
 
 ```
