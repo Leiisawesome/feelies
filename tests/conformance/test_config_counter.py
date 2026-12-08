@@ -176,3 +176,17 @@ def test_run_keys_cover_config_replacements() -> None:
         "market_data_latency_ns",
         "sensor_specs",
     }
+
+
+def test_identity_refuses_empty_spec_hash(tmp_path: Path) -> None:
+    config = load_config(_ROOT / ORACLE_CONFIG)
+    missing = dataclasses.replace(config, alpha_specs=[tmp_path / "missing.alpha.yaml"])
+    with pytest.raises(ValueError):
+        identity(missing)
+
+
+def test_load_config_resolves_from_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    config = load_config(_ROOT / ORACLE_CONFIG)
+    oracle = _REGISTER.read_text(encoding="utf-8").splitlines()[1].split(",")[0]
+    assert identity(config) == oracle
