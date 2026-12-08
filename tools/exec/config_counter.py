@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import re
@@ -46,17 +47,24 @@ _HEADING = re.compile(r"^## (T-\d+)\b")
 def identity(config: PlatformConfig) -> str:
     """Computed on the configuration as loaded (YAML plus declared 14E overrides),
     before any harness or bootstrap step (D-278)."""
-    data = {k: v for k, v in config.snapshot(ts_ns=0).data.items() if k not in RUN_KEYS}
+    snapshot = config.snapshot(ts_ns=0).data
+    for spec in snapshot["alpha_specs"]:
+        if spec["sha256"] == "":
+            raise ValueError(f"alpha spec {spec['name']} has an empty manifest hash")
+    data = {k: v for k, v in snapshot.items() if k not in RUN_KEYS}
     raw = json.dumps(data, sort_keys=True, default=str)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-def load_config(path: Path) -> PlatformConfig:
-    return PlatformConfig.from_yaml(path)
+def load_config(path: Path, root: Path | None = None) -> PlatformConfig:
+    base = Path(__file__).resolve().parents[2] if root is None else root
+    config = PlatformConfig.from_yaml(path)
+    specs = [spec if spec.is_absolute() else base / spec for spec in config.alpha_specs]
+    return dataclasses.replace(config, alpha_specs=specs)
 
 
 def oracle_identity(root: Path) -> str:
-    return identity(load_config(root / ORACLE_CONFIG))
+    return identity(load_config(root / ORACLE_CONFIG, root))
 
 
 def parse_config_lines(text: str) -> list[ConfigLine]:
