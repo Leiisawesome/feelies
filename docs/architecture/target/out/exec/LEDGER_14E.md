@@ -2283,3 +2283,283 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  duration above 1350 s: false
                  (760 s, 776 s).
                  Watch did not fire.
+
+## T-23 14E arm runner (D-279, D-280)
+
+  VERDICT:       passed. Boundary gate approved by the
+                 operator (chat 19) on the printed diff
+                 of FILES 4-11.
+  DECISIONS:     D-279 and D-280 (new). Prediction
+                 committed in the spec commit (D-280
+                 "Pre-registered prediction (T-23)")
+                 before the pre capture and not
+                 amended.
+  E0:            fail-first, 10 tests, failed before
+                 yes, pass after yes.
+                 .venv\Scripts\pytest.exe
+                 tests/scripts/test_p14e_arm_runner.py
+                 tests/conformance/test_config_counter.py
+                 on b0d8e36e8ebce422ed6dde03e5236a577883c506
+                 (runner and configs absent), exit 1:
+                 10 failed, 9 passed, 1 warning in 0.76s
+                 Four failure kinds:
+                 test 1: feelies.core.errors.ConfigurationError: Failed to read config D:\dev\feelies\configs\bt_14e_legacy_benign_midcap.yaml: [Errno 2] No such file or directory: 'D:\\dev\\feelies\\configs\\bt_14e_legacy_benign_midcap.yaml'
+                 tests 2-8: E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\dev\\feelies\\scripts\\p14e_arm_runner.py'
+                 test 9: E   Failed: DID NOT RAISE <class 'ValueError'>
+                 test 10: E   AssertionError: assert 'ca1e93d10862...1945d152f1656' == '94cccbc67a59...6e41c6cd8c6cf'
+                 After the change: 19 passed, 1 warning
+                 in 54.56s.
+  TREE:          BASE SHA
+                 9e78462db185e6491aba61d017de044f181b83e7;
+                 RESULT SHA
+                 0a67402a91735bf55ce749386eb5110203775826
+                 (before this ledger commit).
+                 git diff --stat arch/exec..exec/T-23,
+                 before this ledger commit:
+                  configs/bt_14e_legacy_benign_midcap.yaml           |   4 +
+                  configs/bt_14e_legacy_hawkes_burst.yaml            |   4 +
+                  configs/bt_14e_legacy_inventory_revert.yaml        |   4 +
+                  configs/bt_14e_legacy_kyle_drift.yaml              |   4 +
+                  .../target/out/exec/baseline_post-T-23.json        | 117 +++++++++
+                  .../target/out/exec/baseline_pre-T-23.json         | 117 +++++++++
+                  .../target/out/phase14e_calibration.md             |   4 +-
+                  .../target/position_engine/decisions.md            |  89 +++++++
+                  scripts/p14e_arm_runner.py                         | 275 +++++++++++++++++++++
+                  tests/conformance/test_config_counter.py           |  14 ++
+                  tests/scripts/test_p14e_arm_runner.py              | 176 +++++++++++++
+                  tools/exec/config_counter.py                       |  16 +-
+                  12 files changed, 818 insertions(+), 6 deletions(-)
+                 FILES: declared 11 | touched 11 (with
+                 this ledger); plus the contract
+                 capture files baseline_pre-T-23.json
+                 and baseline_post-T-23.json.
+  SPEC:          740a81e1cafeb0dc5fc7c4f10067bfeed6112b90.
+                 D-279 (16 lines) and D-280 (71 lines)
+                 inserted after END D-278, each after
+                 one empty line; decisions.md 2977 ->
+                 3066 LF; END D-278 2840, BEGIN D-279
+                 2842, END D-279 2857, BEGIN D-280
+                 2859, END D-280 2929, ### D-66
+                 pre-registered prediction 2931.
+                 Plan rows T-22 (N0 = oracle identity
+                 (D-277); 9 tests, D-278) and T-23
+                 (planned text, D-280) edited in
+                 place; phase14e_calibration.md 66 LF.
+                 Line counts by byte-level LF count.
+  TEST:          b0d8e36e8ebce422ed6dde03e5236a577883c506.
+                 tests/scripts/test_p14e_arm_runner.py
+                 8 functions;
+                 tests/conformance/test_config_counter.py
+                 +2 functions; no parametrize, no
+                 markers.
+  IMPL:          9e25e83ff9d51c611682633834e96ca02de8c123.
+                 scripts/p14e_arm_runner.py; the four
+                 configs/bt_14e_legacy_*.yaml;
+                 tools/exec/config_counter.py
+                 (identity refuses an empty manifest
+                 hash; load_config resolves relative
+                 alpha_specs against the repository
+                 root). ruff check All checks passed!;
+                 ruff format --check 4 files already
+                 formatted.
+  BASE:          0a67402a91735bf55ce749386eb5110203775826.
+                 pre baseline_pre-T-23.json on
+                 740a81e1cafeb0dc5fc7c4f10067bfeed6112b90,
+                 captured_at
+                 2026-12-08T03:36:19.078293+00:00,
+                 git.dirty false, porcelain [],
+                 PID 16116, launched
+                 2026-12-08T11:36:18+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5588 passed, 0 failed, 44
+                 skipped, exit 0 (5588 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2641.20s (0:44:01));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 14.84s); parity 64 constants
+                 across 25 modules. SHA256
+                 39FE5F4BE24EC095BD2318DE3BD34EFE9CAA776245736385F2D29DD6AFEF8DD5.
+                 post baseline_post-T-23.json on
+                 9e25e83ff9d51c611682633834e96ca02de8c123,
+                 captured_at
+                 2026-12-08T04:26:53.220911+00:00,
+                 git.dirty false, porcelain [],
+                 PID 22332, launched
+                 2026-12-08T12:26:52+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5598 passed, 0 failed, 44
+                 skipped, exit 0 (5598 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2945.76s (0:49:05));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 14.62s). SHA256
+                 BBD986778159AD1C6F92E5EFA9E470257DFC9CF9BD66CF01663797ED2C135BF1.
+                 compare parity-only, exit 0:
+                 constants 64 -> 64, changed 0.
+                 VERDICT: parity HOLDS -- no
+                 constant moved. Leaves that
+                 differ: captured_at,
+                 determinism.tail, git.sha, label,
+                 tests.passed, tests.tail (6); 91
+                 unchanged.
+                 TESTS: full 5588 -> 5598 passed
+                 (0 failed, 44 skipped, 2 xfailed);
+                 prepush -> 5578 passed (5 skipped,
+                 60 deselected, 1 xfailed, 49
+                 warnings in 1428.20s (0:23:48));
+                 -n 4 -> 5578 passed (5 skipped,
+                 1 xfailed, 53 warnings in 596.36s
+                 (0:09:56)).
+                 BASELINE: predicted D-280 with S2
+                 C=passed P=10 | actual as reported
+                 | MATCH.
+                 Holds, each MATCH: 0 failed;
+                 2 xfailed (full); determinism 148;
+                 parity 64, changed 0; fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1; total_files 260;
+                 n_modules 209; n_edges 718;
+                 public_symbols 641; total_sloc
+                 51019; n_cycles 1; alphaleak 0;
+                 ruff format 830 files already
+                 formatted; mypy 260 source files
+                 (Success: no issues found in 260
+                 source files); lint-imports
+                 2 kept, 0 broken (Contracts:
+                 2 kept, 0 broken.); universe
+                 1 passed (PYTHONHASHSEED 0;
+                 1 passed in 197.75s (0:03:17));
+                 tests/docs 107 (107 passed,
+                 1 warning in 0.29s); Counter N 1;
+                 config register sha256
+                 85608DAEEE933566B941DBD2CB53C63185510796EEBC35FEDB4C25BEE639655E;
+                 contract sha256
+                 ac2e7d004e122595909dee3f731e51a9774646cb9684a32cb53e461ffd0761cd;
+                 hooks unchanged (git diff --stat
+                 arch/exec HEAD -- .cursor empty).
+  GATES:         Preflight P1-P5 MATCH: workspace
+                 D:\dev\feelies, toplevel
+                 D:/dev/feelies, arch/exec at
+                 9e78462db185e6491aba61d017de044f181b83e7;
+                 porcelain clean; no exec/* local
+                 or remote; _fill_helpers lines 13-17
+                 STOP_EXIT, HARD_EXIT_AGE,
+                 HAZARD_SPIKE, FORCE_FLATTEN,
+                 ADVERSE_EXCURSION; the oracle config
+                 and the four bt_sig_* resolve
+                 passive_limit True; no
+                 P-14E_findings_register hit in
+                 tests, tools or scripts.
+                 Python 3.12.13; .venv pytest.exe
+                 present.
+                 Profile refresh before each
+                 capture: PID 2508, launched
+                 2026-12-08T11:33:58+08:00, exit 0;
+                 PID 11360, launched
+                 2026-12-08T12:24:49+08:00, exit 0.
+                 Launch checks before each capture:
+                 baseline file and exit file absent,
+                 live 0.
+                 Prepush PID 27720, launched
+                 2026-12-08T13:17:49+08:00, exit 0.
+                 prepush: ok (ruff check, ruff
+                 format, mypy, lint-imports,
+                 pytest). -n 4 PID 31156, launched
+                 2026-12-08T13:42:34+08:00, exit 0.
+                 Universe PID 31596, launched
+                 2026-12-08T13:52:42+08:00, exit 0.
+                 Battery synthetic (17 files) PID
+                 28396, exit 0: 117 passed,
+                 11 deselected, 1 warning in 758.36s
+                 (0:12:38). Battery real
+                 (FEELIES_REQUIRE_BASELINE_CACHE=1)
+                 PID 31152, exit 0: 14 passed, 5630
+                 deselected, 1 warning in 477.52s
+                 (0:07:57).
+                 Boundary gate: diff of FILES 4-11
+                 printed; approved by CONTINUE.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        not read. CI has not completed.
+  CI WATCH:      not run.
+  DEVIATIONS:    (i) baseline_pre-T-23.json was moved
+                 to %USERPROFILE%\feelies-probes\T-23\held
+                 before the post capture and
+                 restored before the BASE commit
+                 (operator-approved, T-22 (iii)
+                 precedent). SHA256 before the move
+                 39FE5F4BE24EC095BD2318DE3BD34EFE9CAA776245736385F2D29DD6AFEF8DD5,
+                 after the restore
+                 39FE5F4BE24EC095BD2318DE3BD34EFE9CAA776245736385F2D29DD6AFEF8DD5.
+                 git.dirty false on both captures.
+                 No discarded capture.
+                 (ii) two poll commands, not runs,
+                 were sent to the background at the
+                 runner limit ("The command did not
+                 complete in 300000ms" while
+                 awaiting the post capture; "... in
+                 295000ms" while awaiting prepush);
+                 each time no copy was live before
+                 the next poll. No run was lost or
+                 relaunched.
+  STANDING:      contract version 10 (D-267).
+                 Unchanged this rung.
+  EVIDENCE:      total_files 260; n_modules 209;
+                 n_edges 718; public_symbols 641;
+                 total_sloc 51019; n_cycles 1;
+                 alphaleak 0.
+  N:             1, from tools/exec/config_counter.py
+                 (N=1; the N0 oracle row only). The
+                 real-path test runs the oracle
+                 configuration (identity N0, adds 0).
+                 No CONFIG line is written in T-23.
+  FINDINGS:      F-T23-1 (RECORD): oracle_identity passes root into load_config; result unchanged (ORACLE 94cccbc6...).
+                 F-T23-2 (RECORD, destination T-25): p14e_arm_runner writes config_line.txt before the ingest-mix check, so a session rejected there (exit 2) still has a CONFIG line; ledger CONFIG lines are entered only for runs that exit 0 or 3.
+                 F-C19-1 (RECORD): two frozensets are named STOP_EXIT_REASONS: execution/_fill_helpers.py:11 is the cost set, risk/stop_exit.py:79 is the routing set (D-280).
+                 F-C19-2 (BACKLOG): the bus recorder is duplicated in scripts/p95_attribution_report.py and scripts/p14e_arm_runner.py (D-280).
+  NOTES:         commits in order: SPEC
+                 740a81e1cafeb0dc5fc7c4f10067bfeed6112b90,
+                 TEST
+                 b0d8e36e8ebce422ed6dde03e5236a577883c506,
+                 IMPL
+                 9e25e83ff9d51c611682633834e96ca02de8c123,
+                 BASE
+                 0a67402a91735bf55ce749386eb5110203775826,
+                 ledger this commit. No src/ edit.
+                 No push.
+                 S2: C=passed, from a standalone -rA
+                 run of
+                 test_app_20260326_backtest_baseline_from_disk_cache
+                 at 740a81e1 (PASSED; 1 passed,
+                 1 warning in 39.48s); the capture
+                 JSON records totals only. P=10,
+                 from --collect-only on both test
+                 files with -m from
+                 scripts/ci_gate_expr.txt: 19 tests
+                 collected = 9 existing + 10 new,
+                 none deselected.
+                 Held-file SHA256 before and after:
+                 39FE5F4BE24EC095BD2318DE3BD34EFE9CAA776245736385F2D29DD6AFEF8DD5
+                 and
+                 39FE5F4BE24EC095BD2318DE3BD34EFE9CAA776245736385F2D29DD6AFEF8DD5.
+                 Capture durations: pre launched
+                 11:36:18, exit file 12:21:37+08:00
+                 (pytest 2641.20 s); post launched
+                 12:26:52, exit file 13:17:15+08:00
+                 (pytest 2945.76 s).
+                 The baselines commit message was
+                 operator-given; contract lines
+                 109-110 state the order only.
+                 The first T-23 session stopped at
+                 S1c on Claude's wrong expected
+                 count (rule 144) and was reverted.
+                 Durations (--durations=0, after
+                 the gate): test_oracle_real_path
+                 38.53s call;
+                 test_app_20260326_backtest_baseline_from_disk_cache
+                 30.99s call; 2 passed, 1 warning
+                 in 69.86s (0:01:09).
+                 ASSUMES: the runner's order checks see every OrderRequest because orders are published on the bus (p95, D-252). TOLERABLE BECAUSE: test 8 caught the oracle's non-MARKET orders through the bus. FALSIFIED BY: an order reaching the router unpublished. EXPIRES WHEN: T-25's first legacy run compares fill count against order count.
