@@ -2563,3 +2563,64 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  30.99s call; 2 passed, 1 warning
                  in 69.86s (0:01:09).
                  ASSUMES: the runner's order checks see every OrderRequest because orders are published on the bus (p95, D-252). TOLERABLE BECAUSE: test 8 caught the oracle's non-MARKET orders through the bus. FALSIFIED BY: an order reaching the router unpublished. EXPIRES WHEN: T-25's first legacy run compares fill count against order count.
+
+  NOTES:         stamp T-23s, Feelies 14E chat 19,
+                 issued from the Claude chat
+                 under contract lines 47-48
+                 (D-263). The original CI,
+                 MERGE, BUGBOT and CI WATCH
+                 lines above are left as
+                 written. No capture: the stamp
+                 touches the ledger and the plan
+                 row only, as the T-22 stamp did.
+  CI:            PR-head run 48059133552
+                 success. Jobs: check
+                 (ubuntu-latest) success;
+                 mutant kill (A) success;
+                 mutant kill (B) success;
+                 reference battery success;
+                 parity oracle success;
+                 reference battery (real)
+                 skipped. check 957 s; Tests
+                 846.29 s; determinism 9.86 s
+                 (T-23-M). Merge run
+                 48203168077, a pull_request
+                 run, completed success at
+                 f46de78cde5d918b959d545b337701e0a5e2bc96
+                 (check 761 s). Jobs: reference
+                 battery success; check
+                 (ubuntu-latest) success;
+                 mutant kill (B) success;
+                 mutant kill (A) success;
+                 parity oracle success;
+                 reference battery (real)
+                 skipped. Tests:
+                 5578 passed, 5 skipped, 1 xfailed, 50 warnings in 673.06s (0:11:13)
+                 Determinism:
+                 148 passed, 1 warning in 7.92s
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 f46de78cde5d918b959d545b337701e0a5e2bc96,
+                 parents
+                 9e78462db185e6491aba61d017de044f181b83e7
+                 then
+                 2ecef3ef32f44839e903ce62d815b6261984d4fa,
+                 tree
+                 1fd76887343de67e6ab57e2d8395b570df8b279f
+                 = head tree, ahead_by 6. PR #330.
+                 closedAt 2026-12-09T01:14:49Z.
+                 Gates G1-G5 PASS.
+  BUGBOT:        completed success; reviews 0,
+                 review comments 0, issue
+                 comments 0, threads 0.
+  CI WATCH:      PR-head 957 s, ratio
+                 846.29 / 9.86 =
+                 85.83062880324543; merge-head
+                 761 s, ratio 673.06 / 7.92 =
+                 84.98232323232322. Mean
+                 85.40542277976823. Mean above
+                 86.66: false. Either check
+                 duration above 1350 s: false
+                 (957 s, 761 s).
+                 Watch did not fire.
+                 fired no.
