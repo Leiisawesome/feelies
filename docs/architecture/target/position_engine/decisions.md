@@ -2928,6 +2928,114 @@ Mechanism: new files outside src/ and a tool change under tools/exec; no
 src/ file changes.
 END D-280
 
+BEGIN D-281
+D-281 — T-24 split; how the switch-on bar is computed (T-24a)
+
+Decided by the operator, 2026-12-09 (chat 19; decisions 1-6 as recommended).
+Evidence: censuses C19-4 and C19-5 at e559728c649c83bde4387c945e997fd692da3f72.
+Fixes the computation of evaluation.md section 4 items 1-4; changes no
+threshold (evaluation.md:173).
+1 Split: T-24a statistics and bar evaluator; T-24b calibrators. T-25 runs
+  both arms in-sample (legacy, then the calibrated engine arm), because the
+  power gate needs in-sample paired differences (D-273); D-275 rule 2 counts
+  every one.
+2 Observation: one matched episode pair (P-95 matching, exit_attribution
+  attribute), value = engine net minus legacy net in bps of entry notional
+  (D-273). LEGACY_ONLY and ENGINE_ONLY enter with net 0 for the absent arm;
+  ENTRY_CHANGED enters with both nets; any UNEXPLAINED pair is a STOP.
+  Cluster = New York calendar date of the entry signal, across symbols.
+3 Item 1: mean with a two-sided 95% CI from the cluster-robust (CR1)
+  standard error and Student t with G-1 degrees of freedom (G = days); pass
+  when the lower bound is above -delta.
+4 Item 2: CVaR5 per arm = mean of the worst ceil(0.05 n) episode nets;
+  statistic = engine CVaR5 minus legacy CVaR5; paired day-block bootstrap,
+  10000 draws, seed 1400, two-sided 95% percentile CI; pass when the lower
+  bound is above 0.
+5 Item 3: feelies.research.dsr.deflated_sharpe on the daily paired-difference
+  series (sum per day), n_obs = days, n_trials = the frozen N, skewness and
+  non-excess kurtosis from that series, trial_sharpe_variance = max(1/(n_obs-1),
+  the variance of the in-sample daily paired-difference Sharpes across the
+  registered engine configurations, frozen at T-26); no annualisation; pass
+  when PSR >= 0.95.
+6 Item 4: strata = volatility terciles of realised volatility at entry (cut
+  points from in-sample entries, frozen at T-26) x tick-constraint (entry
+  spread 1 tick, or more than 1); per stratum a one-sided cluster-t test of
+  mean < 0; Holm at 0.05 across tested strata; a stratum with fewer than 30
+  pairs or 5 days is reported, not tested; pass when none is rejected.
+7 CPCV (evaluation.md:159): a reported diagnostic, not a pass item.
+  Out-of-sample days in 6 contiguous groups, every 2-group test set (15);
+  the first day of each test group that follows a non-test group is
+  embargoed; no purge is needed because every position is flat by the
+  session close; report the item-1 statistic per split.
+8 Delta (D-273): 0.10 x the median entry half-spread in bps over the
+  alpha's in-sample legacy entries.
+9 Power (D-273): power = Phi(delta / SE_oos - t), t = Student t 0.975
+  quantile with (expected out-of-sample days - 1) degrees of freedom,
+  SE_oos = SE_in x sqrt(n_in / n_oos), SE_in the item-1 CR1 standard error
+  of the in-sample pairs, n_oos = in-sample pairs per session x
+  out-of-sample sessions; pass at >= 0.80, else a STOP for an operator
+  decision.
+10 Feasibility (D-274 item 2): Spearman IC per day (forward_ic.spearman_ic,
+  days with at least 3 entries) of signal value against forward return at
+  horizon_seconds; mean across days with a Student t 95% interval
+  (D - 1 degrees of freedom); pass when the lower bound is above 0 and the
+  alpha has at least 100 entries.
+11 Code: tools/exec/p14e_stats.py, standard library plus feelies.research
+  (dsr, forward_ic) and feelies.forensics.exit_attribution types; no src/
+  change. The Student t quantile is computed from the regularised
+  incomplete beta function by bisection.
+Pre-registered prediction (T-24a), against the pre capture:
+Changes: full suite 5598 -> 5612 passed (14 new tests in
+tests/conformance/test_p14e_stats.py, no parametrisation, no markers);
+prepush, -n 4 and CI Tests rise by the subset prepush selects, stated at
+S2; ruff format 830 -> 831 files (prepush scope src/ tests/ scripts/).
+Holds: 0 failed; 44 skipped; 2 xfailed (full); determinism 148; parity 64
+constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; universe 1 passed (PYTHONHASHSEED 0); tests/docs 107; Counter N 1;
+config register sha256
+85608daeee933566b941dbd2cb53c63185510796eebc35fedb4c25bee639655e; contract
+and hooks unchanged; every other field of the baseline capture.
+Mechanism: a new tool under tools/exec and its tests; no src/ file changes.
+END D-281
+
+BEGIN D-282
+D-282 — T-24a Bugbot findings: item-3 scale and flat series (fix 1)
+
+Decided by the operator, 2026-12-10 (chat 19). Evidence: PR #331 Bugbot
+threads 4852595259 (High) and 4852595273 (Medium) on
+tools/exec/p14e_stats.py at 72da8b3b; census C19-6.
+- Scale (amends D-281 item 5): the item-3 Sharpe and moments use the
+  platform convention, population standard deviation (divisor n), through
+  feelies.research.dsr.build_dsr_evidence_from_returns (cpcv.sharpe_ratio
+  and dsr.standardised_moments) with trials_count = the frozen N and
+  trial_sharpe_variance from the D-281 floor rule; PSR = 1 - dsr_p_value.
+  _population_moments is removed.
+- Flat series: when the daily paired-difference series has zero
+  population standard deviation, item 3 reports PSR as undefined (NaN)
+  and fails; an undefined Sharpe is no evidence for the engine.
+- Tests: test_item3_floor computes its expected Sharpe with
+  statistics.pstdev (declared change); new tests
+  test_item3_population_scale and test_item3_flat_series.
+- G3 (D-278 reading): each finding is fixed in this rung and its thread
+  is resolved with a reply naming the fixing commit.
+Pre-registered prediction (T-24a fix 1), against post-T-24a:
+Changes: full suite 5612 -> 5614 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5592 -> 5594 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5592 -> 5594 passed.
+Holds: ruff format 831 files (no new file); determinism 148; parity 64
+constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; universe 1 passed (PYTHONHASHSEED 0); tests/docs 107; Counter N 1;
+contract and hooks unchanged; every other field of the baseline capture.
+Mechanism: tool and test changes under tools/exec and tests/conformance;
+no src/ file changes.
+END D-282
+
 ### D-66 pre-registered prediction
 
 ```
