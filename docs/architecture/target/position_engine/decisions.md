@@ -3001,6 +3001,41 @@ and hooks unchanged; every other field of the baseline capture.
 Mechanism: a new tool under tools/exec and its tests; no src/ file changes.
 END D-281
 
+BEGIN D-282
+D-282 — T-24a Bugbot findings: item-3 scale and flat series (fix 1)
+
+Decided by the operator, 2026-12-10 (chat 19). Evidence: PR #331 Bugbot
+threads 4852595259 (High) and 4852595273 (Medium) on
+tools/exec/p14e_stats.py at 72da8b3b; census C19-6.
+- Scale (amends D-281 item 5): the item-3 Sharpe and moments use the
+  platform convention, population standard deviation (divisor n), through
+  feelies.research.dsr.build_dsr_evidence_from_returns (cpcv.sharpe_ratio
+  and dsr.standardised_moments) with trials_count = the frozen N and
+  trial_sharpe_variance from the D-281 floor rule; PSR = 1 - dsr_p_value.
+  _population_moments is removed.
+- Flat series: when the daily paired-difference series has zero
+  population standard deviation, item 3 reports PSR as undefined (NaN)
+  and fails; an undefined Sharpe is no evidence for the engine.
+- Tests: test_item3_floor computes its expected Sharpe with
+  statistics.pstdev (declared change); new tests
+  test_item3_population_scale and test_item3_flat_series.
+- G3 (D-278 reading): each finding is fixed in this rung and its thread
+  is resolved with a reply naming the fixing commit.
+Pre-registered prediction (T-24a fix 1), against post-T-24a:
+Changes: full suite 5612 -> 5614 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5592 -> 5594 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5592 -> 5594 passed.
+Holds: ruff format 831 files (no new file); determinism 148; parity 64
+constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; universe 1 passed (PYTHONHASHSEED 0); tests/docs 107; Counter N 1;
+contract and hooks unchanged; every other field of the baseline capture.
+Mechanism: tool and test changes under tools/exec and tests/conformance;
+no src/ file changes.
+END D-282
+
 ### D-66 pre-registered prediction
 
 ```
