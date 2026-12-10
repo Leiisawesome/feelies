@@ -12,7 +12,7 @@ from datetime import date
 from decimal import Decimal
 
 from feelies.forensics.exit_attribution import ArmEpisode, EpisodeDiff
-from feelies.research.dsr import deflated_sharpe, standard_normal_cdf
+from feelies.research.dsr import build_dsr_evidence_from_returns, standard_normal_cdf
 from feelies.research.forward_ic import spearman_ic
 from feelies.storage.reference.corporate_actions import exchange_timestamp_to_ny_date
 
@@ -213,14 +213,6 @@ def item2(
     return stat, lo, hi, lo > 0.0
 
 
-def _population_moments(values: Sequence[float], mean: float) -> tuple[float, float]:
-    n = len(values)
-    m2 = sum((value - mean) ** 2 for value in values) / n
-    m3 = sum((value - mean) ** 3 for value in values) / n
-    m4 = sum((value - mean) ** 4 for value in values) / n
-    return m3 / m2**1.5, m4 / m2**2
-
-
 def item3(
     daily_diffs: Sequence[float],
     n_trials: int,
@@ -228,20 +220,17 @@ def item3(
 ) -> tuple[float, float, bool]:
     """Item 3: PSR of the daily paired-difference Sharpe. Pass at ``>= 0.95``."""
     n_obs = len(daily_diffs)
-    mean = statistics.fmean(daily_diffs)
-    observed = mean / statistics.stdev(daily_diffs)
-    skewness, kurtosis = _population_moments(daily_diffs, mean)
     variance_used = max(1.0 / (n_obs - 1), in_sample_trial_variance)
-    result = deflated_sharpe(
-        observed_sharpe=observed,
-        n_obs=n_obs,
-        n_trials=n_trials,
-        skewness=skewness,
-        kurtosis=kurtosis,
+    if statistics.pstdev(daily_diffs) == 0.0:
+        return math.nan, variance_used, False
+    evidence = build_dsr_evidence_from_returns(
+        returns=daily_diffs,
+        trials_count=n_trials,
         trial_sharpe_variance=variance_used,
     )
-    psr = 1.0 - result.dsr_p_value
-    return psr, variance_used, psr >= 0.95
+    psr = 1.0 - evidence.dsr_p_value
+    passed = psr >= 0.95
+    return psr, variance_used, passed
 
 
 def holm(pvalues: Sequence[float], alpha: float = 0.05) -> list[bool]:
