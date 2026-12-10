@@ -2860,3 +2860,140 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  launched
                  2026-12-09T11:47:05+08:00
                  (pytest 2762.41 s, 0:46:02).
+  FIX 1:         passed. D-282 (new; amends D-281
+                 item 5). Bugbot threads
+                 4852595259 (High) and 4852595273
+                 (Medium) on PR #331 at 72da8b3b,
+                 both fixed in the rung. Prediction
+                 committed in the spec commit and
+                 not amended.
+                 Commits in order: SPEC
+                 2e5636cd5c853a8f50b6c1691e9f834447246a44
+                 (D-282 inserted after END D-281
+                 with one empty line; block 34
+                 lines; decisions.md 3139 -> 3174
+                 lines, byte-level LF count; END
+                 D-281 3002, BEGIN D-282 3004, END
+                 D-282 3037, ### D-66 3039), TEST
+                 8ba7cf9843e49b98d008be71a15667c61fb33a25,
+                 IMPL
+                 110edf070a83848566f8d5575a13fdb9831f7b9e,
+                 BASE
+                 5a6c7300caeafd19ccc3b19974cffb8859ebbc04,
+                 ledger this commit. No src/ edit.
+                 No push.
+                 E0: uv run pytest
+                 tests/conformance/test_p14e_stats.py -q
+                 -k on the three item-3 tests, on
+                 8ba7cf9843e49b98d008be71a15667c61fb33a25,
+                 exit 1, 3 of 3 failed:
+                 test_item3_floor: assert 0.9985219401757457 == 0.9992464562392063 ± 1.0e-12
+                 test_item3_population_scale: assert 0.9999639498177085 == 0.9999920789384447 ± 1.0e-12
+                 test_item3_flat_series: ZeroDivisionError: float division by zero (p14e_stats.py:232)
+                 3 failed, 13 deselected, 1 warning
+                 in 0.32s.
+                 IMPL: item3 uses
+                 build_dsr_evidence_from_returns
+                 (population scale); zero pstdev
+                 returns (nan, variance_used,
+                 False); _population_moments and
+                 the deflated_sharpe import removed.
+                 Test file: 16 passed, 1 warning in
+                 0.17s. ruff check All checks
+                 passed!; ruff format --check 1 file
+                 already formatted (each file).
+                 Profile refresh: none (no src
+                 edit).
+                 Capture baseline_post-T-24a-fix.json
+                 on 110edf070a83848566f8d5575a13fdb9831f7b9e,
+                 captured_at
+                 2026-12-10T01:17:17.054196+00:00,
+                 git.dirty false, porcelain [],
+                 PID 18784, launched
+                 2026-12-10T09:17:16+08:00, exit 0,
+                 BASELINE GREEN. SHA256
+                 6D8C47E8C6529C3E4440FD51840D2BD30D122F0902A4975C37AC0638032D5B0D.
+                 Full 5614 passed, 0 failed,
+                 44 skipped, exit 0 (5614 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 3117.00s (0:51:57));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 14.98s). Launch checks: baseline
+                 file and exit file absent, live 0.
+                 Compare parity-only post-T-24a ->
+                 post-T-24a-fix, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 JSON paths that differ:
+                 captured_at, determinism.tail,
+                 git.sha, label, tests.passed,
+                 tests.tail (6).
+                 Prepush PID 34476, launched
+                 2026-12-10T10:12:00+08:00, exit 0:
+                 5594 passed, 5 skipped,
+                 60 deselected, 1 xfailed,
+                 49 warnings in 1682.81s (0:28:02);
+                 prepush: ok (ruff check, ruff
+                 format, mypy, lint-imports,
+                 pytest). -n 4 PID 26656, launched
+                 2026-12-10T10:47:14+08:00, exit 0:
+                 5594 passed, 5 skipped, 1 xfailed,
+                 53 warnings in 691.19s (0:11:31).
+                 Universe launched
+                 2026-12-10T11:03:02+08:00 in the
+                 foreground (PYTHONHASHSEED 0),
+                 exit 0: 1 passed in 161.62s
+                 (0:02:41); hashseed removed.
+                 Battery synthetic PID 6772,
+                 launched 2026-12-10T11:06:08+08:00,
+                 exit 0: 117 passed, 11 deselected,
+                 1 warning in 658.08s (0:10:58).
+                 Battery real
+                 (FEELIES_REQUIRE_BASELINE_CACHE=1)
+                 PID 13148, launched
+                 2026-12-10T11:20:58+08:00, exit 0:
+                 14 passed, 5646 deselected,
+                 1 warning in 560.79s (0:09:20);
+                 deselected 5644 -> 5646 from the
+                 two new unmarked tests.
+                 Predicted (D-282) | actual:
+                 full suite 5612 -> 5614 passed
+                 (0 failed, 44 skipped, 2 xfailed)
+                 | 5614, 0, 44, 2 | MATCH.
+                 prepush 5592 -> 5594 passed
+                 (5 skipped, 60 deselected,
+                 1 xfailed) | 5594, 5, 60, 1 |
+                 MATCH. -n 4 5592 -> 5594 passed
+                 | 5594 | MATCH. Counter N 1 |
+                 N=1, ORACLE=94cccbc67a59726e0c07bda1f6edb029f6b36270159a74f1d736e41c6cd8c6cf
+                 | MATCH.
+                 Holds, each MATCH: ruff format
+                 831 files (831 files already
+                 formatted); determinism 148;
+                 parity 64, changed 0; fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1; total_files 260;
+                 n_modules 209; n_edges 718;
+                 public_symbols 641; total_sloc
+                 51019; n_cycles 1; alphaleak 0;
+                 mypy 260 source files (Success:
+                 no issues found in 260 source
+                 files); lint-imports 2 kept,
+                 0 broken (Contracts: 2 kept,
+                 0 broken.); universe 1 passed;
+                 tests/docs 107 (107 passed,
+                 1 warning in 0.29s); contract
+                 version 10, sha256
+                 ac2e7d004e122595909dee3f731e51a9774646cb9684a32cb53e461ffd0761cd;
+                 hooks unchanged (git diff --stat
+                 72da8b3b HEAD -- .cursor empty);
+                 every other capture field
+                 unchanged.
+                 Bugbot threads 4852595259 and
+                 4852595273 fixed by
+                 110edf070a83848566f8d5575a13fdb9831f7b9e;
+                 to be resolved by the operator
+                 naming that commit (D-282 G3).
+                 The BUGBOT, CI and MERGE lines
+                 above are left as written.
