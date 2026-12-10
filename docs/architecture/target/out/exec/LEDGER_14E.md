@@ -2997,3 +2997,91 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  naming that commit (D-282 G3).
                  The BUGBOT, CI and MERGE lines
                  above are left as written.
+
+  NOTES:         stamp T-24as, Feelies 14E chat 19,
+                 issued from the Claude chat
+                 under contract lines 47-48
+                 (D-263). The original CI,
+                 MERGE, BUGBOT and CI WATCH
+                 lines above are left as
+                 written. No capture: the stamp
+                 touches the ledger and the plan
+                 row only, as the T-23 stamp.
+  CI:            PR-head run 48479030839
+                 success. Jobs: check
+                 (ubuntu-latest) success;
+                 parity oracle success;
+                 reference battery success;
+                 mutant kill (A) success;
+                 mutant kill (B) success;
+                 reference battery (real)
+                 skipped. check 1100 s; Tests
+                 987.48 s; determinism 11.09 s
+                 (T-24a-M). Merge run
+                 48482777294, a pull_request
+                 run, completed success at
+                 3a2f0afbfb0d946caa2680ea2f1eea3a1661a310
+                 (check 772 s). Jobs: mutant
+                 kill (B) success; reference
+                 battery success; mutant kill
+                 (A) success; check
+                 (ubuntu-latest) success;
+                 parity oracle success;
+                 reference battery (real)
+                 skipped. Tests:
+                 5594 passed, 5 skipped, 1 xfailed, 50 warnings in 684.37s (0:11:24)
+                 Determinism:
+                 148 passed, 1 warning in 7.86s
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 3a2f0afbfb0d946caa2680ea2f1eea3a1661a310,
+                 parents
+                 e559728c649c83bde4387c945e997fd692da3f72
+                 then
+                 fcb849accdb3beb31ff8b8713ba39a034480fbfa,
+                 tree
+                 23e583fac010924079944ad24d2eb7e7eba38475
+                 = head tree, ahead_by 11
+                 (10 commits plus one). PR #331.
+                 closedAt 2026-12-10T05:51:41Z.
+                 Gates G1-G5 PASS; G3 by the
+                 D-278 reading.
+  BUGBOT:        first review on
+                 72da8b3be253471707f19309353bb9e5170c1c45,
+                 2 findings (threads
+                 4852595259 High, 4852595273
+                 Medium), fixed by
+                 110edf070a83848566f8d5575a13fdb9831f7b9e
+                 (D-282, FIX 1 above);
+                 operator replies 4867837883
+                 and 4867838129 naming that
+                 commit; both threads
+                 resolved; Bugbot on
+                 fcb849accdb3beb31ff8b8713ba39a034480fbfa
+                 completed success; threads
+                 2, unresolved 0.
+  DEVIATIONS:    in T-24a-M a read-only git
+                 command containing the word
+                 merge (an ancestry check of
+                 110edf07 against fcb849ac,
+                 exit 0) was run against
+                 F-C17-2; no state changed;
+                 the guard hook did not block
+                 it (observation for the
+                 F-C17-1/F-C17-2 guard rung);
+                 the operator ruled it a
+                 deviation, not a void.
+  CI WATCH:      PR-head 1100 s, ratio
+                 987.48 / 11.09 =
+                 89.0423805229937; merge-head
+                 772 s, ratio 684.37 / 7.86 =
+                 87.06997455470737. Mean
+                 88.05065477568938. Mean above
+                 86.66: true. Either check
+                 duration above 1350 s: false
+                 (1100 s, 772 s).
+                 Watch fired.
+                 fired yes.
+                 the next code rung (T-24b)
+                 waits on a tooling census
+                 (contract lines 204-206).
