@@ -140,7 +140,7 @@ def test_item3_floor() -> None:
     _above, used_above, _ = stats.item3(diffs, 1, floor * 2.0)
     assert used_above == floor * 2.0
     mean = statistics.fmean(diffs)
-    sharpe = mean / statistics.stdev(diffs)
+    sharpe = mean / statistics.pstdev(diffs)
     m2 = sum((value - mean) ** 2 for value in diffs) / n_obs
     m3 = sum((value - mean) ** 3 for value in diffs) / n_obs
     m4 = sum((value - mean) ** 4 for value in diffs) / n_obs
@@ -151,7 +151,45 @@ def test_item3_floor() -> None:
         skewness=m3 / m2**1.5,
         kurtosis=m4 / m2**2,
     )
-    assert below == expected
+    assert below == pytest.approx(expected, rel=1e-12)
+
+
+def test_item3_population_scale() -> None:
+    stats = _load()
+    diffs = [1.0, 2.0, 4.0, 7.0, 11.0, 3.0]
+    n_obs = len(diffs)
+    psr, _used, _passed = stats.item3(diffs, 1, 0.5 / (n_obs - 1))
+    mean = statistics.fmean(diffs)
+    sharpe = mean / statistics.pstdev(diffs)
+    m2 = sum((value - mean) ** 2 for value in diffs) / n_obs
+    m3 = sum((value - mean) ** 3 for value in diffs) / n_obs
+    m4 = sum((value - mean) ** 4 for value in diffs) / n_obs
+    skewness = m3 / m2**1.5
+    kurtosis = m4 / m2**2
+    expected = probabilistic_sharpe_ratio(
+        observed_sharpe=sharpe,
+        threshold_sharpe=0.0,
+        n_obs=n_obs,
+        skewness=skewness,
+        kurtosis=kurtosis,
+    )
+    assert psr == pytest.approx(expected, rel=1e-12)
+    sample = probabilistic_sharpe_ratio(
+        observed_sharpe=mean / statistics.stdev(diffs),
+        threshold_sharpe=0.0,
+        n_obs=n_obs,
+        skewness=skewness,
+        kurtosis=kurtosis,
+    )
+    assert abs(sample - expected) > 1e-9
+
+
+def test_item3_flat_series() -> None:
+    stats = _load()
+    psr, variance_used, passed = stats.item3([2.0] * 5, 1, 0.0)
+    assert math.isnan(psr) is True
+    assert passed is False
+    assert variance_used == 1 / (5 - 1)
 
 
 def test_item4_holm() -> None:
