@@ -3097,6 +3097,60 @@ Mechanism: a committed CSV, a D-entry and contract text; no code path
 reads any of them.
 END D-283
 
+BEGIN D-284
+D-284 — Event-cache re-stamp of the S-09 schema-hash change (T-24c)
+
+Decided by the operator, 2026-12-11 (chat 20; 1 d1, 2 yes, 3 yes).
+Evidence: censuses C20-7, C20-8 and C20-9 (probe, read-only).
+- Finding (F-C20-7): 152 of the 168 cached manifests dated before
+  2026-07-23 carry event_schema_hash
+  sha256:8ff53428a52107dcaa808fec2be1a4377df8562ec5f2c6d79052bdf1909909a7;
+  the current hash is
+  sha256:18e8861f5ff92ff6e8a779e4ddd6b1c0ab04a453bf6fcd08e16e5ce55e2cc2fa.
+  DiskEventCache.load rejects them, so only 2026-03-25 and 2026-03-26 load.
+- Cause: S-09 (759ae409, 2026-08-19) added Event.schema_version (default
+  1). The hash rebuilt without schema_version equals the old hash. Every
+  line of the 152 days deserializes with today's serializer; 9313281
+  events, 0 failures, 0 value mismatches, 0 removed keys; the only added
+  key is schema_version, value 1 on every event; every checksum and
+  event_count matches (C20-9).
+- Repair (d1): tools/exec/cache_restamp.py re-stamps manifests only. A
+  manifest is re-stamped when its date is before 2026-07-23 (decided from
+  the file name, before any read) and its hash equals the hash rebuilt
+  without schema_version. Its event_schema_hash becomes the current hash
+  and two keys are added: restamped_from (the old hash) and
+  restamp_decision (D-284). Data files are not written. Every candidate
+  day is verified first (checksum, event_count, the C20-9 round-trip);
+  any failure refuses the whole run before any write. Each manifest is
+  backed up outside the cache with a sha256 index before it is written;
+  after the write every day must load through DiskEventCache.load and
+  return the verified events. A restore mode puts the backups back.
+- Run: once, by Cursor, in T-24c after its tests and checks pass, behind
+  a platform-wide gate. Exception to contract lines 59-60 (do not touch
+  ~/.feelies/cache) for this run only; manifests only.
+- APP 2026-03-21 (ingestion_health UNKNOWN, event_count 0) is re-stamped
+  like the others and stays excluded by D-259.
+- Sequence (amends the ladder): T-24c, then T-24s (adverse level and
+  fixed target in entry-spread multiples), then T-24b, then T-25.
+Pre-registered prediction (T-24c), against post-T-24w:
+Changes: full suite 5614 -> 5623 passed (9 new tests in
+tests/conformance/test_cache_restamp.py, no markers); prepush and -n 4
+5594 -> 5603; ruff format 831 -> 832 files; battery real deselected
+5646 -> 5655; plan rows T-24c and T-24s; this entry. After the cache
+write: the 152 manifests carry the current hash; no data file changes.
+Holds: 0 failed; 44 skipped; 2 xfailed (full); determinism 148; parity 64
+constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641;
+total_sloc 51019; n_cycles 1; alphaleak 0; mypy 260 source files;
+lint-imports 2 kept 0 broken; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; battery synthetic 117 passed, 11 deselected; Counter N 1;
+contract and hooks unchanged; and the full-suite counts above hold again
+in a capture taken after the cache write.
+Mechanism: a new tool under tools/exec and its tests; a manifest-only
+write outside the repository; no src/ change.
+END D-284
+
 ### D-66 pre-registered prediction
 
 ```
