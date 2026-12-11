@@ -3085,3 +3085,279 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  the next code rung (T-24b)
                  waits on a tooling census
                  (contract lines 204-206).
+
+## T-24w CI watch re-anchor (D-283)
+
+  VERDICT:       passed. Platform-wide gate approved
+                 by the operator on the printed
+                 contract diff and rollback.
+  DECISIONS:     D-283 (new). Prediction committed in
+                 the spec commit (D-283
+                 "Pre-registered prediction (T-24w)")
+                 before the pre capture and not
+                 amended.
+  E0:            none: data, docs and agent rules
+                 only (as T-15, D-248).
+  TREE:          BASE SHA
+                 23fef7275a6508c05909bad860bb4619f8843dd2;
+                 RESULT SHA
+                 297dbf63192719baec5a672e83433c8754190457
+                 (before this ledger commit).
+                 git diff --stat arch/exec..exec/T-24w,
+                 before this ledger commit:
+                  .cursor/rules/exec-guardrail.mdc                   |   6 +-
+                  .../target/out/exec/baseline_post-T-24w.json       | 117 +++++++++++++++++++++
+                  .../target/out/exec/baseline_pre-T-24w.json        | 117 +++++++++++++++++++++
+                  .../target/out/exec/ci_watch_runs_T-24w.csv        |  65 ++++++++++++
+                  .../target/out/phase14e_calibration.md             |   1 +
+                  .../target/position_engine/decisions.md            |  61 +++++++++++
+                  6 files changed, 364 insertions(+), 3 deletions(-)
+                 FILES: declared 7 | touched 7 (with
+                 this ledger).
+  SPEC:          dc5105b6a2072ceb389fbded0fb2ec3028ccbb4b.
+                 D-283 (60 lines) inserted after
+                 END D-282, after one empty line;
+                 decisions.md LF 3174 -> 3235; END
+                 D-282 3037, BEGIN D-283 3039, END
+                 D-283 3098, ### D-66 pre-registered
+                 prediction 3100. Plan row T-24w
+                 inserted as line 43 (T-24a 42,
+                 T-24b 44); phase14e_calibration.md
+                 67 -> 68 LF. Line counts by
+                 byte-level LF count.
+  TEST:          none.
+  IMPL:          c1fc41a8b0df7848e99a08effe3ccd6fabde72ee.
+                 .cursor/rules/exec-guardrail.mdc
+                 lines 204, 206 and 207 (86.66 ->
+                 90.01; line 207 cites D-283);
+                 contract LF 251.
+                 docs/architecture/target/out/exec/ci_watch_runs_T-24w.csv:
+                 bytes of
+                 %USERPROFILE%\feelies-probes\C20-2\ci_watch_runs_B.csv
+                 with every byte 13 removed; LF 65,
+                 CR 0; equal to source minus CR
+                 True. SHA256 as committed (LF)
+                 FD4DC95ED4CDACFEF89D5FA986C878DA8A9E11ACB8F2B3CB82557FFE6E4A18E9;
+                 as extracted (CRLF)
+                 2E81833386D1DF11DFE2583F755D5B9D1B987568605509AC010C6866085D1599.
+                 uv run python tools/exec/ci_watch.py
+                 derive on the committed CSV:
+                 reference 85.89 sigma 0.0221 threshold 90.01 runs 64 groups 16
+  BASE:          297dbf63192719baec5a672e83433c8754190457.
+                 pre baseline_pre-T-24w.json on
+                 dc5105b6a2072ceb389fbded0fb2ec3028ccbb4b,
+                 captured_at
+                 2026-12-11T01:43:46.290723+00:00,
+                 git.dirty false, porcelain [],
+                 PID 1680, launched
+                 2026-12-11T09:43:45+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5614 passed, 0 failed, 44
+                 skipped, exit 0 (5614 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 1964.64s (0:32:44));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 8.66s); parity 64 constants
+                 across 25 modules. SHA256
+                 CCBBDBEE6A5C9186E46EA6F77232CA9DC3097CE585DE28C6A9E75884E1DB3EFE.
+                 post baseline_post-T-24w.json on
+                 c1fc41a8b0df7848e99a08effe3ccd6fabde72ee,
+                 captured_at
+                 2026-12-11T05:37:59.400569+00:00,
+                 git.dirty false, porcelain [],
+                 PID 15912, launched
+                 2026-12-11T13:37:58+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5614 passed, 0 failed, 44
+                 skipped, exit 0 (5614 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 1925.09s (0:32:05));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 8.46s); parity 64 constants
+                 across 25 modules. SHA256
+                 E73DCA8CCEF28A16F8BACC290694D80D6CDC0472932627FB2FF5530B794DC412.
+                 compare parity-only pre-T-24w ->
+                 post-T-24w, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 JSON paths that differ,
+                 post-T-24a-fix -> post-T-24w:
+                 captured_at, determinism.tail,
+                 git.branch, git.sha, label,
+                 tests.tail (6); git.branch
+                 'exec/T-24a' -> 'exec/T-24w'.
+                 pre-T-24w -> post-T-24w:
+                 captured_at, determinism.tail,
+                 git.sha, label, tests.tail (5).
+                 Leaf count 96 (empty lists carry
+                 no leaf in this session's diff).
+                 TESTS: full 5614 -> 5614 passed
+                 (0 failed, 44 skipped, 2 xfailed);
+                 prepush 5594 -> 5594 passed
+                 (5 skipped, 60 deselected,
+                 1 xfailed, 49 warnings in 1345.42s
+                 (0:22:25)); -n 4 5594 -> 5594
+                 passed (5 skipped, 1 xfailed,
+                 53 warnings in 531.59s (0:08:51)).
+                 BASELINE: predicted D-283 hold |
+                 actual hold | MATCH.
+                 Holds, predicted | actual, each
+                 MATCH: full suite 5614 passed,
+                 0 failed, 44 skipped, 2 xfailed |
+                 5614, 0, 44, 2; prepush 5594
+                 passed, 5 skipped, 60 deselected,
+                 1 xfailed | 5594, 5, 60, 1; -n 4
+                 5594 | 5594; determinism 148 |
+                 148; parity 64 constants, changed
+                 0 | 64, 0; fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1 | same; total_files 260 |
+                 260; n_modules 209 | 209; n_edges
+                 718 | 718; public_symbols 641 |
+                 641; total_sloc 51019 | 51019;
+                 n_cycles 1 | 1; alphaleak 0 | 0;
+                 mypy 260 source files | Success:
+                 no issues found in 260 source
+                 files; lint-imports 2 kept
+                 0 broken | Contracts: 2 kept,
+                 0 broken.; ruff format 831 files |
+                 831 files already formatted; ruff
+                 check | All checks passed!;
+                 universe 1 passed (PYTHONHASHSEED
+                 0) | 1 passed in 107.60s
+                 (0:01:47); tests/docs 107 | 107
+                 passed, 1 warning in 0.28s;
+                 battery synthetic 117 passed,
+                 11 deselected | 117 passed,
+                 11 deselected, 1 warning in
+                 429.73s (0:07:09); battery real
+                 14 passed, 5646 deselected | 14
+                 passed, 5646 deselected, 1 warning
+                 in 374.53s (0:06:14); Counter N 1
+                 | N=1,
+                 ORACLE=94cccbc67a59726e0c07bda1f6edb029f6b36270159a74f1d736e41c6cd8c6cf;
+                 hooks unchanged | git diff --stat
+                 arch/exec HEAD -- .cursor/hooks.json
+                 .cursor/hooks empty; every other
+                 capture field unchanged | the
+                 JSON path lists above.
+                 Changes, predicted | actual, each
+                 MATCH: contract lines 204, 206,
+                 207 (contract 251 lines) | 3
+                 insertions, 3 deletions, LF 251;
+                 one new CSV | ci_watch_runs_T-24w.csv;
+                 plan row T-24w | line 43; D-283 |
+                 lines 3039-3098.
+                 Config register sha256
+                 85608DAEEE933566B941DBD2CB53C63185510796EEBC35FEDB4C25BEE639655E;
+                 .cursor/hooks.json sha256
+                 FEE2949866582B47F89A73A99D87BB2734A8B2728F4A21F008EFFEB039EEFA10;
+                 .cursor/hooks/guard.ps1 sha256
+                 25E6CDB0E4B506A194079F19143DE5CA437DFB19A5D48AB14A3266361A8C2285.
+  GATES:         Preflight P1-P5 MATCH: workspace
+                 D:\dev\feelies, toplevel
+                 D:/dev/feelies, arch/exec at
+                 23fef7275a6508c05909bad860bb4619f8843dd2
+                 local and remote; porcelain
+                 clean; no exec/* remote. Contract
+                 204/206/207 text as expected;
+                 decisions.md LF 3174 (END D-282
+                 3037, ### D-66 3039); plan LF 67;
+                 ci_watch_runs_B.csv LF 65, CR 65,
+                 SHA256
+                 2E81833386D1DF11DFE2583F755D5B9D1B987568605509AC010C6866085D1599.
+                 Python 3.12.13; .venv pytest.exe
+                 present.
+                 No profile refresh (no src edit).
+                 Launch checks before each capture:
+                 baseline file and exit file absent,
+                 live 0.
+                 Pre capture PID 1680, launched
+                 2026-12-11T09:43:45+08:00, exit 0.
+                 Post capture PID 15912, launched
+                 2026-12-11T13:37:58+08:00, exit 0.
+                 Prepush PID 28668, launched
+                 2026-12-11T14:11:39+08:00, exit 0.
+                 prepush: ok (ruff check, ruff
+                 format, mypy, lint-imports,
+                 pytest). -n 4 PID 20252, launched
+                 2026-12-11T14:34:50+08:00, exit 0.
+                 Universe launched
+                 2026-12-11T14:43:59+08:00 in the
+                 foreground (PYTHONHASHSEED 0),
+                 exit 0; hashseed removed.
+                 Battery synthetic PID 28820,
+                 launched 2026-12-11T14:45:55+08:00,
+                 exit 0. Battery real
+                 (FEELIES_REQUIRE_BASELINE_CACHE=1)
+                 PID 7716, launched
+                 2026-12-11T14:53:58+08:00, exit 0.
+                 tests/docs exit 0;
+                 config_counter exit 0.
+                 Platform-wide gate (S4): contract
+                 diff and rollback printed;
+                 approved by CONTINUE.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        not read. CI has not completed.
+  CI WATCH:      not run.
+  DEVIATIONS:    baseline_pre-T-24w.json was moved
+                 to
+                 %USERPROFILE%\feelies-probes\T-24w\held
+                 before the post capture and
+                 restored after it (T-23/T-24a
+                 precedent, done up front by the
+                 CONTINUE). SHA256 before the move
+                 CCBBDBEE6A5C9186E46EA6F77232CA9DC3097CE585DE28C6A9E75884E1DB3EFE,
+                 after the restore
+                 CCBBDBEE6A5C9186E46EA6F77232CA9DC3097CE585DE28C6A9E75884E1DB3EFE.
+                 git.dirty false on both captures.
+                 No discarded capture.
+  STANDING:      contract version 10 (D-267).
+                 Lines 204, 206 and 207 changed
+                 under D-283. SHA256 old
+                 ac2e7d004e122595909dee3f731e51a9774646cb9684a32cb53e461ffd0761cd,
+                 new
+                 41AF8B51A58F20785617DF5AAF0E81536EC801F0FBDEF9A57DEC5914C802910B.
+  EVIDENCE:      total_files 260; n_modules 209;
+                 n_edges 718; public_symbols 641;
+                 total_sloc 51019; n_cycles 1;
+                 alphaleak 0. Read from
+                 baseline_post-T-24w.json paths
+                 evidence.modules.total_files,
+                 evidence.imports.n_modules,
+                 evidence.imports.n_edges,
+                 evidence.modules.public_symbols,
+                 evidence.modules.total_sloc,
+                 evidence.imports.n_cycles,
+                 evidence.alphaleak.n.
+  N:             1, from tools/exec/config_counter.py
+                 (N=1; the N0 oracle row only).
+                 No configuration was run. No
+                 CONFIG line is written in T-24w.
+  FINDINGS:      F-T24w-1 (RECORD): Cursor commits carry an automatic trailer Co-authored-by: Cursor <cursoragent@cursor.com> not in the given message; standing tooling behaviour (handoff TOOLING watch).
+                 F-T24w-2 (RECORD, destination contract rung): no hot-path profile refresh before the captures (no src edit), as the T-24a fix round; contract line 77 reads either way.
+                 F-C20-3 (RECORD, destination contract rung): plan line 14 says contract version 9 from T-17; the contract is version 10.
+  NOTES:         commits in order: SPEC
+                 dc5105b6a2072ceb389fbded0fb2ec3028ccbb4b,
+                 IMPL
+                 c1fc41a8b0df7848e99a08effe3ccd6fabde72ee,
+                 BASE
+                 297dbf63192719baec5a672e83433c8754190457,
+                 ledger this commit. No src/ edit.
+                 No push.
+                 Durations: pre capture pytest
+                 1964.64 s (0:32:44); post capture
+                 pytest 1925.09 s (0:32:05);
+                 prepush pytest 1345.42 s
+                 (0:22:25); -n 4 531.59 s
+                 (0:08:51); universe 107.60 s
+                 (0:01:47); battery synthetic
+                 429.73 s (0:07:09); battery real
+                 374.53 s (0:06:14).
+                 Census ids C20-1, C20-2, C20-3;
+                 C20-2 wrote only under
+                 feelies-probes.
