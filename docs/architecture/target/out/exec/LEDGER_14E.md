@@ -3361,3 +3361,60 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  Census ids C20-1, C20-2, C20-3;
                  C20-2 wrote only under
                  feelies-probes.
+
+  NOTES:         stamp T-24ws, Feelies 14E chat 20,
+                 issued from the Claude chat
+                 under contract lines 47-48
+                 (D-263). The original CI,
+                 MERGE, BUGBOT and CI WATCH
+                 lines above are left as
+                 written. No capture: the stamp
+                 touches the ledger and the plan
+                 row only, as the T-24a stamp.
+  CI:            PR-head run 48755970049
+                 success, jobs as T-24w-M
+                 printed them (check 771 s;
+                 Tests 672.73 s; determinism
+                 7.88 s). Merge run
+                 48778812219, a pull_request
+                 run, completed success at
+                 0c82498d883b163ed5fbe55b39392c5132029767
+                 (check 708 s). Jobs: mutant
+                 kill (A) success; mutant kill
+                 (B) success; reference battery
+                 success; check (ubuntu-latest)
+                 success; parity oracle
+                 success; reference battery
+                 (real) skipped. Tests:
+                 5594 passed, 5 skipped, 1 xfailed, 50 warnings in 628.44s (0:10:28)
+                 Determinism:
+                 148 passed, 1 warning in 7.03s
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 0c82498d883b163ed5fbe55b39392c5132029767,
+                 parents
+                 23fef7275a6508c05909bad860bb4619f8843dd2
+                 then
+                 9407951299b5989c2e00dcc176212bfbc59c8a48,
+                 tree
+                 d5303825d6f677453b1cac561c6240a5a5735aed
+                 = head tree, ahead_by 5
+                 (4 commits plus one). PR #332.
+                 mergedAt 2026-12-11T12:03:31Z.
+                 Gates G1-G5 PASS; G3 as
+                 written (no reviews or
+                 comments).
+  BUGBOT:        completed success; reviews 0,
+                 review comments 0, issue
+                 comments 0, threads 0.
+  CI WATCH:      PR-head 771 s, ratio
+                 672.73 / 7.88 =
+                 85.3718274111675; merge-head
+                 708 s, ratio 628.44 / 7.03 =
+                 89.3940256045519. Mean
+                 87.3597809378051. Mean above
+                 90.01 (D-283): false. Either
+                 check duration above 1350 s:
+                 false (771 s, 708 s).
+                 Watch did not fire.
+                 fired no.
