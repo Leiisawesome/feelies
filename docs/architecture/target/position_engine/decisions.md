@@ -3036,6 +3036,67 @@ Mechanism: tool and test changes under tools/exec and tests/conformance;
 no src/ file changes.
 END D-282
 
+BEGIN D-283
+D-283 — CI watch re-anchored after the T-24a fire (T-24w)
+
+Decided by the operator, 2026-12-11 (chat 20, option A). Evidence: T-24a
+ledger CI WATCH (mean 88.05065477568938, above 86.66); censuses C20-1,
+C20-2 and C20-3; gh reads authorised for C20-2 only.
+- Tooling census (D-209 and D-256 method). The committed P-99c2 run set
+  re-derives to D-256 exactly. A re-extract of D-256's window holds 28
+  runs: its first 25 rows equal the committed rows byte for byte (CR bytes
+  removed); the other 3 were created after D-256's extract. Sigma is
+  stable: 0.0211, 0.0218, 0.0221. Geometric-mean ratio by Tests passed
+  count: 5503 82.80 (12 runs), 5559 85.42 (9), 5578 86.18 (3), 5594 86.95
+  (3). The cost follows the tests added from T-18 to T-24a (+91), with no
+  single step. It is test apparatus, not the production path, and is
+  accepted.
+- Run set: tools/exec/ci_watch_extract.ps1 -CreatedFrom 2026-11-14
+  -CreatedTo 2026-12-11 -Attempt latest (C20-2 extract B): 65 runs listed,
+  64 eligible (45766857424 excluded: check job cancelled). Committed as
+  docs/architecture/target/out/exec/ci_watch_runs_T-24w.csv with CR bytes
+  removed. SHA256 as extracted (CRLF)
+  2E81833386D1DF11DFE2583F755D5B9D1B987568605509AC010C6866085D1599; as
+  committed (LF) in the T-24w ledger entry.
+- Derive (tools/exec/ci_watch.py derive; window 12, z 3, per_check 2):
+  reference 82.87 -> 85.89, sigma 0.0211 -> 0.0221, threshold 86.66 ->
+  90.01, runs 64, groups 16. Contract lines 204 and 206 carry 90.01 in
+  place of 86.66, and line 207 cites D-283. The 1350 s guard, the check
+  job timeout and contract version 10 are unchanged. Supersedes D-256's
+  reference, sigma and threshold; D-209's method, rules and z stand.
+- F-C20-1, closed by this entry: D-256's recorded SHA256 A75DE756... is of
+  the extract as written (CRLF); the committed P-99c2 CSV is LF, SHA256
+  908DB79CC848AD4F26699889ECF04D5717664B7DCB97EE4298EC8F3FFCD49F27. A run
+  set's D-entry records both hashes from now on.
+- D-209's falsifier (sigma outside 0.025 to 0.057 on a fresh set of 50 or
+  more runs) is met: 0.0221 on 64 runs. The noise is lower than D-209
+  measured, which makes the trigger more sensitive, not less.
+  ASSUMES: log-ratio noise within one workload (Tests passed count) is
+  sigma 0.0221.
+  TOLERABLE BECAUSE: a false fire costs one census, and the timeout guard
+  protects the hard cap on its own.
+  FALSIFIED BY: two fires in a row whose census finds no cost change; or
+  sigma re-derived on 50 or more runs outside 0.015 to 0.030.
+  EXPIRES WHEN: the determinism workload or the check runner changes, or
+  the watch fires again.
+  BLAST RADIUS: merge pacing only; no code path reads the threshold.
+Pre-registered prediction (T-24w), against post-T-24a-fix:
+Changes: contract lines 204, 206 and 207 as above (contract 251 lines,
+unchanged); one new CSV; plan row T-24w; this entry.
+Holds: full suite 5614 passed, 0 failed, 44 skipped, 2 xfailed; prepush
+5594 passed, 5 skipped, 60 deselected, 1 xfailed; -n 4 5594; determinism
+148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; ruff format 831 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; battery synthetic 117 passed, 11 deselected; battery real
+14 passed, 5646 deselected; Counter N 1; hooks unchanged; every other
+field of the baseline capture.
+Mechanism: a committed CSV, a D-entry and contract text; no code path
+reads any of them.
+END D-283
+
 ### D-66 pre-registered prediction
 
 ```
