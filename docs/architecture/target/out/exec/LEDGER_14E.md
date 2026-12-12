@@ -3418,3 +3418,404 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  false (771 s, 708 s).
                  Watch did not fire.
                  fired no.
+
+## T-24c Event-cache re-stamp (D-284)
+
+  VERDICT:       passed. Platform-wide gate approved
+                 by the operator on the reviewed tool
+                 (ec9f075f, blob 6848e1a1) and the
+                 printed rollback.
+  DECISIONS:     D-284 (new). Prediction committed in
+                 the spec commit (D-284
+                 "Pre-registered prediction (T-24c)")
+                 before the pre capture and not
+                 amended. The D-284 exception to
+                 contract lines 59-60 used once
+                 (manifests only).
+  E0:            9 failed, 1 warning in 0.31s
+                 (.venv\Scripts\pytest.exe
+                 tests/conformance/test_cache_restamp.py
+                 -q, on the file as committed,
+                 before the test commit; every test:
+                 E       ModuleNotFoundError: No module named 'tools.exec.cache_restamp'
+                 (9 such lines)).
+  TREE:          BASE SHA
+                 1a598fba1eb2eea9121c9324d1374228782a0a47;
+                 RESULT SHA
+                 fa58f1317ec332cdf89c86454bdbe3a04bacc481
+                 (before this ledger commit).
+                 git diff --stat arch/exec..exec/T-24c,
+                 before this ledger commit:
+                  .../out/exec/baseline_post-T-24c-restamp.json      | 117 +++++++++
+                  .../target/out/exec/baseline_post-T-24c.json       | 117 +++++++++
+                  .../target/out/exec/baseline_pre-T-24c.json        | 117 +++++++++
+                  .../target/out/phase14e_calibration.md             |   2 +
+                  .../target/position_engine/decisions.md            |  54 ++++
+                  tests/conformance/test_cache_restamp.py            | 287 +++++++++++++++++++++
+                  tools/exec/cache_restamp.py                        | 201 +++++++++++++++
+                  7 files changed, 895 insertions(+)
+                 FILES: declared 8 | touched 8 (with
+                 this ledger).
+  SPEC:          f0619a646196c0f5a79e9df9de210c0f957a06c6.
+                 D-284 (53 lines) inserted after
+                 END D-283, after one empty line;
+                 decisions.md LF 3235 -> 3289; END
+                 D-283 3098, BEGIN D-284 3100, END
+                 D-284 3152, ### D-66 pre-registered
+                 prediction 3154. Plan rows T-24c
+                 and T-24s inserted as lines 44 and
+                 45 (T-24w 43, T-24b 46);
+                 phase14e_calibration.md 68 -> 70
+                 LF. Line counts by byte-level LF
+                 count.
+  TEST:          50e0db62a5a01ffb87de6ef01bc030cd28ef4a6f.
+                 tests/conformance/test_cache_restamp.py,
+                 9 tests, no markers, tmp_path caches
+                 only. ruff check All checks passed!;
+                 ruff format --check already
+                 formatted.
+  IMPL:          ec9f075f2961638cc72b815b3801f07b4db3baba.
+                 tools/exec/cache_restamp.py (201
+                 lines, blob 6848e1a1). Test file:
+                 9 passed, 1 warning in 0.19s; ruff
+                 check All checks passed!; ruff
+                 format --check 2 files already
+                 formatted.
+                 Dry run (S5), PID 9124, launched
+                 2026-12-11T21:49:34+08:00, exit 0:
+                 legacy_hash: sha256:8ff53428a52107dcaa808fec2be1a4377df8562ec5f2c6d79052bdf1909909a7
+                 current_hash: sha256:18e8861f5ff92ff6e8a779e4ddd6b1c0ab04a453bf6fcd08e16e5ce55e2cc2fa
+                 candidates: 152
+                 verified: 152
+                 written: 0
+                 loaded_ok: 0
+                 Cache write (S10), PID 26924,
+                 launched 2026-12-12T18:07:53+08:00,
+                 exit 0 (backup dir absent before
+                 launch):
+                 legacy_hash: sha256:8ff53428a52107dcaa808fec2be1a4377df8562ec5f2c6d79052bdf1909909a7
+                 current_hash: sha256:18e8861f5ff92ff6e8a779e4ddd6b1c0ab04a453bf6fcd08e16e5ce55e2cc2fa
+                 candidates: 152
+                 verified: 152
+                 written: 152
+                 loaded_ok: 152
+                 Backup dir
+                 C:\Users\cheng.lei\feelies-probes\T-24c\manifest_backup;
+                 index.csv LF 152, SHA256
+                 f8b5f9226fcd54a380278a1cbd50d8c54ab7d238d231836e90ca6bd751521642;
+                 backup manifests 152.
+                 Read-backs (S11): dry run again,
+                 PID 34448, launched
+                 2026-12-12T18:15:05+08:00, exit 0:
+                 candidates 0, verified 0, written
+                 0, loaded_ok 0. Symbols 8 (APP
+                 CROX DIOD ENSG MLI OLN PCTY RMBS);
+                 manifests dated before 2026-07-23
+                 168, all at
+                 sha256:18e8861f5ff92ff6e8a779e4ddd6b1c0ab04a453bf6fcd08e16e5ce55e2cc2fa
+                 (168), 0 other; restamp_decision
+                 D-284 152. APP/2025-11-25.manifest.json
+                 carries event_schema_hash
+                 sha256:18e8861f...; restamped_from
+                 sha256:8ff53428...; restamp_decision
+                 D-284; checksum
+                 sha256:353b100f63866e633a9e6275fb7a5ace9e03832b3f611692619721e6d83fa6bd,
+                 event_count 135949, other keys as
+                 before.
+  BASE:          c5b5219767e3b5380548ef1619969d54d83a5bb9.
+                 pre baseline_pre-T-24c.json on
+                 f0619a646196c0f5a79e9df9de210c0f957a06c6,
+                 captured_at
+                 2026-12-11T13:17:25.856159+00:00,
+                 git.dirty false, porcelain [],
+                 PID 7632, launched
+                 2026-12-11T21:17:25+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5614 passed, 0 failed, 44
+                 skipped, exit 0 (5614 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 1804.61s (0:30:04));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 8.82s); parity 64 constants
+                 across 25 modules. SHA256
+                 65CBDADEE6CF93DAF32F4491106228F92877DE75C0E6C7CCAB0784731C6D5152.
+                 post baseline_post-T-24c.json on
+                 ec9f075f2961638cc72b815b3801f07b4db3baba,
+                 captured_at
+                 2026-12-11T13:55:04.933371+00:00,
+                 git.dirty false, porcelain [],
+                 PID 28944, launched
+                 2026-12-11T21:55:04+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5623 passed, 0 failed, 44
+                 skipped, exit 0 (5623 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2185.16s (0:36:25));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 8.60s); parity 64 constants
+                 across 25 modules. SHA256
+                 BC08E4611DA5C3A834F7B7642A1C6584F8DB15A57EBBC01323D327488649F82A.
+                 post-restamp baseline_post-T-24c-restamp.json on
+                 c5b5219767e3b5380548ef1619969d54d83a5bb9,
+                 after the cache write, captured_at
+                 2026-12-12T10:16:18.231443+00:00,
+                 git.dirty false, porcelain [],
+                 PID 25140, launched
+                 2026-12-12T18:16:17+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5623 passed, 0 failed, 44
+                 skipped, exit 0 (5623 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2289.31s (0:38:09));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 12.15s); parity 64 constants
+                 across 25 modules. SHA256
+                 65528F3F58E3E463DD994C56450BCD13390BE53191482C3BC77A8B0C098BC6E9.
+                 compare parity-only pre-T-24c ->
+                 post-T-24c, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 JSON paths that differ,
+                 pre-T-24c -> post-T-24c:
+                 captured_at, determinism.tail,
+                 git.sha, label, tests.tail
+                 (excluded); tests.passed 5614 ->
+                 5623.
+                 compare parity-only post-T-24c ->
+                 post-T-24c-restamp, exit 0:
+                 constants 64 -> 64, changed 0.
+                 VERDICT: parity HOLDS -- no
+                 constant moved. JSON paths that
+                 differ, post-T-24c ->
+                 post-T-24c-restamp: captured_at,
+                 determinism.tail, git.sha, label,
+                 tests.tail (5, excluded); none
+                 other.
+                 TESTS: full 5614 -> 5623 passed
+                 (0 failed, 44 skipped, 2 xfailed);
+                 prepush 5594 -> 5603 passed
+                 (5 skipped, 60 deselected,
+                 1 xfailed, 49 warnings in 1027.35s
+                 (0:17:07)); -n 4 5594 -> 5603
+                 passed (5 skipped, 1 xfailed,
+                 53 warnings in 534.30s (0:08:54)).
+                 BASELINE: predicted D-284 | actual
+                 as below | MATCH.
+                 Changes, predicted | actual, each
+                 MATCH: full suite 5614 -> 5623
+                 passed | 5623; prepush and -n 4
+                 5594 -> 5603 | 5603, 5603; ruff
+                 format 831 -> 832 files | 832
+                 files already formatted; battery
+                 real deselected 5646 -> 5655 | 14
+                 passed, 5655 deselected, 1 warning
+                 in 372.36s (0:06:12); plan rows
+                 T-24c and T-24s | lines 44, 45;
+                 D-284 | lines 3100-3152; the 152
+                 manifests carry the current hash
+                 after the write | 168/168 at the
+                 current hash, 152 restamped; no
+                 data file changes | the tool opens
+                 no data file for writing; every
+                 day loads with its verified digest
+                 (loaded_ok 152).
+                 Holds, predicted | actual, each
+                 MATCH: 0 failed; 44 skipped;
+                 2 xfailed (full) | 0, 44, 2;
+                 determinism 148 | 148; parity 64
+                 constants, changed 0 | 64, 0;
+                 fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1 | same; total_files 260 |
+                 260; n_modules 209 | 209; n_edges
+                 718 | 718; public_symbols 641 |
+                 641; total_sloc 51019 | 51019;
+                 n_cycles 1 | 1; alphaleak 0 | 0;
+                 mypy 260 source files | Success:
+                 no issues found in 260 source
+                 files; lint-imports 2 kept
+                 0 broken | Contracts: 2 kept,
+                 0 broken.; ruff check | All checks
+                 passed!; universe 1 passed
+                 (PYTHONHASHSEED 0) | 1 passed in
+                 109.71s (0:01:49); tests/docs 107
+                 | 107 passed, 1 warning in 0.28s;
+                 battery synthetic 117 passed,
+                 11 deselected | 117 passed,
+                 11 deselected, 1 warning in
+                 433.43s (0:07:13); Counter N 1
+                 | N=1,
+                 ORACLE=94cccbc67a59726e0c07bda1f6edb029f6b36270159a74f1d736e41c6cd8c6cf;
+                 contract and hooks unchanged |
+                 git diff --stat 1a598fba --
+                 .cursor
+                 docs/architecture/target/out/exec/P-14E_config_register.csv
+                 empty; full-suite counts hold
+                 after the cache write | 5623 passed, 0 failed, 44 skipped,
+                 2 xfailed (post-T-24c-restamp).
+                 Config register sha256
+                 85608DAEEE933566B941DBD2CB53C63185510796EEBC35FEDB4C25BEE639655E;
+                 .cursor/hooks.json sha256
+                 FEE2949866582B47F89A73A99D87BB2734A8B2728F4A21F008EFFEB039EEFA10;
+                 .cursor/hooks/guard.ps1 sha256
+                 25E6CDB0E4B506A194079F19143DE5CA437DFB19A5D48AB14A3266361A8C2285.
+  GATES:         Preflight P1-P5 MATCH: workspace
+                 D:\dev\feelies, toplevel
+                 D:/dev/feelies, arch/exec at
+                 1a598fba1eb2eea9121c9324d1374228782a0a47
+                 local and remote; porcelain
+                 clean; no exec/* remote. Contract
+                 lines 34-42, 58-64, 104-182,
+                 183-207 printed; decisions.md LF
+                 3235 (END D-283 3098, ### D-66
+                 3100); plan LF 68 (T-24w 43,
+                 T-24b 44); disk_event_cache.py
+                 lines 40-75 and 101-160 printed.
+                 Python 3.12.13; .venv pytest.exe
+                 present.
+                 Hot-path profile refreshed before
+                 each capture: PID 6012 (launched
+                 2026-12-11T21:16:03+08:00), PID
+                 29668 (2026-12-11T21:54:07+08:00),
+                 PID 20592
+                 (2026-12-12T18:15:16+08:00); each
+                 exit 0.
+                 Launch checks before each capture:
+                 baseline file and exit file absent,
+                 live 0.
+                 Prepush PID 32252, launched
+                 2026-12-11T22:32:46+08:00, exit 0.
+                 prepush: ok (ruff check, ruff
+                 format, mypy, lint-imports,
+                 pytest). -n 4 PID 27164, launched
+                 2026-12-11T22:50:38+08:00, exit 0.
+                 Universe PID 9492, launched
+                 2026-12-11T22:59:42+08:00
+                 (PYTHONHASHSEED 0 in the run
+                 script only), exit 0. Battery
+                 synthetic PID 31952, launched
+                 2026-12-11T23:01:40+08:00, exit 0.
+                 Battery real
+                 (FEELIES_REQUIRE_BASELINE_CACHE=1)
+                 PID 18172, started
+                 2026-12-11T23:09:40+08:00, exit 0
+                 (see DEVIATIONS). tests/docs exit
+                 0; config_counter exit 0.
+                 Platform-wide gate (S8): log,
+                 diff stat, full tool diff, dry-run
+                 report and rollback printed;
+                 approved by CONTINUE.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        not read. CI has not completed.
+  CI WATCH:      not run.
+  DEVIATIONS:    1. baseline_pre-T-24c.json was moved
+                 to
+                 %USERPROFILE%\feelies-probes\T-24c\held
+                 before the post capture and
+                 restored after it (T-23
+                 precedent). SHA256 before the move,
+                 while held and after the restore
+                 65CBDADEE6CF93DAF32F4491106228F92877DE75C0E6C7CCAB0784731C6D5152.
+                 2. Battery real ran twice at
+                 launch: the copy started
+                 2026-12-11T23:09:40+08:00 (PID
+                 18172) was the only pytest chain
+                 and gave the result above; a second
+                 copy (PID 8552, launched
+                 2026-12-11T23:14:21+08:00) found the
+                 log locked, never started uv or
+                 pytest, and left an empty
+                 battreal.exit, overwritten with 0
+                 when PID 18172 finished. No
+                 relaunch.
+                 3. Before the test commit, ruff
+                 format was applied to the
+                 uncommitted test file (+1/-3) and
+                 E0 re-measured; the draft tool was
+                 placed in the tree to run the tests
+                 against it (9 passed), then removed
+                 with __pycache__ cleared, and 9
+                 failed re-confirmed before the test
+                 commit. Drafts in
+                 %USERPROFILE%\feelies-probes\T-24c\draft\.
+                 4. Hot-path profile refreshed before
+                 each capture (contract line 128) as
+                 separate detached runs; each exit
+                 0.
+                 5. tests/docs first run with
+                 .venv\Scripts\pytest.exe, then
+                 re-run as uv run pytest tests/docs
+                 -q: same 107 passed.
+                 6. Draft versus commit (S9):
+                 tools/exec/cache_restamp.py 1 file
+                 changed, 3 insertions(+), 1
+                 deletion(-); tests/conformance/
+                 test_cache_restamp.py 1 file
+                 changed, 1 insertion(+), 3
+                 deletions(-); both ruff format
+                 line wrapping only. Full diffs in
+                 %USERPROFILE%\feelies-probes\T-24c\draft_vs_commit.txt,
+                 LF 30, SHA256
+                 aa3e723eabe4852a45086f8d085bd821d5be3b6ef98537da1c6dd458ad041836.
+                 git.dirty false on all three
+                 captures. No discarded capture.
+  STANDING:      contract version 10 (D-267),
+                 unchanged. D-284 cache exception
+                 (contract lines 59-60) used once,
+                 manifests only.
+  EVIDENCE:      total_files 260; n_modules 209;
+                 n_edges 718; public_symbols 641;
+                 total_sloc 51019; n_cycles 1;
+                 alphaleak 0. Read from
+                 baseline_post-T-24c.json paths
+                 evidence.modules.total_files,
+                 evidence.imports.n_modules,
+                 evidence.imports.n_edges,
+                 evidence.modules.public_symbols,
+                 evidence.modules.total_sloc,
+                 evidence.imports.n_cycles,
+                 evidence.alphaleak.n.
+  N:             1, from tools/exec/config_counter.py
+                 (N=1; the N0 oracle row only).
+                 No configuration was run. No
+                 CONFIG line is written in T-24c.
+  FINDINGS:      F-T24c-1 (RECORD, destination guard rung): a launch command ran twice; the second copy found the log locked and never started pytest; no run was lost or relaunched (contract 149-150).
+                 F-T24c-2 (RECORD, destination contract rung): the prototype drafts differ from the committed files (contract 132-134); diff in feelies-probes\T-24c\draft_vs_commit.txt.
+                 F-T24c-3 (RECORD): a deserialize failure other than ValueError escapes Refused as a traceback; it occurs in phase 1, before any write.
+                 F-C20-4 (RECORD, destination T-25): in-sample cache is 33/22/22/12/12/22/22/22 days (APP..RMBS), all before 2026-07-23.
+                 F-C20-5 (RECORD, destination T-25): no generator for the D-259 in-sample day list; p14e_arm_runner takes a weekday range and does not require HEALTHY manifests.
+                 F-C20-6 (CLOSED): APP 2026-03-21 is ingestion_health UNKNOWN, event_count 0, excluded by D-259.
+                 F-C20-7 (CLOSED by D-284): 152 manifests at the pre-S-09 hash, re-stamped.
+  NOTES:         commits in order: SPEC
+                 f0619a646196c0f5a79e9df9de210c0f957a06c6,
+                 TEST
+                 50e0db62a5a01ffb87de6ef01bc030cd28ef4a6f,
+                 IMPL
+                 ec9f075f2961638cc72b815b3801f07b4db3baba,
+                 BASE
+                 c5b5219767e3b5380548ef1619969d54d83a5bb9,
+                 BASE (post-restamp)
+                 fa58f1317ec332cdf89c86454bdbe3a04bacc481,
+                 ledger this commit. No src/ edit.
+                 No push. Commits carry the
+                 standing Co-authored-by trailer
+                 (F-T24w-1).
+                 Durations: pre capture pytest
+                 1804.61 s (0:30:04); post capture
+                 pytest 2185.16 s (0:36:25);
+                 post-restamp capture pytest
+                 2289.31 s (0:38:09); prepush pytest
+                 1027.35 s (0:17:07); -n 4 534.30 s
+                 (0:08:54); universe 109.71 s
+                 (0:01:49); battery synthetic
+                 433.43 s (0:07:13); battery real
+                 372.36 s (0:06:12).
+                 Census ids C20-6, C20-7, C20-8,
+                 C20-9. The C20-7 spread medians are
+                 from 2026-03-25 and 2026-03-26
+                 only.
