@@ -3819,3 +3819,91 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  C20-9. The C20-7 spread medians are
                  from 2026-03-25 and 2026-03-26
                  only.
+
+  NOTES:         stamp T-24cs, Feelies 14E chat 20,
+                 issued from the Claude chat
+                 under contract lines 47-48
+                 (D-263). The original CI,
+                 MERGE, BUGBOT and CI WATCH
+                 lines above are left as
+                 written. No capture: the stamp
+                 touches the ledger and the plan
+                 row only, as the T-24w stamp.
+                 Corrections: DEVIATIONS 4 cites
+                 contract line 128; the hot-path
+                 profile refresh is contract
+                 line 77. DEVIATIONS 2 names PID
+                 18172 for the battery-real
+                 launch; the S8 report named
+                 parent PID 28544 for the same
+                 launch. The NOTES line calling
+                 every trailer the standing
+                 Cursor trailer (F-T24w-1) is
+                 corrected by F-T24c-4.
+                 F-T24c-4 (RECORD, destination
+                 handoff TOOLING): commits
+                 f0619a64, 50e0db62, ec9f075f and
+                 c5b52197 (the session up to the
+                 S8 gate) carry Co-authored-by:
+                 Cursor <cursoragent@cursor.com>;
+                 commits fa58f131 and 87cdfeee
+                 (the CONTINUE session that ran
+                 the cache write, the
+                 post-restamp capture and the
+                 ledger) carry Co-authored-by:
+                 Grok Build
+                 <cursoragent@cursor.com>. The
+                 executor identity changed
+                 between the S8 gate and the
+                 cache write; cause not yet
+                 recorded. The write's report
+                 and read-backs were verified
+                 (written 152, loaded_ok 152;
+                 168/168 at the current hash).
+  CI:            PR-head run 48966212020
+                 success, jobs as T-24c-M
+                 printed them (check 636 s;
+                 Tests 562.42 s; determinism
+                 6.57 s). Merge run
+                 48970650288, a pull_request
+                 run, completed success at
+                 5437a5ec6dfb2cd2073cdc2afa3a8372351aad72
+                 (check 587 s). Jobs: parity
+                 oracle success; mutant kill
+                 (A) success; mutant kill (B)
+                 success; reference battery
+                 success; check (ubuntu-latest)
+                 success; reference battery
+                 (real) skipped. Tests:
+                 5603 passed, 5 skipped, 1 xfailed, 50 warnings in 522.06s (0:08:42)
+                 Determinism:
+                 148 passed, 1 warning in 5.75s
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 5437a5ec6dfb2cd2073cdc2afa3a8372351aad72,
+                 parents
+                 1a598fba1eb2eea9121c9324d1374228782a0a47
+                 then
+                 87cdfeee070dce42eaa850e082012420992d8943,
+                 tree
+                 680d23f6234ef128a0c6b81bfaf9e97a21654b91
+                 = head tree, ahead_by 7
+                 (6 commits plus one). PR #333.
+                 mergedAt 2026-12-12T11:49:06Z.
+                 Gates G1-G5 PASS; G3 as
+                 written (no reviews or
+                 comments).
+  BUGBOT:        completed success; reviews 0,
+                 review comments 0, issue
+                 comments 0, threads 0.
+  CI WATCH:      PR-head 636 s, ratio
+                 562.42 / 6.57 =
+                 85.6042617960426; merge-head
+                 587 s, ratio 522.06 / 5.75 =
+                 90.7930434782609. Mean
+                 88.1604869721834. Mean above
+                 90.01 (D-283): false. Either
+                 check duration above 1350 s:
+                 false (636 s, 587 s).
+                 Watch did not fire.
+                 fired no.
