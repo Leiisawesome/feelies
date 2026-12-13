@@ -3907,3 +3907,301 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  false (636 s, 587 s).
                  Watch did not fire.
                  fired no.
+
+## T-24s Spread-multiple levels: spec, schema, loader, validator, engine (D-285, D-286)
+
+  VERDICT:       passed. Platform-wide gate approved
+                 by the operator (CONTINUE APPROVE)
+                 on the printed diff (s4_src.diff)
+                 and the E1-E3 answers.
+  DECISIONS:     D-285, D-286, D-287, D-288 (new).
+                 Prediction committed in the spec
+                 commit (D-285 PREDICTION) before
+                 the pre capture and not amended.
+  E0:            13 failed in 0.16s
+                 (.venv\Scripts\pytest.exe
+                 tests/position_engine/test_t24s_spread_levels.py
+                 -q, on the file as committed, before
+                 the change commit). Messages from
+                 --junitxml (failfirst.xml): test 1
+                 AttributeError, no resolve_levels;
+                 tests 2-4 and 13 TypeError,
+                 unexpected keyword
+                 centre_spread_multiple; test 5
+                 AlphaLoadError, unknown key; test 6
+                 DID NOT RAISE; tests 7-11 regex
+                 mismatch on the old L8 message
+                 centre_ticks must be > 0, got None;
+                 test 12 LayerValidationError L8.
+                 After the change: 13 passed; with
+                 test_p15, p60, p61 and p62: 99
+                 passed.
+  TREE:          BASE SHA
+                 5524fa8102b21c3580c03f316319dddad1e2f6a8;
+                 RESULT SHA
+                 ff8a30247d3e60bbe2072f048bbb93a53548a30f
+                 (before this ledger commit).
+                 git diff --stat arch/exec..exec/T-24s,
+                 before this ledger commit:
+                  alphas/SCHEMA.md                                   |   9 +
+                  .../target/out/exec/baseline_post-T-24s.json       | 117 +++++++++
+                  .../target/out/exec/baseline_pre-T-24s.json        | 117 +++++++++
+                  .../target/out/phase14e_calibration.md             |   3 +-
+                  .../architecture/target/position_engine/battery.md |  21 +-
+                  .../target/position_engine/contracts.md            |  11 +-
+                  .../target/position_engine/decisions.md            | 123 ++++++++++
+                  src/feelies/alpha/layer_validator.py               | 207 ++++++++++++----
+                  src/feelies/alpha/loader.py                        |  50 +++-
+                  src/feelies/core/exit_policy.py                    |  66 ++++-
+                  src/feelies/position/engine.py                     |  16 +-
+                  tests/position_engine/test_t24s_spread_levels.py   | 271 +++++++++++++++++++++
+                  12 files changed, 944 insertions(+), 67 deletions(-)
+                 FILES: declared 11 | touched 11 (with
+                 this ledger), plus the two baseline
+                 artifacts.
+  SPEC:          d78ab76c8fcfdc480f77922d662d942b6fba90e1
+                 (amend of 50265c64, see DEVIATIONS
+                 2). 5 files changed, 161
+                 insertions(+), 6 deletions(-).
+                 D-285 3154-3231, D-286 3233-3243,
+                 D-287 3245-3262, D-288 3264-3275,
+                 after END D-284 (3152); ### D-66
+                 pre-registered prediction 3277;
+                 decisions.md LF 3412. contracts.md
+                 sections 3, 4 and 9; battery.md
+                 L1-L3 and L8 rows and the new
+                 section Spread-multiple members
+                 m12-m16 before ## Stage gates;
+                 alphas/SCHEMA.md one-unit rule and
+                 spread-key rows. Plan row T-24s
+                 (line 45) rewritten, row T-24r
+                 (line 46) added; plan LF 70 -> 71.
+                 Line counts by byte-level LF count.
+  TEST:          be8005de77bebc46c5ab64f5180751d1784ed90f.
+                 tests/position_engine/test_t24s_spread_levels.py,
+                 13 tests, 271 lines; imports only
+                 src/ and the standard library;
+                 tmp_path only.
+  IMPL:          63e6dcb2be90ba430c1a530314364ce638b96e2c.
+                 4 files, +278 -61:
+                 src/feelies/core/exit_policy.py
+                 (resolve_levels, the one new public
+                 name; private _exact, _spread_ticks),
+                 src/feelies/alpha/loader.py
+                 (_optional_int, _optional_number),
+                 src/feelies/alpha/layer_validator.py
+                 (_EXIT_*_KEYS, _exit_multiple,
+                 _check_exit_spread_levels; L8 unit
+                 rule), src/feelies/position/engine.py
+                 (_adverse, _favorable,
+                 _publish_closed call
+                 resolve_levels). engine.py sha256
+                 a06138d58b33f1dc324d5770c9578a189ae995a61f179fd85bee22a902003c74.
+  BASE:          ff8a30247d3e60bbe2072f048bbb93a53548a30f.
+                 pre baseline_pre-T-24s.json on
+                 d78ab76c8fcfdc480f77922d662d942b6fba90e1,
+                 captured_at
+                 2026-12-13T04:30:15.425881+00:00,
+                 git.dirty false, PID 29656, exit 0,
+                 BASELINE GREEN. Full 5623 passed,
+                 0 failed, 44 skipped, exit 0 (5623
+                 passed, 44 skipped, 2 xfailed, 49
+                 warnings in 1740.12s (0:29:00));
+                 determinism 148 passed (148
+                 passed, 1 warning in 8.85s); parity
+                 64 constants. SHA256
+                 BA99367F492179B32185ACA54DB10BD50ED09019195EFB377EF7368347D2AD91.
+                 post baseline_post-T-24s.json on
+                 63e6dcb2be90ba430c1a530314364ce638b96e2c,
+                 captured_at
+                 2026-12-13T05:35:55.766532+00:00,
+                 git.dirty false, porcelain [], PID
+                 1220, launched 13:35:55 (+08:00),
+                 exit 0, BASELINE GREEN. Full 5636
+                 passed, 0 failed, 44 skipped, exit
+                 0 (5636 passed, 44 skipped, 2
+                 xfailed, 49 warnings in 3399.15s
+                 (0:56:39)); determinism 148 passed
+                 (148 passed, 1 warning in 15.59s);
+                 parity 64 constants. SHA256
+                 8C7E5AAC0205EE6364D41CB67B8B2C2AE15C0F527AFBF08B596486596DE30D78.
+                 compare parity-only pre-T-24s ->
+                 post-T-24s, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 JSON paths that differ (beyond
+                 captured_at, tails, git.sha and
+                 label, excluded):
+                 evidence public_symbols, total_sloc;
+                 tests.passed.
+                 BASELINE: predicted D-285 | actual
+                 as below | MATCH.
+                 Changes, predicted | actual, each
+                 MATCH: full 5623 -> 5636 | 5636;
+                 prepush 5603 -> 5616, 5 skipped,
+                 60 deselected, 1 xfailed | 5616
+                 passed, 5 skipped, 60 deselected,
+                 1 xfailed, 49 warnings in 2080.23s
+                 (0:34:40); -n 4 5603 -> 5616 |
+                 5616 passed, 5 skipped, 1 xfailed,
+                 53 warnings in 956.58s (0:15:56);
+                 battery real 14 passed, deselected
+                 5655 -> 5668 | 14 passed, 5668
+                 deselected, 1 warning in 636.54s
+                 (0:10:36); public_symbols 641 ->
+                 642 | 642; ruff format 832 -> 833 |
+                 833 files already formatted;
+                 total_sloc higher | 51019 -> 51221.
+                 Holds, predicted | actual, each
+                 MATCH: determinism 148 | 148;
+                 parity 64, changed 0 | 64, 0;
+                 fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1 | same; total_files 260 |
+                 260; n_modules 209 | 209; n_edges
+                 718 | 718; n_cycles 1 | 1;
+                 alphaleak 0 | 0; mypy 260 | Success:
+                 no issues found in 260 source
+                 files; lint-imports 2 kept 0 broken
+                 | Contracts: 2 kept, 0 broken.;
+                 universe 1 | 1 passed in 224.32s
+                 (0:03:44); tests/docs 107 | 107
+                 passed, 1 warning in 0.29s; battery
+                 synthetic 117 passed, 11 deselected
+                 | 117 passed, 11 deselected, 1
+                 warning in 811.10s (0:13:31);
+                 config register sha 85608dae... |
+                 85608DAEEE933566B941DBD2CB53C63185510796EEBC35FEDB4C25BEE639655E;
+                 Counter N 1 | N=1,
+                 ORACLE=94cccbc67a59726e0c07bda1f6edb029f6b36270159a74f1d736e41c6cd8c6cf.
+                 .cursor/hooks.json sha256
+                 FEE2949866582B47F89A73A99D87BB2734A8B2728F4A21F008EFFEB039EEFA10;
+                 .cursor/hooks/guard.ps1 sha256
+                 25E6CDB0E4B506A194079F19143DE5CA437DFB19A5D48AB14A3266361A8C2285;
+                 git diff --stat 5524fa81 -- .cursor
+                 docs/architecture/target/out/exec/P-14E_config_register.csv
+                 empty.
+  GATES:         Preflight P1-P5 MATCH (P4f after the
+                 C1 CORRECT). Python 3.12; .venv
+                 pytest.exe present.
+                 Hot-path profile refreshed before
+                 each capture as separate detached
+                 runs: PID 7920 (pre), PID 7792
+                 (post); each exit 0.
+                 Launch checks before each capture:
+                 baseline file and exit file absent,
+                 live 0.
+                 Prepush PID 18392, launched
+                 2026-12-13T14:34:21+08:00, exit 0.
+                 prepush: ok (ruff check, ruff
+                 format, mypy, lint-imports,
+                 pytest). -n 4 PID 24224, launched
+                 2026-12-13T15:10:13+08:00, exit 0.
+                 Universe PID 20824, launched
+                 2026-12-13T15:26:21+08:00
+                 (PYTHONHASHSEED 0 in the run
+                 script only), exit 0. Battery
+                 synthetic PID 17708, launched
+                 2026-12-13T15:30:37+08:00, exit 0.
+                 Battery real
+                 (FEELIES_REQUIRE_BASELINE_CACHE=1)
+                 PID 33292, launched
+                 2026-12-13T15:45:09+08:00, exit 0.
+                 tests/docs exit 0; config_counter
+                 exit 0. Platform-wide gate: diff,
+                 checks and E1-E3 printed; approved
+                 by CONTINUE APPROVE.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        not read. CI has not completed.
+  CI WATCH:      not run.
+  DEVIATIONS:    1. baseline_pre-T-24s.json was moved
+                 to
+                 %USERPROFILE%\feelies-probes\T-24s\held
+                 before the post capture and
+                 restored after it (T-23
+                 precedent). SHA256 before the move,
+                 while held and after the restore
+                 BA99367F492179B32185ACA54DB10BD50ED09019195EFB377EF7368347D2AD91.
+                 2. Spec commit 50265c64 amended to
+                 d78ab76c before the pre capture
+                 (SCHEMA.md unit sentence to match
+                 D1), instead of a STOP; prediction
+                 untouched (F-T24s-1).
+                 3. Plan row T-24r stage cell engine
+                 chosen by the executor (F-T24s-5).
+                 4. adverse_gate.py body lines seen
+                 through grep context (F-T24s-4).
+                 5. Commits carry the standing
+                 Co-authored-by: Grok Build
+                 <cursoragent@cursor.com> trailer.
+                 6. An unrelated process (PID 20052,
+                 authorized_driver.py --launch,
+                 live since 11:47) loaded the host
+                 during the runs; durations are
+                 longer than at T-24c. Not touched.
+                 git.dirty false on both captures.
+                 No discarded capture.
+  STANDING:      contract version 10 (D-267),
+                 unchanged.
+  EVIDENCE:      total_files 260; n_modules 209;
+                 n_edges 718; public_symbols 642;
+                 total_sloc 51221; n_cycles 1;
+                 alphaleak 0. Read from
+                 baseline_post-T-24s.json paths
+                 evidence.modules.total_files,
+                 evidence.imports.n_modules,
+                 evidence.imports.n_edges,
+                 evidence.modules.public_symbols,
+                 evidence.modules.total_sloc,
+                 evidence.imports.n_cycles,
+                 evidence.alphaleak.n.
+  N:             1, from tools/exec/config_counter.py
+                 (N=1; the N0 oracle row only).
+                 No configuration was run. No
+                 CONFIG line is written in T-24s.
+  FINDINGS:      F-C20-8 (RECORD, destination T-26): one-tick quotes under 0.2% of time outside OLN (OLN 7%), so D-281 item 4's tick-constraint stratum holds almost only OLN entries.
+                 F-C21-1 (RECORD, destination contract rung): the contract's version text sits in frontmatter, which the executor's loaded rule omits; line 2 names T-19 though T-24w edited lines 204-207.
+                 F-C21-2 (RECORD, destination TOOLING): no Customize > Hooks load-error list in the Grok Build 3.34.14 Agent Window layout.
+                 F-T24s-1 (RECORD, destination contract rung): spec commit 50265c64 amended to d78ab76c (SCHEMA unit sentence to match D1) before the pre-capture instead of a STOP; prediction untouched; the contract has no line on pre-capture amends.
+                 F-T24s-2 (RECORD, destination docs): alphas/SCHEMA.md premium_bps row names only centre_ticks < crossing_ticks; no spread-form wording (the validator enforces it).
+                 F-T24s-3 (RECORD, destination T-25): spread form builds up to four Fraction(repr(.)) values per rail event per open cell in resolve_levels; time a spread-form run against legacy at T-25; any load-time precompute needs its own D-entry.
+                 F-T24s-4 (RECORD): adverse_gate.py drawn_level body lines 17-18, 34-37 seen through grep context beyond the signatures READ allowed.
+                 F-T24s-5 (RECORD): plan row T-24r stage cell 'engine' chosen by the executor (the prompt gave none); accepted.
+  NOTES:         commits in order: SPEC
+                 d78ab76c8fcfdc480f77922d662d942b6fba90e1,
+                 TEST
+                 be8005de77bebc46c5ab64f5180751d1784ed90f,
+                 IMPL
+                 63e6dcb2be90ba430c1a530314364ce638b96e2c,
+                 BASE
+                 ff8a30247d3e60bbe2072f048bbb93a53548a30f,
+                 ledger this commit. No push.
+                 Plan row T-24s stays planned (the
+                 stamp closes it).
+                 Durations: pre capture pytest
+                 1740.12 s (0:29:00); post capture
+                 pytest 3399.15 s (0:56:39); prepush
+                 pytest 2080.23 s (0:34:40); -n 4
+                 956.58 s (0:15:56); universe 224.32
+                 s (0:03:44); battery synthetic
+                 811.10 s (0:13:31); battery real
+                 636.54 s (0:10:36).
+                 engine.py hash-freeze value for
+                 T-24r: sha256
+                 a06138d58b33f1dc324d5770c9578a189ae995a61f179fd85bee22a902003c74
+                 (at 63e6dcb2).
+                 E3 load-path answer: validation
+                 precedes parsing on both callers
+                 (load_from_dict 344 -> validate at
+                 931-934 and 950-953 ->
+                 _bound(EXIT_POLICY) at 377, not
+                 soft); the loader's optional-key
+                 parsing has no effect on a block
+                 the validator rejects.
+                 The C21-2 P4f STOP (battery.md
+                 named no place for new members)
+                 and its CORRECT C1 (new section
+                 before ## Stage gates) and C2
+                 (rule 152, D-288).
