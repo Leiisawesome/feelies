@@ -1038,6 +1038,11 @@ class AlphaLoader:
             "blind_limit_seconds",
             "crossing_ticks",
             "premium_bps",
+            "centre_spread_multiple",
+            "band_spread_multiple",
+            "lo_spread_multiple",
+            "hi_spread_multiple",
+            "crossing_spread_multiple",
         }
     )
     _EXIT_FAVORABLE_KEYS: frozenset[str] = frozenset(
@@ -1047,6 +1052,8 @@ class AlphaLoader:
             "giveback_spread_multiple",
             "ceiling_ticks",
             "quiet_limit_seconds",
+            "target_spread_multiple",
+            "ceiling_spread_multiple",
         }
     )
 
@@ -1099,17 +1106,24 @@ class AlphaLoader:
                 ),
             ),
             adverse=AdversePolicy(
-                centre_ticks=self._require_int(
-                    adverse.get("centre_ticks"), source, "exit_policy.adverse.centre_ticks"
+                centre_ticks=self._optional_int(adverse, "centre_ticks", source, "adverse"),
+                band_ticks=self._optional_int(adverse, "band_ticks", source, "adverse"),
+                lo_ticks=self._optional_int(adverse, "lo_ticks", source, "adverse"),
+                hi_ticks=self._optional_int(adverse, "hi_ticks", source, "adverse"),
+                centre_spread_multiple=self._optional_number(
+                    adverse, "centre_spread_multiple", source, "adverse"
                 ),
-                band_ticks=self._require_int(
-                    adverse.get("band_ticks"), source, "exit_policy.adverse.band_ticks"
+                band_spread_multiple=self._optional_number(
+                    adverse, "band_spread_multiple", source, "adverse"
                 ),
-                lo_ticks=self._require_int(
-                    adverse.get("lo_ticks"), source, "exit_policy.adverse.lo_ticks"
+                lo_spread_multiple=self._optional_number(
+                    adverse, "lo_spread_multiple", source, "adverse"
                 ),
-                hi_ticks=self._require_int(
-                    adverse.get("hi_ticks"), source, "exit_policy.adverse.hi_ticks"
+                hi_spread_multiple=self._optional_number(
+                    adverse, "hi_spread_multiple", source, "adverse"
+                ),
+                crossing_spread_multiple=self._optional_number(
+                    adverse, "crossing_spread_multiple", source, "adverse"
                 ),
                 blind_limit_ns=seconds_to_ns(
                     self._require_int(
@@ -1167,8 +1181,28 @@ class AlphaLoader:
                         "exit_policy.favorable.ceiling_ticks",
                     )
                 ),
+                target_spread_multiple=self._optional_number(
+                    favorable, "target_spread_multiple", source, "favorable"
+                ),
+                ceiling_spread_multiple=self._optional_number(
+                    favorable, "ceiling_spread_multiple", source, "favorable"
+                ),
             ),
         )
+
+    @classmethod
+    def _optional_int(cls, block: dict[str, Any], key: str, source: str, part: str) -> int | None:
+        if key not in block:
+            return None
+        return cls._require_int(block[key], source, f"exit_policy.{part}.{key}")
+
+    @classmethod
+    def _optional_number(
+        cls, block: dict[str, Any], key: str, source: str, part: str
+    ) -> float | None:
+        if key not in block:
+            return None
+        return cls._require_number(block[key], source, f"exit_policy.{part}.{key}")
 
     @staticmethod
     def _reject_unknown_keys(
