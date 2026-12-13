@@ -337,6 +337,19 @@ Gross is checked as member 11's rebuild from the tape and the legs versus
 `scenarios.cell_economics` (two independent computations must agree). No recorded gross
 field exists (contracts §2). (D-104)
 
+## Spread-multiple members m12-m16 (specified at T-24s, built at T-24r; D-285, D-286)
+
+`s` is the cell's frozen entry spread (D-215); `ticks(m) = max(1, floor(m × s))` and
+`band_t = 2 × max(0, floor(b/2 × s))` (contracts §9 Spread-multiple levels).
+
+- **m12** (specified at T-24s, built at T-24r). Every drawn `L` lies in
+  `[ticks(lo), ticks(hi)]` for every `s ≥ 0`.
+- **m13** (specified at T-24s, built at T-24r). Spread form at `s = 0` gives 1-tick levels.
+- **m14** (specified at T-24s, built at T-24r). `resolve_levels` is the identity on tick form.
+- **m15** (specified at T-24s, built at T-24r). `s` is the frozen first-rail value.
+- **m16** (specified at T-24s, built at T-24r). `s` is never negative on real tapes
+  (assertion).
+
 ## Stage gates
 
 | Stage | Lands | Gate |
@@ -490,14 +503,14 @@ A configuration failing any of these does not load (`ConfigurationError`). It ne
 
 | # | Check |
 |---|---|
-| L1 | fixed target `X > fee_round_trip_ticks + 1` (runtime: if `X ≤ round_trip_ticks` at birth, the fixed form is disarmed for that cell and counted) |
-| L2 | adverse band `[centre − B/2, centre + B/2]` lies inside `[lo, hi]`, and `lo > fee_round_trip_ticks + 1` |
-| L3 | a centre tighter than the measured crossing declares `premium_bps` |
+| L1 | fixed target `X > fee_round_trip_ticks + 1` (runtime: if `X ≤ round_trip_ticks` at birth, the fixed form is disarmed for that cell and counted); spread form (D-285): `target_spread_multiple > 1` |
+| L2 | adverse band `[centre − B/2, centre + B/2]` lies inside `[lo, hi]`, and `lo > fee_round_trip_ticks + 1`; spread form (D-285), in `Fraction`: `c − b/2 ≥ lo`, `c + b/2 ≤ hi`, and `lo > 1` |
+| L3 | a centre tighter than the measured crossing declares `premium_bps`; spread form (D-285): `ARBITRARY_NOT_CALIBRATED` rejects `crossing_spread_multiple` and `premium_bps`, a calibrated `curve_ref` requires `crossing_spread_multiple`, and `c < crossing` requires `premium_bps` |
 | L4 | every level carries `curve_ref`; the literal `ARBITRARY_NOT_CALIBRATED` is accepted only in BACKTEST and stamps every record `uncalibrated` |
 | L5 | declared form consistent with declared archetype (section 3 table of `contracts.md`) |
 | L6 | ownership exclusivity: no `hazard_exit` / `safety_exit_policy` on an `exit_policy` alpha; platform stop/trail policy off when any alpha declares `exit_policy` |
 | L7 | mode is BACKTEST |
-| L8 | `T > 0`, `cutoff_before_close > 0`, `A > 0`, `Q > 0`, `D ≥ 0`, `S ≥ 0` |
+| L8 | `T > 0`, `cutoff_before_close > 0`, `A > 0`, `Q > 0`, `D ≥ 0`, `S ≥ 0`; one unit per block: mixed tick and spread keys, or neither `centre_ticks` nor `centre_spread_multiple`, fails; spread form (D-285): centre, lo and hi multiples present and `> 0`, band multiple present and `≥ 0` (no evenness) |
 
 Forbidden reads are enforced structurally, not tested: each component receives an input
 type that cannot express what it may not read (the cell's inputs carry no mid; the
