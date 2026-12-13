@@ -3151,6 +3151,129 @@ Mechanism: a new tool under tools/exec and its tests; a manifest-only
 write outside the repository; no src/ change.
 END D-284
 
+BEGIN D-285
+D-285 — Spread-multiple levels (T-24s)
+
+Decided by the operator (approval A, chat 20; D1 a and D3 yes, chat 21).
+Notation: s = the cell's frozen entry spread (D-215; engine _Cell /
+snapshot entry_spread_ticks). m = a configured spread multiple.
+- D1 Units. A block is in tick form or spread form, never both.
+  Spread-form keys: adverse.centre_spread_multiple,
+  band_spread_multiple, lo_spread_multiple, hi_spread_multiple,
+  crossing_spread_multiple; favorable.target_spread_multiple,
+  ceiling_spread_multiple. Any spread-form key present = spread form.
+  In spread form every tick-form level key (centre_ticks, band_ticks,
+  lo_ticks, hi_ticks, crossing_ticks, target_ticks, ceiling_ticks) must
+  be absent, and in tick form every spread-form key must be absent.
+  fee_round_trip_ticks, giveback_spread_multiple, premium_bps and the
+  time fields are unit-free and unchanged.
+- D2 Exact values. A multiple converts as Fraction(repr(v)) for a float
+  and Fraction(v) for an int (D-101). bool is rejected. No float on the
+  decision path or in the validator's comparisons.
+- D3 Schema (core/exit_policy.py). AdversePolicy: centre_ticks,
+  band_ticks, lo_ticks, hi_ticks become int | None = None, and the class
+  gains centre_spread_multiple, band_spread_multiple, lo_spread_multiple,
+  hi_spread_multiple, crossing_spread_multiple: float | None = None.
+  blind_limit_ns stays positional-safe. FavorablePolicy gains
+  target_spread_multiple and ceiling_spread_multiple: float | None = None.
+  resolve_levels(policy: ExitPolicy, entry_spread_ticks: int)
+  -> tuple[int, int, int | None, int | None] returns (centre_t, band_t,
+  target_t, ceiling_t):
+  - tick form: (centre_ticks, band_ticks, target_ticks, ceiling_ticks)
+    unchanged; centre_ticks or band_ticks None raises ValueError.
+  - spread form: ticks(m) = max(1, floor(m × s)) for centre, target,
+    ceiling (None stays None); band_t = 2 × max(0, floor(b/2 × s)).
+- D5 Validator (_check_exit_policy). Unit rule first: mixed units, or
+  neither centre_ticks nor centre_spread_multiple = L8 failure. Tick
+  form: every existing check byte-identical in behaviour. Spread form,
+  all comparisons in Fraction:
+  L8 centre, lo, hi multiples > 0; band multiple >= 0 (no evenness);
+  all must be present.
+  L1 form fixed requires target_spread_multiple > 1.
+  L2 c - b/2 >= lo and c + b/2 <= hi, and lo > 1.
+  L3 ARBITRARY_NOT_CALIBRATED rejects crossing_spread_multiple and
+  premium_bps; a calibrated curve_ref requires crossing_spread_multiple;
+  c < crossing requires premium_bps.
+  L4-L7 unchanged. Error messages keep the existing 'EXIT_POLICY Ln —'
+  prefix.
+- D6 Engine (three sites only). _adverse, _favorable and _publish_closed
+  call resolve_levels(policy, s) and pass centre_t, band_t, target_t,
+  ceiling_t where they now pass the policy's tick fields. s is
+  snapshot.entry_spread_ticks in _adverse and _favorable and
+  cell.entry_spread_ticks in _publish_closed. round_trip, fixed_disarmed
+  and every flag keep their formulas, fed the resolved values.
+  adverse_gate.py and favorable_gate.py are not edited.
+ASSUMES: the frozen entry spread is the right scale for a cell's
+excursion within an alpha. Tolerable because the C20-7 medians run 3 to
+51 ticks. Falsified by T-24b's crossing in multiples differing by more
+than the band between entry-spread terciles within one alpha. Expires at
+T-24b. Blast radius: every calibrated level.
+Pre-registered prediction (T-24s), against post-T-24c:
+Changes: full 5623 -> 5636 passed (+13, the 13 tests of
+  test_t24s_spread_levels.py), 0 failed, 44 skipped, 2 xfailed;
+  prepush 5603 -> 5616 passed, 5 skipped, 60 deselected, 1 xfailed;
+  -n 4 5603 -> 5616; battery real 14 passed, deselected 5655 -> 5668;
+  public_symbols 641 -> 642 (resolve_levels); ruff format 832 -> 833;
+  total_sloc 51019 -> higher (direction only).
+Holds: determinism 148; parity 64, changed 0; fingerprint
+  261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files
+  1; total_files 260; n_modules 209; n_edges 718; n_cycles 1; alphaleak 0;
+  mypy 260; lint-imports 2 kept 0 broken; universe 1; tests/docs 107;
+  battery synthetic 117 passed, 11 deselected; config register sha256
+  85608daeee933566b941dbd2cb53c63185510796eebc35fedb4c25bee639655e;
+  Counter N: 1.
+Mechanism: tick form passes through resolve_levels as the identity, so
+  every existing run, fixture and battery member computes the same
+  levels; sig_position_fixture_v1.alpha.yaml is untouched, so the config
+  checksum (alpha spec bytes) holds; no event or record field changes;
+  the new module-level name is one function in an existing module, and
+  the validator imports only the standard library.
+END D-285
+
+BEGIN D-286
+D-286 — The s = 0 rule for spread-multiple levels (T-24s)
+
+Decided by the operator (D2 a, chat 21).
+- ticks(m) = max(1, floor(m × s)) mirrors R (D-83): a spread-form
+  centre, target or ceiling is never below 1 tick, including at s = 0.
+- band_t = 2 × max(0, floor(b/2 × s)): the band is even and never
+  negative.
+- INFERRED that s is 0 or >= 1 (rail usability, contracts 487-501; D-82;
+  engine _spread), to be verified by T-24r member (v).
+END D-286
+
+BEGIN D-287
+D-287 — Executor switch to Grok Build (T-24s)
+
+Decided by the operator (chat 20: deliberate).
+Evidence: T-24c cache-write CONTINUE, ledger and T-24cs stamp sessions
+under Grok Build (trailer F-T24c-4); C21-0 guard.log grew 8 allow lines
+for the census's own commands and the rule file's body was auto-loaded
+without its frontmatter (F-C21-1); C21-P deny probe in D:\dev\hooks-probe
+with hooks.json and guard.ps1 equal to the repo pins: git push BLOCKED,
+log line deny:git push at 2026-12-13T11:29:02.1162843+08:00, Grok Build
+Desktop 3.34.14; old probe files kept in
+D:\dev\hooks-probe\_prev_2026-12-05 (guard.ps1 8794, hooks.json 154).
+Tooling review 2026-12-13: sources cursor.com/changelog (to Dec 7) and
+grok.com/product/build/changelog (to Dec 10, Desktop 3.34); Bugbot check
+name unchanged (Cursor Bugbot); candidates: Customize > Hooks load-error
+list watch (not found in the Agent Window layout), /context rules list
+watch, sandbox and worktrees reject for EXEC, multiplayer agents reject.
+END D-287
+
+BEGIN D-288
+D-288 — Campaign rules 149-152 (chats 20-21)
+
+Decided by the operator (chat 20; rule 152 chat 21), verbatim:
+149 In operator commands, expected values go on their own line, never on
+    the command line.
+150 D-ids are assigned in spec-commit order; ids named before a rung's
+    spec commit are provisional.
+151 A finding about commit metadata reads every commit of the rung first.
+152 A prompt that places text in a doc names the place by a heading
+    printed in a census, never by a rule's assumed scope (C21 T-24s P4f).
+END D-288
+
 ### D-66 pre-registered prediction
 
 ```
