@@ -4205,3 +4205,79 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  and its CORRECT C1 (new section
                  before ## Stage gates) and C2
                  (rule 152, D-288).
+
+  NOTES:         stamp T-24ss, Feelies 14E chat 21,
+                 issued from the Claude chat
+                 under contract lines 47-48
+                 (D-263). The original CI,
+                 MERGE, BUGBOT and CI WATCH
+                 lines above are left as
+                 written. No capture: the stamp
+                 touches the ledger and the plan
+                 row only, as the T-24c stamp.
+                 Correction: NOTES 'The C21-2 P4f STOP' reads 'The T-24s P4f STOP (chat 21)'; the wording was Claude's S7 prompt, copied as given.
+  CI:            PR-head run 49084963318, a
+                 pull_request run, completed
+                 success at
+                 fd3b9e45b59ddb0669df5d45b872718a1e2045f2
+                 (check 753 s), as T-24s-M
+                 printed it. Jobs: mutant kill
+                 (A) success; mutant kill (B)
+                 success; reference battery
+                 success; check (ubuntu-latest)
+                 success; parity oracle success;
+                 reference battery (real)
+                 skipped. Tests:
+                 5616 passed, 5 skipped, 1 xfailed, 50 warnings in 655.72s (0:10:55)
+                 Determinism:
+                 148 passed, 1 warning in 7.68s
+                 Merge run 49092259765, a
+                 pull_request run, completed
+                 success at
+                 592877318a12028091da36745d1e933ea9b58f76
+                 (check 1124 s). Jobs:
+                 reference battery success;
+                 mutant kill (A) success; parity
+                 oracle success; check
+                 (ubuntu-latest) success; mutant
+                 kill (B) success; reference
+                 battery (real) skipped. Tests:
+                 5616 passed, 5 skipped, 1 xfailed, 50 warnings in 1022.04s (0:17:02)
+                 Determinism:
+                 148 passed, 1 warning in 11.28s
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 592877318a12028091da36745d1e933ea9b58f76,
+                 parents
+                 5524fa8102b21c3580c03f316319dddad1e2f6a8
+                 then
+                 fd3b9e45b59ddb0669df5d45b872718a1e2045f2,
+                 tree
+                 d2144abed7909bd74fbf2362a5f6b4fc500c5ca5
+                 = head tree, ahead_by 6.
+                 PR #334, merged
+                 2026-12-13T09:22:23Z by gh pr
+                 merge --merge
+                 --match-head-commit
+                 fd3b9e45b59ddb0669df5d45b872718a1e2045f2.
+                 Gates G1-G5 PASS (T-24s-M); G3
+                 as written (no reviews or
+                 comments). Merge run
+                 49092259765 as in CI above.
+                 exec/T-24s deleted local and
+                 remote by the operator.
+  BUGBOT:        Cursor Bugbot completed success
+                 on fd3b9e45; reviews 0, review
+                 comments 0, issue comments 0,
+                 threads 0.
+  CI WATCH:      PR-head 753 s, ratio
+                 655.72 / 7.68 =
+                 85.3802083333333; merge-head
+                 1124 s, ratio 1022.04 / 11.28 =
+                 90.6063829787234. Mean
+                 87.9544874071425. Mean above
+                 90.01 (D-283): false. Either
+                 check duration above 1350 s
+                 (guard): false (753 s, 1124 s).
+                 Watch did not fire.
+                 fired no.
