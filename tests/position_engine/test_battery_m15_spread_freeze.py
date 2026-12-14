@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import json
+from decimal import Decimal
 from typing import cast
 
 import pytest
 
-from feelies.core.events import NBBOQuote
+from feelies.core.events import NBBOQuote, SlicePositionUpdate
 from tests.position_engine.scenarios import (
     T0,
+    Record,
     Records,
     require_entry_fills,
     run_synthetic,
@@ -97,3 +99,36 @@ def test_m15_spread_frozen_first_rail() -> None:
             raise AssertionError(
                 f"M15: cell {cell_id} ADVERSE levels {moved} != close drawn {drawn}"
             )
+
+
+def test_m15_first_rail_spread_stops_at_close() -> None:
+    fill = SlicePositionUpdate(
+        timestamp_ns=T0,
+        correlation_id="m15",
+        sequence=1,
+        symbol="SYN",
+        strategy_id="m15",
+        order_id="m15",
+        fill_price=Decimal("100.00"),
+        fill_quantity=100,
+        fill_ack_sequence=7,
+        fill_timestamp_ns=T0,
+        quantity=100,
+        avg_entry_price=Decimal("100.00"),
+    )
+    close = Record(None, "PositionClosed", 'PositionClosed{"cell_id":"X"}', bus_ordinal=2)
+    rail = Record(
+        None,
+        "MarkRailUpdate",
+        'MarkRailUpdate{"long":{"paying_mark_cents":10003,"valuation_mark_cents":10000},'
+        '"symbol":"SYN"}',
+        bus_ordinal=3,
+    )
+    closed = Records([close, rail], {}, (), slice_updates=(fill,), slice_ordinals=(1,))
+    spread = _first_rail_spread(closed, 7, "LONG", cell_id="X")
+    if spread != 0:
+        raise AssertionError(f"M15: cell X closed before any rail has spread {spread} != 0")
+    railed = Records([rail], {}, (), slice_updates=(fill,), slice_ordinals=(1,))
+    spread = _first_rail_spread(railed, 7, "LONG", cell_id="X")
+    if spread != 3:
+        raise AssertionError(f"M15: first rail spread {spread} != 3 without the close")
