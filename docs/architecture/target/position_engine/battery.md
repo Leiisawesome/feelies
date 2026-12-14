@@ -342,12 +342,13 @@ field exists (contracts §2). (D-104)
 `s` is the cell's frozen entry spread (D-215); `ticks(m) = max(1, floor(m × s))` and
 `band_t = 2 × max(0, floor(b/2 × s))` (contracts §9 Spread-multiple levels).
 
-- **m12** (specified at T-24s, built at T-24r). Every drawn `L` lies in
+- **m12** (specified at T-24s, built at T-24r: `test_m12_band_inside_lo_hi`). Every drawn `L` lies in
   `[ticks(lo), ticks(hi)]` for every `s ≥ 0`.
-- **m13** (specified at T-24s, built at T-24r). Spread form at `s = 0` gives 1-tick levels.
-- **m14** (specified at T-24s, built at T-24r). `resolve_levels` is the identity on tick form.
-- **m15** (specified at T-24s, built at T-24r). `s` is the frozen first-rail value.
-- **m16** (specified at T-24s, built at T-24r). `s` is never negative on real tapes
+- **m13** (specified at T-24s, built at T-24r: `test_m13_s_zero_gives_one_tick`). Spread form at `s = 0` gives 1-tick levels.
+- **m14** (specified at T-24s, built at T-24r: `test_m14_tick_form_identity`). `resolve_levels` is the identity on tick form.
+- **m15** (specified at T-24s, built at T-24r: `test_m15_spread_frozen_first_rail`). `s` is the frozen first-rail value.
+- **m16** (specified at T-24s, built at T-24r: `test_m16_spread_nonnegative_syn`,
+  `test_m16_spread_nonnegative_real`). `s` is never negative on real tapes
   (assertion).
 
 ## Stage gates
@@ -441,6 +442,12 @@ and by the named member. A broken engine nothing catches is a hole in the suite.
 | B23 | the adverse gate is not evaluated while EXITING; its decision records outcome none | 8 (`test_m8_adverse_record`) |
 | B24 | a suppressed favorable decision carries a reason outside the six | 8 (`test_m8_favorable_reasons`) |
 | B25 | the trailing give-back is inverted: R = max(1, floor(spread / k)) | 7 (`test_m7_giveback`) |
+| B26 | the spread-multiple conversion rounds up (ceil) | 12 (`test_m12_band_inside_lo_hi`) |
+| B27 | the max(1, .) floor of the spread-multiple conversion is dropped | 13 (`test_m13_s_zero_gives_one_tick`) |
+| B28 | tick-form values are treated as spread multiples | 14 (`test_m14_tick_form_identity`) |
+| B29 | `s` is re-read from the latest rail | 15 (`test_m15_spread_frozen_first_rail`) |
+| B30 | `s` is taken from the rail before the birth fill | 15 (`test_m15_spread_frozen_first_rail`) |
+| B31 | the D-194 orientation of `s` is flipped | 16 (`test_m16_spread_nonnegative_syn`) |
 
 ## Kill runner
 
@@ -472,6 +479,8 @@ B4's selection is `test_m1_fresh_syn`. The in-process clock test freezes
 inside the 240 s limit, and a TIMEOUT is not a kill. The fresh process compares
 two real clocks and fails `fresh records differ`.
 | B | B2, B3, B5, B6, B7, B8, B9, B11, B13, B14, B20, B21, B22 | 2.1 + 1.3 + 1.6 + 1.7 + 2.1 + 2.2 + 2.1 + 1.2 = 14.3 | 25.3 |
+| A | B26, B28, B30 (T-24r) | measured at T-24r S6, in the T-24r ledger entry | — |
+| B | B27, B29, B31 (T-24r) | measured at T-24r S6, in the T-24r ledger entry | — |
 
 B12–B17 are on these shards: B12 and B15–B17 on A, B13 and B14 on B. Their walls were not remeasured; the P-22b sums above do not include them. B18 and B19 (P-40c) are on shard A; their walls were not measured. Shard membership is Mutant.shard in tests/position_engine/mutants.py. B20–B22 (P-49) are on shard B; the P-49 trial runs measured about 2.3 s each, not included in the sums above.
 

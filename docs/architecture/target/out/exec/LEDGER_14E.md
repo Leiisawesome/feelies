@@ -4281,3 +4281,473 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  (guard): false (753 s, 1124 s).
                  Watch did not fire.
                  fired no.
+
+## T-24r Battery m12-m16 under stage-A; reference engine to D-215 (D-289, D-290, D-291)
+
+  VERDICT:       passed. Boundary gate approved by the
+                 operator (CONTINUE APPROVE) on the
+                 printed S4 diff (S4_diff.txt sha256
+                 85A2E81B38C2C87995AE4359199E3DB2C054A460E51BF9F9CACE48CCB330C30C).
+  DECISIONS:     D-289, D-290 (new, spec commit);
+                 D-291 (new, amendment commit:
+                 m12 and m16 tape design, operator,
+                 chat 21). Prediction committed in
+                 D-289 before the pre capture and not
+                 amended.
+  E0:            S3b on the unextended reference
+                 (FEELIES_ENGINE and FEELIES_RAIL =
+                 reference, stage E, -m 'not
+                 battery_real'), exit 1: 6 failed, 1
+                 passed, 1 deselected, 1 warning in
+                 5.94s. m14 PASSED. m12, m13, m15,
+                 m16-syn and
+                 test_spread_multiple_levels_from_contract_text:
+                 TypeError: unsupported operand
+                 type(s) for +: 'NoneType' and 'int'.
+                 test_spread_frozen_on_first_rail_after_birth:
+                 assert [1, 1] == [3, 3]. m16-real
+                 on the unextended reference with
+                 FEELIES_REQUIRE_BASELINE_CACHE=1,
+                 recorded not predicted: 1 passed in
+                 54.94s (F-T24r-1). S3a on production:
+                 6 passed, 1 warning in 42.22s.
+  TREE:          BASE SHA
+                 a70f1d03a4816889c27c75b005e2c92c8acfaf21;
+                 RESULT SHA
+                 8a724c1102abc466ea649c1a46173b42dec19599
+                 (before this ledger commit).
+                 git diff --stat arch/exec..exec/T-24r,
+                 before this ledger commit:
+                  .../target/out/exec/baseline_post-T-24r.json       | 117 +++++++++++++
+                  .../target/out/exec/baseline_pre-T-24r.json        | 117 +++++++++++++
+                  .../target/out/phase14e_calibration.md             |   2 +-
+                  .../architecture/target/position_engine/battery.md |  19 +-
+                  .../target/position_engine/contracts.md            |   4 +-
+                  .../target/position_engine/decisions.md            |  98 +++++++++++
+                  tests/position_engine/conftest.py                  |   4 +-
+                  tests/position_engine/mutants.py                   | 191 ++++++++++++++++++++-
+                  tests/position_engine/reference/engine.py          |  80 ++++++++-
+                  tests/position_engine/reference/trace.md           |   2 +
+                  tests/position_engine/scenarios.py                 |  27 +++
+                  .../test_battery_m12_spread_band.py                | 131 ++++++++++++++
+                  .../test_battery_m13_spread_zero.py                |  91 ++++++++++
+                  .../test_battery_m14_tick_identity.py              |  41 +++++
+                  .../test_battery_m15_spread_freeze.py              |  99 +++++++++++
+                  .../test_battery_m16_spread_sign.py                |  37 ++++
+                  tests/position_engine/test_kill_runner.py          |   2 +-
+                  tests/position_engine/test_reference_engine.py     |  72 ++++++++
+                  18 files changed, 1114 insertions(+), 20 deletions(-)
+                 FILES: declared 17 | touched 17 (with
+                 this ledger), plus the two baseline
+                 artifacts.
+  SPEC:          b456d4df3ba108ba0f60dd8691823d53fee5723f.
+                 4 files changed, 97 insertions(+), 8
+                 deletions(-): contracts.md §2
+                 200-201 (D-215 restated); battery.md
+                 m12-m16 test ids, rows B26-B31 and
+                 shard rows; decisions.md D-289 and
+                 D-290; plan row T-24r. Amendment
+                 5dc2e8f96008c9d1c5bacf1d97567248cb2767c0:
+                 decisions.md D-291, 18 insertions.
+                 D-289 3277-3334, D-290 3336-3355,
+                 D-291 3357-3373; ### D-66
+                 pre-registered prediction 3375;
+                 decisions.md LF 3510. Line counts by
+                 byte-level LF count.
+  TEST:          8898d0e515b82013f20059ba64107ce7b22f4214.
+                 8 files, +500 -2: conftest.py member
+                 range 1..16; scenarios.fixture_variant
+                 spread-form keys; members m12-m16
+                 (m12 and m16-syn on D-291's two runs);
+                 two reference unit tests.
+  IMPL:          3b8319960fdd31d12ead0fc86b73a7c831e59f37.
+                 4 files, +265 -10: reference
+                 engine.py (R1 entry spread on the
+                 first rail at or after the birth
+                 fill; R2 spread_levels from contracts
+                 §9 text), trace.md (two rows),
+                 mutants.py (B26-B31),
+                 test_kill_runner.py (B1..B31). src/
+                 untouched; engine.py sha256
+                 A06138D58B33F1DC324D5770C9578A189AE995A61F179FD85BEE22A902003C74.
+  BASE:          8a724c1102abc466ea649c1a46173b42dec19599.
+                 pre baseline_pre-T-24r.json on
+                 b456d4df3ba108ba0f60dd8691823d53fee5723f,
+                 captured_at
+                 2026-12-14T01:24:52.961391+00:00,
+                 git.dirty false, exit 0, BASELINE
+                 GREEN. Full 5636 passed, 44 skipped,
+                 2 xfailed, 49 warnings in 2864.09s
+                 (0:47:44); determinism 148 passed,
+                 1 warning in 17.45s; parity 64.
+                 SHA256
+                 5769D8F8F3A94F34D9CA1FE7EA2CB124F8FAED2676F68FDC1396F27784F6DD30.
+                 post baseline_post-T-24r.json on
+                 3b8319960fdd31d12ead0fc86b73a7c831e59f37,
+                 captured_at
+                 2026-12-14T04:34:00.485137+00:00,
+                 git.dirty false, porcelain [], PID
+                 16872, launched 12:33:59 (+08:00),
+                 exit 0, BASELINE GREEN. Full 5644
+                 passed, 0 failed, 44 skipped (5644
+                 passed, 44 skipped, 2 xfailed, 49
+                 warnings in 2934.41s (0:48:54));
+                 determinism 148 passed, 1 warning in
+                 8.97s; parity 64. SHA256
+                 CDF1EF1D05C23FEAA0107006F12986B7C2B18CAC81953DB7C7EEDDA2E0D8D54E.
+                 compare parity-only pre-T-24r ->
+                 post-T-24r, exit 0: constants 64 ->
+                 64, changed 0. VERDICT: parity HOLDS
+                 -- no constant moved.
+                 BASELINE: predicted D-289 | actual
+                 as below | MATCH.
+                 Changes, predicted | actual, each
+                 MATCH: full 5636 -> 5644 | 5644;
+                 prepush 5616 -> 5623, 5 skipped,
+                 60 -> 61 deselected, 1 xfailed |
+                 5623 passed, 5 skipped, 61
+                 deselected, 1 xfailed, 49 warnings
+                 in 1691.07s (0:28:11); -n 4 5616 ->
+                 5623 | 5623 passed, 5 skipped, 1
+                 xfailed, 53 warnings in 1030.82s
+                 (0:17:10); battery synthetic 117 ->
+                 124, 11 -> 12 deselected | 124
+                 passed, 12 deselected, 1 warning in
+                 760.29s (0:12:40); battery real 14 ->
+                 15, 5668 -> 5675 deselected | 15
+                 passed, 5675 deselected, 1 warning
+                 in 585.53s (0:09:45); ruff format
+                 833 -> 838 | 838 files already
+                 formatted; kill runner B1-B31 all
+                 KILLED, new by named member | shard
+                 A 12 KILLED, shard B 19 KILLED, 0
+                 other; control 0 failures each shard
+                 | CONTROL 0 failures (A), CONTROL 0
+                 failures (B); reference real battery
+                 15 passed | 15 passed, 5675
+                 deselected, 1 warning in 579.31s
+                 (0:09:39).
+                 Holds, predicted | actual, each
+                 MATCH: determinism 148 | 148;
+                 parity 64, changed 0 | 64, 0;
+                 fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1 | same; total_files 260 |
+                 260; n_modules 209 | 209; n_edges
+                 718 | 718; public_symbols 642 | 642;
+                 total_sloc 51221 | 51221; n_cycles
+                 1 | 1; alphaleak 0 | 0; mypy 260 |
+                 Success: no issues found in 260
+                 source files; lint-imports 2 kept 0
+                 broken | Contracts: 2 kept, 0
+                 broken.; universe 1 | 1 passed in
+                 220.79s (0:03:40); tests/docs 107 |
+                 107 passed, 1 warning in 0.46s;
+                 config register sha 85608dae... |
+                 85608DAEEE933566B941DBD2CB53C63185510796EEBC35FEDB4C25BEE639655E;
+                 Counter N 1 | N=1,
+                 ORACLE=94cccbc67a59726e0c07bda1f6edb029f6b36270159a74f1d736e41c6cd8c6cf;
+                 engine.py a06138d5...3c74 | same.
+                 .cursor/hooks.json sha256
+                 FEE2949866582B47F89A73A99D87BB2734A8B2728F4A21F008EFFEB039EEFA10;
+                 .cursor/hooks/guard.ps1 sha256
+                 25E6CDB0E4B506A194079F19143DE5CA437DFB19A5D48AB14A3266361A8C2285.
+                 Table S6_table.txt, 0 MISMATCH.
+  GATES:         Python 3.12; .venv pytest.exe
+                 present. No src edit; hot-path
+                 profile refreshed before each
+                 capture as separate detached runs
+                 (post PID 18644, exit 0). Launch
+                 checks before the post capture:
+                 baseline file and exit file absent,
+                 live 0. Detached runs, each exit 0:
+                 prepush PID 20896, -n 4 PID 26308,
+                 universe PID 28784 (PYTHONHASHSEED 0
+                 in the run script only), battery
+                 synthetic PID 11552, battery real
+                 PID 25980, reference real PID 34424,
+                 kill shard A PID 3144, kill shard B
+                 PID 25152, control A PID 5032,
+                 control B PID 19584. C2 runtime
+                 budget (30 s): 85.72 s at D-289's
+                 tapes (STOP), 9.93 s after D-291.
+                 Boundary gate: S4 diff, kill and
+                 control lines printed; approved by
+                 CONTINUE APPROVE.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        not read. CI has not completed.
+  CI WATCH:      not run.
+  DEVIATIONS:    1. baseline_pre-T-24r.json was moved
+                 to
+                 %USERPROFILE%\feelies-probes\T-24r\held
+                 before the post capture and
+                 restored after it (T-23 precedent).
+                 SHA256 before, while held and after
+                 5769D8F8F3A94F34D9CA1FE7EA2CB124F8FAED2676F68FDC1396F27784F6DD30.
+                 It was also held in
+                 <out>\hold with the S3 edits for the
+                 D-291 amendment commit (C5) and
+                 restored byte-identically.
+                 2. The first reference real battery
+                 launch (tag refreal-post, PID 16604)
+                 lost its reference variables to a
+                 PowerShell array-precedence error in
+                 the launching command; it was
+                 stopped before any result (log
+                 empty, sha256
+                 E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855),
+                 moved to
+                 %USERPROFILE%\feelies-probes\T-24r\discarded,
+                 and relaunched as refreal-post2 after
+                 no copy was live.
+                 3. The battery real, reference real,
+                 synthetic battery, prepush, -n 4 and
+                 universe runs overlapped the post
+                 capture; durations are under load.
+                 Kill runs and controls ran alone.
+                 4. Commits carry the standing
+                 Co-authored-by: Grok Build
+                 <cursoragent@cursor.com> trailer.
+                 5. The pre capture is at b456d4df,
+                 before the docs-only D-291 commit.
+                 No discarded capture; git.dirty false
+                 on both captures.
+  STANDING:      contract version 10 (D-267),
+                 unchanged.
+  EVIDENCE:      total_files 260; n_modules 209;
+                 n_edges 718; public_symbols 642;
+                 total_sloc 51221; n_cycles 1;
+                 alphaleak 0. Read from
+                 baseline_post-T-24r.json paths
+                 evidence.modules.total_files,
+                 evidence.imports.n_modules,
+                 evidence.imports.n_edges,
+                 evidence.modules.public_symbols,
+                 evidence.modules.total_sloc,
+                 evidence.imports.n_cycles,
+                 evidence.alphaleak.n. Evidence files
+                 under
+                 %USERPROFILE%\feelies-probes\C21-3\T-24r.
+  N:             1, from tools/exec/config_counter.py
+                 (N=1; the N0 oracle row only).
+                 No configuration was run. No
+                 CONFIG line is written in T-24r.
+  FINDINGS:      F-C21-3 CLOSED by D-290 and R1 (reference entry spread to D-215).
+                 F-C21-4 CLOSED by R8 (contracts §2:199-201 restated to D-215).
+                 F-T24r-1 RECORD: m16-real is not fail-first; it passes on the unextended reference (tick-form fixture on the real tape; a VALID rail gives s >= 1). Claude's S3b expectation was wrong; rule 153 (a fail-first expectation is worked out node by node, from what each node's inputs exercise).
+                 F-T24r-2 RECORD: five of six S3b failures were TypeError crashes on the unextended reference (None levels), not property failures; non-vacuity rests on B26-B31, each KILLED by a PROPERTY failure of its named member.
+                 F-T24r-3 RECORD (watch): each m12 run has exactly 5 closes against the NONVACUOUS minimum of 5; no margin.
+                 F-T24r-4 RECORD: the S3/S4 drafts were built in the git worktree D:\dev\tmp\wt-T24r and in feelies-probes\T-24r\proto, outside the prompt's paths; copies kept in <out>\proto; the worktree removed with --force on the operator's authorisation (W1).
+                 F-T24r-5 RECORD: running m16-real outside S3b was decided in the session; whether the operator gave it is pending confirmation.
+                 F-T24r-6 RECORD: the first S3a call lost -m '' to PowerShell (usage error, exit 4, nothing ran); rerun without -m.
+  NOTES:         commits in order: SPEC
+                 b456d4df3ba108ba0f60dd8691823d53fee5723f,
+                 AMENDMENT (D-291)
+                 5dc2e8f96008c9d1c5bacf1d97567248cb2767c0,
+                 TEST
+                 8898d0e515b82013f20059ba64107ce7b22f4214,
+                 IMPL
+                 3b8319960fdd31d12ead0fc86b73a7c831e59f37,
+                 BASE
+                 8a724c1102abc466ea649c1a46173b42dec19599,
+                 ledger this commit. No push.
+                 Plan row T-24r stays planned (the
+                 stamp closes it).
+                 The pre capture is at b456d4df,
+                 before the docs-only D-291 commit.
+                 Recorded, not predicted: the
+                 reference real battery at b456d4df
+                 14 passed, 5668 deselected in
+                 673.77s (S2_refreal.txt); m16-real
+                 on the unextended reference 1 passed
+                 (S3_m16real_old.txt).
+                 C2 85.72 s -> C6 9.93 s after D-291
+                 (S3_durations.txt,
+                 S3_durations2.txt).
+                 New mutant walls (S6 kill runner):
+                 B26 7.9s, B28 3.9s, B30 3.7s (shard
+                 A); B27 0.9s, B29 3.8s, B31 9.2s
+                 (shard B). Control walls: B26 7.1s,
+                 B28 3.6s, B30 3.4s (A); B27 0.9s,
+                 B29 3.6s, B31 5.9s (B).
+                 The Co-authored-by trailer is on
+                 every commit.
+                 engine.py unchanged at
+                 a06138d58b33f1dc324d5770c9578a189ae995a61f179fd85bee22a902003c74.
+  FIX 1:         passed. D-292 (new). Bugbot review
+                 6326457485, comment 4909730182
+                 (Medium, bug id
+                 8e36f517-ffec-49c9-a68f-d55ab5372062)
+                 on PR #335 at 6c57c991, fixed in the
+                 rung. Boundary gate approved by the
+                 operator (CONTINUE APPROVE) on the
+                 printed S4 diff (S4_diff.txt sha256
+                 CBC43E9201035CD3675C3520DC5F3AAB6D30CF82DFC426CCF09A281E0CF684A9).
+                 Prediction committed in the spec
+                 commit and not amended.
+                 Commits in order: SPEC
+                 669576490f3c77af77fc12ee7986ebb4f8bb0d77
+                 (D-292 inserted after END D-291
+                 with one empty line; block 40
+                 lines; decisions.md 3510 -> 3551
+                 lines, byte-level LF count; END
+                 D-291 3373, BEGIN D-292 3375, END
+                 D-292 3414, ### D-66 3416), TEST
+                 a352df3e6d6a1123568b04624b05a4baa4658165,
+                 IMPL
+                 ddd42eee5187f10b13925f6eec4f20fe56e2a28d,
+                 BASE
+                 e96171eb9e6383d5c08ae6db9146320917f8089a,
+                 ledger this commit. No src/ edit.
+                 No push.
+                 No pre capture: predicted against
+                 post-T-24r (baseline_post-T-24r.json
+                 at 3b831996), as D-278 and D-282;
+                 contract lines 161-162.
+                 E0: uv run pytest
+                 tests/position_engine/test_battery_m15_spread_freeze.py::test_m15_first_rail_spread_stops_at_close -q
+                 on a352df3e6d6a1123568b04624b05a4baa4658165,
+                 exit 1:
+                 E       TypeError: _first_rail_spread() got an unexpected keyword argument 'cell_id'
+                 1 failed, 1 warning in 0.43s
+                 IMPL: _first_rail_spread takes
+                 cell_id; after the fill's ordinal a
+                 PositionClosed row of that cell
+                 before any SYN MarkRailUpdate
+                 returns 0 (D-215); the caller passes
+                 the close's cell_id.
+                 m15 file on production: 2 passed,
+                 1 warning in 2.71s; on the reference
+                 (stage E): 2 passed, 1 warning in
+                 2.65s. ruff check All checks
+                 passed!; ruff format --check 1 file
+                 already formatted. kill.py --only
+                 B29 and --only B30: each KILLED by
+                 test_m15_spread_frozen_first_rail.
+                 Profile refresh PID 26776, launched
+                 2026-12-14T19:41:25+08:00, exit 0.
+                 Capture baseline_post-T-24r-fix.json
+                 on ddd42eee5187f10b13925f6eec4f20fe56e2a28d,
+                 captured_at
+                 2026-12-14T11:42:24.204833+00:00,
+                 git.dirty false, porcelain [],
+                 PID 15492, launched
+                 2026-12-14T19:42:23+08:00, exit 0,
+                 BASELINE GREEN. SHA256
+                 A6368F7D22092B4C386D6A0FA9E0D047E768D9E9611F67A006B3CD6EA5118B9C.
+                 Full 5645 passed, 0 failed,
+                 44 skipped, exit 0 (5645 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 1810.62s (0:30:10));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 9.59s). Launch checks: baseline
+                 file and exit file absent, live 0.
+                 Compare parity-only post-T-24r ->
+                 post-T-24r-fix, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 Detached runs, each exit 0:
+                 prepush PID 31472 (19:42:36),
+                 -n 4 PID 8412 (20:01:12), battery
+                 synthetic PID 20988 (20:10:33),
+                 battery real PID 32516 (20:19:00),
+                 reference real PID 14248
+                 (20:25:25), universe PID 11208
+                 (20:31:42), kill shard A PID 16660
+                 (20:33:45), kill shard B PID 5616
+                 (20:34:56), control A PID 23540
+                 (20:36:47), control B PID 12868
+                 (20:39:18); times +08:00 on
+                 2026-12-14.
+                 Predicted (D-292) | actual, each
+                 MATCH: full 5644 -> 5645 passed
+                 (0 failed, 44 skipped, 2 xfailed)
+                 | 5645, 0, 44, 2; prepush 5623 ->
+                 5624 (5 skipped, 61 deselected,
+                 1 xfailed) | 5624 passed, 5
+                 skipped, 61 deselected, 1 xfailed,
+                 49 warnings in 1066.82s (0:17:46);
+                 -n 4 5623 -> 5624 | 5624 passed,
+                 5 skipped, 1 xfailed, 53 warnings
+                 in 543.69s (0:09:03); battery
+                 synthetic 124 -> 125 passed, 12
+                 deselected | 125 passed, 12
+                 deselected, 1 warning in 458.14s
+                 (0:07:38); battery real 15 passed,
+                 5675 -> 5676 deselected | 15
+                 passed, 5676 deselected, 1 warning
+                 in 361.72s (0:06:01).
+                 Holds, predicted | actual, each
+                 MATCH: determinism 148 | 148;
+                 parity 64, changed 0 | 64, 0;
+                 fingerprint 261f203f...ba97, files
+                 1 | 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1; total_files 260 | 260;
+                 n_modules 209 | 209; n_edges 718 |
+                 718; public_symbols 642 | 642;
+                 total_sloc 51221 | 51221; n_cycles
+                 1 | 1; alphaleak 0 | 0; mypy 260 |
+                 Success: no issues found in 260
+                 source files; lint-imports 2 kept
+                 0 broken | Contracts: 2 kept, 0
+                 broken.; ruff format 838 | 838
+                 files already formatted; universe
+                 1 | 1 passed in 109.04s (0:01:49);
+                 tests/docs 107 | 107 passed,
+                 1 warning in 0.27s; config register
+                 85608dae...655e |
+                 85608DAEEE933566B941DBD2CB53C63185510796EEBC35FEDB4C25BEE639655E;
+                 Counter N 1 | N=1,
+                 ORACLE=94cccbc67a59726e0c07bda1f6edb029f6b36270159a74f1d736e41c6cd8c6cf;
+                 engine.py A06138D5...3C74 |
+                 A06138D58B33F1DC324D5770C9578A189AE995A61F179FD85BEE22A902003C74;
+                 reference real battery 15 passed |
+                 15 passed, 5676 deselected,
+                 1 warning in 354.87s (0:05:54);
+                 kill runner B1-B31 all KILLED (B29,
+                 B30 by
+                 test_m15_spread_frozen_first_rail)
+                 | shard A 12 KILLED, shard B 19
+                 KILLED, other 0, B29 and B30 by
+                 test_m15_spread_frozen_first_rail;
+                 controls 0 failures | CONTROL 0
+                 failures (A), CONTROL 0 failures
+                 (B). Table S6_table.txt, 0
+                 MISMATCH. .cursor and src/
+                 unchanged (git diff --stat
+                 6c57c991 HEAD -- .cursor src
+                 empty).
+                 BUGBOT: first review on
+                 6c57c991d3c4c26dc8e4dd7428ef154a80e1de65,
+                 1 finding, thread comment
+                 4909730182 Medium, fixed by
+                 ddd42eee5187f10b13925f6eec4f20fe56e2a28d;
+                 reply and resolution pending the
+                 operator. The BUGBOT, CI and MERGE
+                 lines above are left as written.
+                 DEVIATIONS: 1. The Co-authored-by
+                 trailer is on every fix commit.
+                 2. <out>\stage_E.txt is an input
+                 file (the stage letter E for
+                 FEELIES_STAGE_FILE), not command
+                 output. 3. Evidence files are UTF-8
+                 with BOM and CRLF from Out-File
+                 except S4_diff.txt (git bytes plus
+                 a one-line header) and
+                 S6_table.txt (UTF-8, LF). 4. The
+                 run scripts, logs and exit files
+                 are under <out>\runs. 5. Prepush,
+                 -n 4 and battery synthetic
+                 overlapped the capture; durations
+                 are under load. Kill runs and
+                 controls ran alone. 6. The
+                 baselines commit subject was not
+                 given by the prompt; it follows the
+                 T-24a fix precedent.
+                 EVIDENCE: <out> =
+                 %USERPROFILE%\feelies-probes\C21-3\T-24r-F1.
+                 N: 1; no configuration was run.
+                 F-T24r-7 RECORD: F2's fail-first failed on the old signature (TypeError: unexpected keyword argument 'cell_id'), not on the old helper's value 3 for a cell closed before its first rail; F2's assertions (0 with the close, 3 without) carry that evidence after F1.
