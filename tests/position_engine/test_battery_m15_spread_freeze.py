@@ -38,7 +38,7 @@ def _alternating_tape() -> list[NBBOQuote]:
     return tape
 
 
-def _first_rail_spread(records: Records, fill_sequence: int, side: str) -> int:
+def _first_rail_spread(records: Records, fill_sequence: int, side: str, cell_id: str) -> int:
     ordinal = None
     for update, at in zip(records.slice_updates, records.slice_ordinals, strict=True):
         if update.fill_ack_sequence == fill_sequence:
@@ -47,7 +47,13 @@ def _first_rail_spread(records: Records, fill_sequence: int, side: str) -> int:
     if ordinal is None:
         raise AssertionError(f"M15: no SlicePositionUpdate for entry fill {fill_sequence}")
     for row in records:
-        if row.type_name != "MarkRailUpdate" or row.bus_ordinal <= ordinal:
+        if row.bus_ordinal <= ordinal:
+            continue
+        if row.type_name == "PositionClosed":
+            if _body(row.canonical).get("cell_id") == cell_id:
+                return 0
+            continue
+        if row.type_name != "MarkRailUpdate":
             continue
         body = _body(row.canonical)
         if body.get("symbol") != "SYN":
@@ -86,7 +92,7 @@ def test_m15_spread_frozen_first_rail() -> None:
         cell_id = str(body["cell_id"])
         entries = cast(list[dict[str, object]], body["entry_fills"])
         expected = _first_rail_spread(
-            records, cast(int, entries[0]["sequence"]), str(body["side"])
+            records, cast(int, entries[0]["sequence"]), str(body["side"]), cell_id=cell_id
         )
         if body["entry_spread_ticks"] != expected:
             raise AssertionError(
