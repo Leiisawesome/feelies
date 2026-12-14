@@ -11,7 +11,8 @@ import time
 from dataclasses import replace
 from typing import NamedTuple
 
-from feelies.core.events import MarkRailUpdate, NBBOQuote, RailOrientation
+from feelies.core.events import MarkRailUpdate, NBBOQuote, RailOrientation, SlicePositionUpdate
+from feelies.core.exit_policy import ExitPolicy
 from tests.position_engine.reference import engine as ref
 from tests.position_engine.reference.engine import Cell, Decision, PositionEngine
 from tests.position_engine.reference.rail import (
@@ -1207,6 +1208,164 @@ class InvertedGiveback(PositionEngine):
         )
 
 
+def _is_spread_form(cell: Cell) -> bool:
+    adverse = cell.policy.adverse
+    return adverse.centre_spread_multiple is not None
+
+
+class CeilLevels(PositionEngine):
+    """B26. The spread-multiple conversion rounds up.
+
+    Battery row: member 12.
+    Diff against reference spread_levels, spread form:
+        floor(m × s) -> ceil(m × s); floor(b/2 × s) -> ceil(b/2 × s)
+    """
+
+    def _levels(self, cell: Cell) -> tuple[int, int, int | None, int | None]:
+        if not _is_spread_form(cell):
+            return super()._levels(cell)
+        policy = cell.policy
+        spread = cell.spread
+
+        def up(value: float | None, divisor: int = 1) -> int | None:
+            if value is None:
+                return None
+            ratio = ref.exact_multiple(value)
+            return -((-ratio.numerator * spread) // (divisor * ratio.denominator))
+
+        centre = up(policy.adverse.centre_spread_multiple)
+        half = up(policy.adverse.band_spread_multiple, 2)
+        target = up(policy.favorable.target_spread_multiple)
+        ceiling = up(policy.favorable.ceiling_spread_multiple)
+        assert centre is not None and half is not None
+        return (
+            max(1, centre),
+            2 * max(0, half),
+            None if target is None else max(1, target),
+            None if ceiling is None else max(1, ceiling),
+        )
+
+
+class NoTickFloor(PositionEngine):
+    """B27. The max(1, .) floor of the spread-multiple conversion is dropped.
+
+    Battery row: member 13.
+    Diff against reference spread_levels, spread form:
+        ticks(m) = max(1, floor(m × s)) -> floor(m × s)
+    """
+
+    def _levels(self, cell: Cell) -> tuple[int, int, int | None, int | None]:
+        if not _is_spread_form(cell):
+            return super()._levels(cell)
+        policy = cell.policy
+        spread = cell.spread
+
+        def floor(value: float | None) -> int | None:
+            if value is None:
+                return None
+            ratio = ref.exact_multiple(value)
+            return (ratio.numerator * spread) // ratio.denominator
+
+        _centre, band, _target, _ceiling = super()._levels(cell)
+        centre = floor(policy.adverse.centre_spread_multiple)
+        assert centre is not None
+        return (
+            centre,
+            band,
+            floor(policy.favorable.target_spread_multiple),
+            floor(policy.favorable.ceiling_spread_multiple),
+        )
+
+
+class TicksAsMultiples(PositionEngine):
+    """B28. Tick-form values are converted as if they were spread multiples.
+
+    Battery row: member 14.
+    Diff against reference spread_levels, tick form:
+        centre_ticks -> max(1, floor(centre_ticks × s)), band_ticks -> 2 × floor(band_ticks/2 × s)
+    """
+
+    def _levels(self, cell: Cell) -> tuple[int, int, int | None, int | None]:
+        if _is_spread_form(cell):
+            return super()._levels(cell)
+        policy = cell.policy
+        spread = cell.spread
+        centre = policy.adverse.centre_ticks
+        band = policy.adverse.band_ticks
+        target = policy.favorable.target_ticks
+        ceiling = policy.favorable.ceiling_ticks
+        assert centre is not None and band is not None
+        return (
+            max(1, centre * spread),
+            2 * max(0, (band * spread) // 2),
+            None if target is None else max(1, target * spread),
+            None if ceiling is None else max(1, ceiling * spread),
+        )
+
+
+class LatestRailSpread(PositionEngine):
+    """B29. The entry spread is re-read from every rail instead of frozen at the first.
+
+    Battery row: member 15.
+    Diff against reference PositionEngine._step:
+        if not cell.spread_fixed: -> always
+    """
+
+    def _step(self, cell: Cell, rail: MarkRailUpdate) -> None:
+        cell.spread_fixed = False
+        super()._step(cell, rail)
+
+
+class PreFillSpread(PositionEngine):
+    """B30. The entry spread is taken from the rail before the birth fill.
+
+    Battery row: member 15.
+    Diff against reference PositionEngine._birth / _step:
+        s from self._last_rail at the fill, not the first rail at or after it
+    """
+
+    def _birth(
+        self,
+        event: SlicePositionUpdate,
+        policy: ExitPolicy,
+        price: int,
+        quantity: int,
+        sequence: int,
+    ) -> None:
+        super()._birth(event, policy, price, quantity, sequence)
+        cell = self._open[self._open_key(event.strategy_id, event.symbol)]
+        rail = self._last_rail.get(event.symbol)
+        if rail is None:
+            return
+        orient = ref._side_orient(cell.side, rail)
+        cell.spread = ref.entry_spread_ticks(
+            orient.paying_mark_cents, orient.valuation_mark_cents, side=cell.side
+        )
+        cell.spread_fixed = True
+
+
+class FlippedSpread(PositionEngine):
+    """B31. The D-194 orientation of the entry spread is flipped.
+
+    Battery row: member 16.
+    Diff against reference entry_spread_ticks, applied in _step:
+        sign = 1 if side == "LONG" else -1 -> sign = -1 if side == "LONG" else 1
+    """
+
+    def _step(self, cell: Cell, rail: MarkRailUpdate) -> None:
+        if not cell.spread_fixed:
+            orient = ref._side_orient(cell.side, rail)
+            cell.spread = -ref.entry_spread_ticks(
+                orient.paying_mark_cents, orient.valuation_mark_cents, side=cell.side
+            )
+            cell.spread_fixed = True
+        super()._step(cell, rail)
+
+
+_M12 = "tests/position_engine/test_battery_m12_spread_band.py::test_m12_band_inside_lo_hi"
+_M15 = "tests/position_engine/test_battery_m15_spread_freeze.py::test_m15_spread_frozen_first_rail"
+
+
 REGISTRY: dict[str, Mutant] = {
     "B1": Mutant("B1", "rail", f"{__name__}.MidRail", (_M4,), "assert", "A"),
     "B2": Mutant("B2", "engine", f"{__name__}.FavorableWins", _M5, "exit reason", "B"),
@@ -1400,6 +1559,36 @@ REGISTRY: dict[str, Mutant] = {
         f"{__name__}.InvertedGiveback",
         ("tests/position_engine/test_battery_m7_monotonicity.py::test_m7_giveback",),
         "M7:",
+        "B",
+    ),
+    "B26": Mutant("B26", "engine", f"{__name__}.CeilLevels", (_M12,), "M12:", "A"),
+    "B27": Mutant(
+        "B27",
+        "engine",
+        f"{__name__}.NoTickFloor",
+        ("tests/position_engine/test_battery_m13_spread_zero.py::test_m13_s_zero_gives_one_tick",),
+        "M13:",
+        "B",
+    ),
+    "B28": Mutant(
+        "B28",
+        "engine",
+        f"{__name__}.TicksAsMultiples",
+        ("tests/position_engine/test_battery_m14_tick_identity.py::test_m14_tick_form_identity",),
+        "M14:",
+        "A",
+    ),
+    "B29": Mutant("B29", "engine", f"{__name__}.LatestRailSpread", (_M15,), "M15:", "B"),
+    "B30": Mutant("B30", "engine", f"{__name__}.PreFillSpread", (_M15,), "M15:", "A"),
+    "B31": Mutant(
+        "B31",
+        "engine",
+        f"{__name__}.FlippedSpread",
+        (
+            "tests/position_engine/test_battery_m16_spread_sign.py"
+            "::test_m16_spread_nonnegative_syn",
+        ),
+        "M16:",
         "B",
     ),
 }
