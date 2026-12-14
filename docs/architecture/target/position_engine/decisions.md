@@ -3354,6 +3354,24 @@ Evidence: decisions.md 792-800 (D-215); reference engine.py _birth
   a70f1d03a4816889c27c75b005e2c92c8acfaf21.
 END D-290
 
+BEGIN D-291
+D-291 — T-24r m12 and m16 tape design
+
+Decided by the operator (chat 21).
+- m12 runs two variants on make_tape n 12,300: (a) spread_cents 1,
+  c 2.5, b 0, lo 1.1, hi 2.5: band 0, so a rounded-up centre (3) exceeds
+  ticks(hi) (2) on every cell; (b) spread_cents 3, c 2.5, b 1, lo 1.1,
+  hi 3: centre_t 7, band_t 2, L in [6, 8] inside [3, 9]. Both: target
+  3.5, form fixed, fee 0. NONVACUOUS: >= 5 closes per run and
+  band_t >= 2 on (b).
+- m16-syn asserts on m12's two runs.
+- Supersedes D-289's m12 tape set (spread 1, 2, 3, 5, 8) and its
+  >= 20-close minimum. PREDICTION in D-289 unchanged.
+Evidence: T-24r C2, five synthetic nodes 85.72 s at n 60,300 x 5 tapes
+  (S3_durations.txt sha256 D301C77D...7C); CI check 1124 s of the 1350 s
+  guard and merge ratio 90.61 at T-24s.
+END D-291
+
 ### D-66 pre-registered prediction
 
 ```
