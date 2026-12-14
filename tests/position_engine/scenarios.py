@@ -2458,6 +2458,25 @@ def _seams(
         engine_mod.PositionRecordSink.attach = saved_attach
 
 
+_FAVORABLE_SPREAD_KEYS = ("target_spread_multiple", "ceiling_spread_multiple")
+_SPREAD_LEVEL_KEYS = (
+    "centre_spread_multiple",
+    "band_spread_multiple",
+    "lo_spread_multiple",
+    "hi_spread_multiple",
+    *_FAVORABLE_SPREAD_KEYS,
+)
+_TICK_LEVEL_KEYS = (
+    "centre_ticks",
+    "band_ticks",
+    "lo_ticks",
+    "hi_ticks",
+    "target_ticks",
+    "ceiling_ticks",
+    "crossing_ticks",
+)
+
+
 def fixture_variant(**overrides: object) -> dict[str, object]:
     """Pure in-memory edit of the position fixture. No YAML file is written."""
     spec = yaml.safe_load(_FIXTURE.read_text(encoding="utf-8"))
@@ -2485,6 +2504,14 @@ def fixture_variant(**overrides: object) -> dict[str, object]:
         favorable["form"] = overrides["form"]
     if "giveback_spread_multiple" in overrides:
         favorable["giveback_spread_multiple"] = overrides["giveback_spread_multiple"]
+    spread_keys = [key for key in _SPREAD_LEVEL_KEYS if key in overrides]
+    if spread_keys:
+        for block in (adverse, favorable):
+            for key in _TICK_LEVEL_KEYS:
+                block.pop(key, None)
+        for key in spread_keys:
+            target = favorable if key in _FAVORABLE_SPREAD_KEYS else adverse
+            target[key] = overrides[key]
     return edited
 
 
