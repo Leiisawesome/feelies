@@ -3372,6 +3372,47 @@ Evidence: T-24r C2, five synthetic nodes 85.72 s at n 60,300 x 5 tapes
   guard and merge ratio 90.61 at T-24s.
 END D-291
 
+BEGIN D-292
+D-292 — T-24r Bugbot finding: m15 helper ignores closes before the first rail (fix 1)
+
+Decided by the operator (chat 21). Evidence: PR #335 Bugbot review
+6326457485, comment 4909730182 (Medium, bug id
+8e36f517-ffec-49c9-a68f-d55ab5372062) at 6c57c991, on
+test_battery_m15_spread_freeze.py 38-60 and 82-93.
+- Finding: valid; Claude's R5 omitted D-215's closed-before-any-rail
+  clause.
+- Fix F1: _first_rail_spread(records, fill_sequence, side, cell_id):
+  after locating the fill's ordinal as now, scan rows in order with
+  bus_ordinal > that ordinal; a PositionClosed row whose body cell_id
+  == cell_id before any SYN MarkRailUpdate returns 0 (D-215: a cell
+  closed before any rail has 0); otherwise the first SYN rail's
+  oriented spread as now. The caller passes the close's cell_id. No
+  other change to the file's logic.
+- Fix F2: new node test_m15_first_rail_spread_stops_at_close in the
+  same file: a Records from three hand-made rows in bus order (an entry
+  fill via slice_updates/slice_ordinals at ordinal 1; a Record
+  type_name PositionClosed with body cell_id X at ordinal 2; a Record
+  type_name MarkRailUpdate for SYN with long paying 10003, valuation
+  10000 at ordinal 3); asserts _first_rail_spread(..., cell_id=X) == 0
+  and, with the close row removed, == 3. Messages start 'M15:'.
+- G3 by the D-278 reading.
+Pre-registered prediction (T-24r fix 1):
+Against post-T-24r. Changes: full 5644 -> 5645 passed (0 failed, 44
+skipped, 2 xfailed); prepush 5623 -> 5624 (5 skipped, 61 deselected, 1
+xfailed); -n 4 5623 -> 5624; battery synthetic 124 -> 125 passed, 12
+deselected; battery real 15 passed, 5675 -> 5676 deselected.
+Holds: determinism 148; parity 64, changed 0; fingerprint 261f203f...ba97,
+files 1; total_files 260; n_modules 209; n_edges 718; public_symbols 642;
+total_sloc 51221; n_cycles 1; alphaleak 0; mypy 260; lint-imports 2 kept
+0 broken; ruff format 838; universe 1; tests/docs 107; config register
+85608dae...655e; Counter N 1; engine.py A06138D5...3C74; reference real
+battery 15 passed; kill runner B1-B31 all KILLED (B29, B30 by
+test_m15_spread_frozen_first_rail); controls 0 failures.
+Mechanism: no cell on m15's tape closes before its first rail, so F1
+leaves the m15 property's verdict unchanged on that tape; F2 is the only
+new node, unmarked battery_real, in a test_battery_m* file.
+END D-292
+
 ### D-66 pre-registered prediction
 
 ```
