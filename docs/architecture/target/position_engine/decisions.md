@@ -3274,6 +3274,86 @@ Decided by the operator (chat 20; rule 152 chat 21), verbatim:
     printed in a census, never by a rule's assumed scope (C21 T-24s P4f).
 END D-288
 
+BEGIN D-289
+D-289 — T-24r battery for spread-multiple levels (T-24r)
+
+Decided by the operator (D6: member 16 has two nodes, synthetic and
+real; D7: two broken engines for member 15). Stage-A rule (plan row
+P-39; contract lines 231-233).
+- Members (R5), each green_from E, red_reason ^NONVACUOUS, assertion
+  order baseline, PRECONDITION, NONVACUOUS, property (D-107), property
+  messages starting 'M<N>:':
+  m12 test_m12_band_inside_lo_hi: spread-form variant c 2.5, b 1, lo 1.1,
+  hi 3, target 3.5, form fixed, fee 0, on make_tape(spread_cents=s0) for
+  s0 in 1, 2, 3, 5, 8; every drawn level lies in [ticks(lo), ticks(hi)]
+  and in [centre_t - band_t/2, centre_t + band_t/2] at its close's
+  entry_spread_ticks.
+  m13 test_m13_s_zero_gives_one_tick: through the FEELIES_ENGINE seam, a
+  spread-form cell closed by finalize before any rail has
+  entry_spread_ticks 0, drawn_level_ticks 1, closed_on_stale_data True.
+  m14 test_m14_tick_form_identity: tick form centre 11, band 4, lo 7,
+  hi 15 on make_tape(spread_cents=2): drawn_level_ticks equals the
+  contract's band draw at centre 11, band 4.
+  m15 test_m15_spread_frozen_first_rail: on a tape alternating 1- and
+  3-cent spreads, entry_spread_ticks is the first rail at or after the
+  birth fill (D-194 sign), and every ADVERSE decision of a cell carries
+  its close's drawn level.
+  m16 test_m16_spread_nonnegative_syn (m12's tapes) and
+  test_m16_spread_nonnegative_real (battery_real, APP session):
+  entry_spread_ticks >= 0 on every close.
+- Broken engines (R6), reference subclasses in mutants.py: B26 ceil
+  conversion (m12, shard A); B27 max(1, .) dropped (m13, shard B); B28
+  tick-form values as multiples (m14, shard A); B29 s re-read from the
+  latest rail (m15, shard B); B30 s from the rail before the birth fill
+  (m15, shard A); B31 D-194 orientation flipped (m16 syn, shard B). The
+  registry pin in test_kill_runner.py becomes B1..B31.
+- conftest.py member range 1..16; scenarios.fixture_variant accepts the
+  six spread-form level keys and then drops every tick-form level key.
+PREDICTION
+Changes: full 5636 -> 5644 passed (+8: m12 1, m13 1, m14 1, m15 1, m16 2
+  incl. 1 battery_real, reference unit 2), 0 failed, 44 skipped,
+  2 xfailed; prepush 5616 -> 5623 passed, 5 skipped, 60 -> 61 deselected,
+  1 xfailed; -n 4 5616 -> 5623; battery synthetic 117 -> 124 passed,
+  11 -> 12 deselected; battery real 14 -> 15 passed, 5668 -> 5675
+  deselected; ruff format 833 -> 838; kill runner: B1-B31 all KILLED,
+  each new mutant by its named member; control 0 failures on each shard;
+  reference engine on the real battery (stage E, FEELIES_ENGINE and
+  FEELIES_RAIL = reference, FEELIES_REQUIRE_BASELINE_CACHE=1,
+  -m battery_real) 15 passed.
+Holds: determinism 148; parity 64, changed 0; fingerprint
+  261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files
+  1; total_files 260; n_modules 209; n_edges 718; public_symbols 642;
+  total_sloc 51221; n_cycles 1; alphaleak 0; mypy 260; lint-imports 2
+  kept 0 broken; universe 1; tests/docs 107; config register sha256
+  85608daeee933566b941dbd2cb53c63185510796eebc35fedb4c25bee639655e;
+  Counter N: 1; engine.py sha256 a06138d5...3c74.
+Mechanism: src is untouched, so every production figure holds; the
+  members pass on production because T-24s implements D-285, D-286 and
+  D-215; the reference matches only after R1 and R2; each defect R6
+  plants moves exactly the quantity its member asserts.
+END D-289
+
+BEGIN D-290
+D-290 — Reference entry spread to D-215 (T-24r)
+
+Decided by the operator (D5).
+- R1. The reference's entry spread is s × (paying − valuation) of the
+  cell side's orientation on the first MarkRailUpdate for the symbol at
+  or after the birth fill (the rail of the cell's first snapshot), fixed
+  before that snapshot is built; a None mark there gives 0; a cell
+  closed before any rail has 0. Not the rail before the fill.
+- R2. The reference converts spread-multiple levels from the contracts
+  §9 text in its own helper (ticks(m) = max(1, floor(m × s)); band_t =
+  2 × max(0, floor(b/2 × s)); m = Fraction(repr(v)), int Fraction(v));
+  tick form unchanged. It does not call core/exit_policy.resolve_levels.
+- Closes F-C21-3 (the reference took the entry spread from the rail
+  before the fill, against D-215) and F-C21-4 (contracts §2 said 'at
+  birth'; amended to D-215 in this rung).
+Evidence: decisions.md 792-800 (D-215); reference engine.py _birth
+  315-326 and trace.md row 39, read at
+  a70f1d03a4816889c27c75b005e2c92c8acfaf21.
+END D-290
+
 ### D-66 pre-registered prediction
 
 ```
