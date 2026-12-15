@@ -4751,3 +4751,89 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  %USERPROFILE%\feelies-probes\C21-3\T-24r-F1.
                  N: 1; no configuration was run.
                  F-T24r-7 RECORD: F2's fail-first failed on the old signature (TypeError: unexpected keyword argument 'cell_id'), not on the old helper's value 3 for a cell closed before its first rail; F2's assertions (0 with the close, 3 without) carry that evidence after F1.
+
+  NOTES:         stamp T-24rs, Feelies 14E chat 21,
+                 issued from the Claude chat
+                 under contract lines 47-48
+                 (D-263). The original CI,
+                 MERGE, BUGBOT and CI WATCH
+                 lines above, and the FIX 1
+                 block, are left as written. No
+                 capture: the stamp touches the
+                 ledger and the plan row only,
+                 as the T-24s stamp.
+                 The operator attested the fix-round evidence read (commit chain, ddd42eee diff, ledger FIX 1 block, PR diff stat) instead of pasting it before the fix push; Claude records that as an operator waiver of rule 29 for that push.
+                 The operator's thread-resolve command was pasted with the literal placeholder <id> and failed NOT_FOUND, changing nothing; the thread was already resolved by cursor[bot].
+                 T-24r-M2 M4 passed a double-quote character to gh inside a jq filter (a GET; nothing changed).
+                 F-T24r-5 remains pending the operator's answer.
+  CI:            First PR-head run 49237731049
+                 on 6c57c991 (check 794 s).
+                 Tests:
+                 5623 passed, 5 skipped, 1 xfailed, 50 warnings in 695.86s (0:11:35)
+                 Determinism:
+                 148 passed, 1 warning in 7.96s
+                 Gated PR-head run 49289782093
+                 on 42117b68 (check 1010 s).
+                 Tests:
+                 5624 passed, 5 skipped, 1 xfailed, 50 warnings in 896.54s (0:14:56)
+                 Determinism:
+                 148 passed, 1 warning in 9.89s
+                 Merge run 49293934168, a
+                 pull_request run, completed
+                 success at
+                 d031649268ab8ea91d4f833104b95f138f33477d
+                 (check 796 s). Jobs: check
+                 (ubuntu-latest) success;
+                 reference battery success;
+                 parity oracle success; mutant
+                 kill (B) success; mutant kill
+                 (A) success; reference battery
+                 (real) skipped. Tests:
+                 5624 passed, 5 skipped, 1 xfailed, 50 warnings in 712.75s (0:11:52)
+                 Determinism:
+                 148 passed, 1 warning in 7.90s
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 d031649268ab8ea91d4f833104b95f138f33477d,
+                 parents
+                 a70f1d03a4816889c27c75b005e2c92c8acfaf21
+                 then
+                 42117b68ae1cb82418b29f9f3fbd676845e8a474,
+                 tree
+                 d4ca96de809bc01afd26ad674e0ae6b2ffc327ac
+                 = head tree, ahead_by 12.
+                 PR #335, merged
+                 2026-12-14T13:10:31Z by gh pr
+                 merge --merge
+                 --match-head-commit
+                 42117b68ae1cb82418b29f9f3fbd676845e8a474.
+                 First gate T-24r-M blocked (G2
+                 neutral, G3, G5: Bugbot comment
+                 4909730182); re-gate T-24r-M2
+                 G1-G5 PASS, G3 by the D-278
+                 reading. Merge run 49293934168
+                 as in CI above. exec/T-24r
+                 deleted local and remote by the
+                 operator.
+  BUGBOT:        Review 6326457485 on 6c57c991,
+                 1 finding (comment 4909730182,
+                 Medium, m15 helper), fixed by
+                 ddd42eee5187f10b13925f6eec4f20fe56e2a28d
+                 (D-292, FIX 1); operator reply
+                 4913204868 naming that commit;
+                 thread PRRT_kwDORcI_Jc7DrGGF
+                 resolved by cursor[bot]. Cursor
+                 Bugbot on 42117b68 completed
+                 success; threads 1, unresolved
+                 0.
+  CI WATCH:      PR-head (run 49289782093) 1010
+                 s, ratio 896.54 / 9.89 =
+                 90.6511627906977; merge-head
+                 796 s, ratio 712.75 / 7.90 =
+                 90.2215189873418. Mean
+                 90.436085745379. Mean above
+                 90.01 (D-283): true. Any check
+                 duration above 1350 s (guard):
+                 false (794 s, 1010 s, 796 s).
+                 Watch fired: the merge stands; the next code rung (T-24b) waits on a tooling census (contract merge section).
+                 fired yes.
