@@ -4837,3 +4837,302 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  false (794 s, 1010 s, 796 s).
                  Watch fired: the merge stands; the next code rung (T-24b) waits on a tooling census (contract merge section).
                  fired yes.
+
+## T-24x CI watch re-anchor after the T-24r fire (D-293)
+
+  VERDICT:       passed. Platform-wide gate approved
+                 by the operator (CONTINUE APPROVE)
+                 on the printed contract diff and
+                 rollback.
+  DECISIONS:     D-293 (new). Prediction committed in
+                 the spec commit (D-293
+                 "Pre-registered prediction (T-24x)")
+                 before the pre capture and not
+                 amended.
+  E0:            none: data, docs and agent rules
+                 only (as T-24w, D-283).
+  TREE:          BASE SHA
+                 1c93222ef2fde0fe8720c9af56212dc47d774ba3;
+                 RESULT SHA
+                 06da61615212454d8e6bfd3e4effe402169ed0b6
+                 (before this ledger commit).
+                 git diff --stat 1c93222e..HEAD,
+                 before this ledger commit:
+                  .cursor/rules/exec-guardrail.mdc                   |   6 +-
+                  .../target/out/exec/baseline_post-T-24x.json       | 117 +++++++++++++++++++++
+                  .../target/out/exec/baseline_pre-T-24x.json        | 117 +++++++++++++++++++++
+                  .../target/out/exec/ci_watch_runs_T-24x.csv        |  77 ++++++++++++++
+                  .../target/out/phase14e_calibration.md             |   3 +-
+                  .../target/position_engine/decisions.md            |  57 ++++++++++
+                  6 files changed, 373 insertions(+), 4 deletions(-)
+                 FILES: declared 5 plus 2 capture
+                 artifacts | touched 7 (with this
+                 ledger).
+  SPEC:          e43ee92f0abe29701a6a24347848d3049981874b.
+                 D-293 (56 lines) inserted after
+                 END D-292, after one empty line;
+                 decisions.md LF 3551 -> 3608; END
+                 D-292 3414, BEGIN D-293 3416, END
+                 D-293 3471, ### D-66 pre-registered
+                 prediction 3473. Plan row T-24x
+                 inserted as line 47 (T-24r 46,
+                 T-24b 48); row T-24r 'reference
+                 extended with resolve_levels' ->
+                 'reference extended with its own
+                 spread_levels from contracts 9 (not
+                 resolve_levels; D-92)';
+                 phase14e_calibration.md 71 -> 72
+                 LF. Line counts by byte-level LF
+                 count.
+  TEST:          none.
+  IMPL:          d547a3b7c36b75bbba9005ee1e64952db34f465f.
+                 .cursor/rules/exec-guardrail.mdc
+                 lines 204, 206 and 207 (90.01 ->
+                 92.84; line 207 cites D-293);
+                 contract LF 251, CR 0.
+                 docs/architecture/target/out/exec/ci_watch_runs_T-24x.csv:
+                 byte copy of
+                 %USERPROFILE%\feelies-probes\C21-3\C21-6\T-24w_plus_new.csv;
+                 source SHA256 before and after the
+                 copy and copy SHA256 all
+                 34DC6BD5DC9AEBF4468959DE61E8DB57442268C0410308C12F03102BF8563B45;
+                 LF 77, CR 0; header identical to
+                 ci_watch_runs_T-24w.csv.
+                 .venv\Scripts\python.exe
+                 tools/exec/ci_watch.py derive on the
+                 source and on the committed CSV:
+                 reference 88.50 sigma 0.0225 threshold 92.84 runs 76 groups 20
+  BASE:          06da61615212454d8e6bfd3e4effe402169ed0b6.
+                 pre baseline_pre-T-24x.json on
+                 e43ee92f0abe29701a6a24347848d3049981874b,
+                 captured_at
+                 2026-12-15T01:41:10.541479+00:00,
+                 git.dirty false, porcelain [],
+                 PID 11100, launched
+                 2026-12-15T09:41:10+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5645 passed, 0 failed, 44
+                 skipped, exit 0 (5645 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2331.98s (0:38:51));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 12.05s); parity 64 constants
+                 across 25 modules. SHA256
+                 44FF13B258CEAC4FE24F6B1E0B0F5CF82A23E198146D59475CB0A68A442E1E5A.
+                 post baseline_post-T-24x.json on
+                 d547a3b7c36b75bbba9005ee1e64952db34f465f,
+                 captured_at
+                 2026-12-15T04:30:40.700894+00:00,
+                 git.dirty false, porcelain [],
+                 PID 36768, launched
+                 2026-12-15T12:30:39+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5645 passed, 0 failed, 44
+                 skipped, exit 0 (5645 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2333.61s (0:38:53));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 12.20s); parity 64 constants
+                 across 25 modules. SHA256
+                 6443E13BF40C9A86EC231986FDB2DE4EF1FED4CE492CAF98AC8E883053F44526.
+                 compare parity-only post-T-24r-fix
+                 -> post-T-24x, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 compare parity-only pre-T-24x ->
+                 post-T-24x, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 JSON paths that differ,
+                 post-T-24r-fix -> post-T-24x:
+                 captured_at, determinism.tail,
+                 git.branch, git.sha, label,
+                 tests.tail (6); git.branch
+                 'exec/T-24r' -> 'exec/T-24x'.
+                 pre-T-24x -> post-T-24x:
+                 captured_at, determinism.tail,
+                 git.sha, label, tests.tail (5).
+                 Leaf count 96.
+                 BASELINE: predicted D-293 hold |
+                 actual hold | MATCH.
+                 Holds, predicted | actual, each
+                 MATCH: full 5645 passed, 0 failed,
+                 44 skipped, 2 xfailed | 5645, 0,
+                 44, 2; prepush 5624 passed,
+                 5 skipped, 61 deselected,
+                 1 xfailed | 5624 passed, 5 skipped,
+                 61 deselected, 1 xfailed,
+                 49 warnings in 1667.67s (0:27:47);
+                 -n 4 5624 | 5624 passed, 5 skipped,
+                 1 xfailed, 53 warnings in 834.96s
+                 (0:13:54); determinism 148 | 148;
+                 parity 64, changed 0 | 64, 0;
+                 fingerprint 261f203f...ba97, files
+                 1 | 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1; total_files 260 | 260;
+                 n_modules 209 | 209; n_edges 718 |
+                 718; public_symbols 642 | 642;
+                 total_sloc 51221 | 51221; n_cycles
+                 1 | 1; alphaleak 0 | 0; mypy 260 |
+                 Success: no issues found in 260
+                 source files; lint-imports 2 kept
+                 0 broken | Contracts: 2 kept, 0
+                 broken.; ruff format 838 | 838
+                 files already formatted; ruff
+                 check | All checks passed!;
+                 universe 1 | 1 passed in 137.72s
+                 (0:02:17); tests/docs 107 | 107
+                 passed, 1 warning in 0.28s;
+                 battery synthetic 125 passed, 12
+                 deselected | 125 passed, 12
+                 deselected, 1 warning in 537.77s
+                 (0:08:57); battery real 15 passed,
+                 5676 deselected | 15 passed, 5676
+                 deselected, 1 warning in 528.92s
+                 (0:08:48); config register
+                 85608dae...655e |
+                 85608DAEEE933566B941DBD2CB53C63185510796EEBC35FEDB4C25BEE639655E;
+                 Counter N 1 | N=1,
+                 ORACLE=94cccbc67a59726e0c07bda1f6edb029f6b36270159a74f1d736e41c6cd8c6cf;
+                 hooks.json and guard.ps1 unchanged
+                 | FEE2949866582B47F89A73A99D87BB2734A8B2728F4A21F008EFFEB039EEFA10,
+                 25E6CDB0E4B506A194079F19143DE5CA437DFB19A5D48AB14A3266361A8C2285;
+                 git diff --stat 1c93222e HEAD --
+                 .cursor/hooks.json .cursor/hooks
+                 src empty; engine.py
+                 A06138D5...3C74 |
+                 A06138D58B33F1DC324D5770C9578A189AE995A61F179FD85BEE22A902003C74;
+                 every other capture field
+                 unchanged | the JSON path lists
+                 above.
+                 Changes, predicted | actual, each
+                 MATCH: contract lines 204, 206,
+                 207 (contract 251 LF; its sha256
+                 changes) | 3 insertions,
+                 3 deletions, LF 251; one new CSV
+                 (77 LF) | ci_watch_runs_T-24x.csv
+                 LF 77; plan rows T-24x (new) and
+                 T-24r (wording) | lines 47 and 46;
+                 this entry | D-293 lines
+                 3416-3471.
+                 Table S6_table.txt, 0 MISMATCH.
+  GATES:         Preflight P1-P5 MATCH: workspace
+                 D:\dev\feelies, toplevel
+                 D:/dev/feelies, arch/exec at
+                 1c93222ef2fde0fe8720c9af56212dc47d774ba3
+                 local and remote; porcelain
+                 clean; no exec/* head. Contract
+                 SHA256
+                 41AF8B51A58F20785617DF5AAF0E81536EC801F0FBDEF9A57DEC5914C802910B,
+                 LF 251; lines 204 and 206 carry
+                 90.01, line 207 begins (D-283).
+                 Last D-id D-292 (END 3414; ### D-66
+                 3416). T-24w_plus_new.csv LF 77,
+                 CR 0, SHA256
+                 34DC6BD5DC9AEBF4468959DE61E8DB57442268C0410308C12F03102BF8563B45;
+                 headers identical; derive as
+                 predicted. Python 3.12.13; .venv
+                 pytest.exe present. exec/T-24x
+                 created at 1c93222e.
+                 No profile refresh (no src edit).
+                 Launch checks before each capture:
+                 baseline file and exit file absent,
+                 live 0.
+                 Detached runs, each exit 0, run
+                 one at a time after the post
+                 capture: prepush PID 15804
+                 (13:11:11), -n 4 PID 12964
+                 (13:39:57), battery synthetic PID
+                 17464 (13:54:03), battery real
+                 (FEELIES_REQUIRE_BASELINE_CACHE=1)
+                 PID 27768 (14:03:56), universe
+                 (PYTHONHASHSEED 0) PID 31580
+                 (14:13:12); times +08:00 on
+                 2026-12-15. prepush: ok (ruff
+                 check, ruff format, mypy,
+                 lint-imports, pytest). tests/docs
+                 exit 0; config_counter exit 0.
+                 Platform-wide gate (S4): contract
+                 diff and rollback printed
+                 (GATE_full_diff.txt SHA256
+                 82B4FED935B08A2537C51DCD42662590645C4EFF551691E8767904F5096DF12E);
+                 approved by CONTINUE.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        not read. CI has not completed.
+  CI WATCH:      not run.
+  DEVIATIONS:    1. baseline_pre-T-24x.json was moved
+                 to
+                 %USERPROFILE%\feelies-probes\C21-3\T-24x\held
+                 before the post capture and
+                 restored after it (T-24w, T-24s,
+                 T-24r precedent; set by the
+                 CONTINUE). SHA256 before the move,
+                 while held and after the restore
+                 44FF13B258CEAC4FE24F6B1E0B0F5CF82A23E198146D59475CB0A68A442E1E5A.
+                 git.dirty false on both captures.
+                 No discarded capture.
+                 2. Commits e43ee92f, d547a3b7 and
+                 06da6161 carry the trailer
+                 Co-authored-by: Grok Build
+                 <cursoragent@cursor.com>, not in
+                 the given messages (F-T24c-4).
+                 3. The baselines commit subject
+                 was not given by the prompt; it
+                 follows T-24w ('T-24x baselines:
+                 pre and post captures').
+                 4. Evidence files are UTF-8 with
+                 BOM from Set-Content except
+                 S6_table.txt (UTF-8, LF); the run
+                 scripts, logs and exit files are
+                 under <out>\runs; jsondiff.py
+                 (the JSON leaf diff used for the
+                 capture field check) is an input
+                 file in <out>, not command output.
+  STANDING:      contract version 10 (D-267).
+                 Lines 204, 206 and 207 changed
+                 under D-293. SHA256 old
+                 41AF8B51A58F20785617DF5AAF0E81536EC801F0FBDEF9A57DEC5914C802910B,
+                 new
+                 026636318903194E239D6649B0DFDAC5C5E9E2DB55D05E98E2ED41E91BA06162.
+  EVIDENCE:      <out> =
+                 %USERPROFILE%\feelies-probes\C21-3\T-24x.
+                 total_files 260; n_modules 209;
+                 n_edges 718; public_symbols 642;
+                 total_sloc 51221; n_cycles 1;
+                 alphaleak 0. Read from
+                 baseline_post-T-24x.json paths
+                 evidence.modules.total_files,
+                 evidence.imports.n_modules,
+                 evidence.imports.n_edges,
+                 evidence.modules.public_symbols,
+                 evidence.modules.total_sloc,
+                 evidence.imports.n_cycles,
+                 evidence.alphaleak.n.
+  N:             1, from tools/exec/config_counter.py
+                 (N=1; the N0 oracle row only).
+                 No configuration was run. No
+                 CONFIG line is written in T-24x.
+  FINDINGS:      F-C21-5 CLOSED by X3: plan row T-24r now reads 'reference extended with its own spread_levels from contracts 9 (not resolve_levels; D-92)' (spec commit e43ee92f).
+                 No new finding.
+  NOTES:         commits in order: SPEC
+                 e43ee92f0abe29701a6a24347848d3049981874b,
+                 IMPL
+                 d547a3b7c36b75bbba9005ee1e64952db34f465f,
+                 BASE
+                 06da61615212454d8e6bfd3e4effe402169ed0b6,
+                 ledger this commit. No src/ edit.
+                 No push. Plan row T-24x stays
+                 'planned'.
+                 Durations: pre capture pytest
+                 2331.98 s (0:38:51); post capture
+                 pytest 2333.61 s (0:38:53);
+                 prepush pytest 1667.67 s
+                 (0:27:47); -n 4 834.96 s
+                 (0:13:54); battery synthetic
+                 537.77 s (0:08:57); battery real
+                 528.92 s (0:08:48); universe
+                 137.72 s (0:02:17).

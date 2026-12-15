@@ -3413,6 +3413,63 @@ leaves the m15 property's verdict unchanged on that tape; F2 is the only
 new node, unmarked battery_real, in a test_battery_m* file.
 END D-292
 
+BEGIN D-293
+D-293 — CI watch re-anchored after the T-24r fire (T-24x)
+
+Decided by the operator, 2026-12-15 (chat 21, option A; option C
+recorded as a tooling candidate). Evidence: T-24r ledger CI WATCH (mean
+90.436085745379, above 90.01); census C21-6.
+- Tooling census (D-209, D-256, D-283 method). D-283 expired (its
+  EXPIRES WHEN: the watch fires again). Extract
+  tools/exec/ci_watch_extract.ps1 -CreatedFrom 2026-12-10 -CreatedTo
+  2026-12-14 -Attempt latest: 15 listed, 15 eligible; 3 already in the
+  T-24w set, 12 new (48755970049 .. 49293934168). Geometric-mean ratio
+  by Tests passed count: 5594 87.32 (6), 5603 88.36 (3), 5616 88.54 (3),
+  5623 87.42 (1), 5624 90.43 (2). The cost follows the tests added since
+  T-24w (+30: T-24c, T-24s, T-24r battery members), which run in Tests
+  and not in Determinism; production code changed only at T-24s
+  (resolve_levels), which both workloads exercise. The 5624 group is
+  within about one standard error of 5616. Accepted as test apparatus.
+- Run set: T-24w set (64 runs) plus the 12 new rows, 76 runs, committed
+  as ci_watch_runs_T-24x.csv; SHA256 (LF)
+  34DC6BD5DC9AEBF4468959DE61E8DB57442268C0410308C12F03102BF8563B45; the
+  raw extract (CRLF) SHA256
+  021AE3F79673D7D21EACF987A9655E41DDD00849DEE230C9539CE31E12C832E4.
+- Derive (ci_watch.py derive; window 12, z 3, per_check 2): reference
+  85.89 -> 88.50, sigma 0.0221 -> 0.0225, threshold 90.01 -> 92.84, runs
+  76, groups 20. Contract lines 204 and 206 carry 92.84, line 207 cites
+  D-293. Guard 1350 s, timeout and contract version unchanged.
+  Supersedes D-283's reference, sigma and threshold; D-209's method,
+  rules and z stand.
+- ASSUMES: log-ratio noise within one workload is sigma 0.0225.
+  TOLERABLE BECAUSE: a false fire costs one census; the timeout guard
+  protects the hard cap on its own. FALSIFIED BY: two fires in a row
+  whose census finds no cost change; or sigma re-derived on 50 or more
+  runs outside 0.015 to 0.030. EXPIRES WHEN: the determinism workload or
+  the check runner changes, or the watch fires again. BLAST RADIUS:
+  merge pacing only; no code path reads the threshold.
+- Ratchet noted: re-anchoring on each fire catches jumps, not slow
+  creep. Candidate (option C): a watch that models the ratio against the
+  Tests passed count; a later tooling rung, by operator decision.
+- F-C21-5 closed by X3 (plan row T-24r wording).
+Pre-registered prediction (T-24x):
+Against post-T-24r-fix (baseline_post-T-24r-fix.json).
+Changes: contract lines 204, 206, 207 as X2 (contract 251 LF; its sha256
+changes); one new CSV (77 LF); plan rows T-24x (new) and T-24r (wording);
+this entry.
+Holds: full 5645 passed, 0 failed, 44 skipped, 2 xfailed; prepush 5624
+passed, 5 skipped, 61 deselected, 1 xfailed; -n 4 5624; determinism 148;
+parity 64, changed 0; fingerprint 261f203f...ba97, files 1; total_files
+260; n_modules 209; n_edges 718; public_symbols 642; total_sloc 51221;
+n_cycles 1; alphaleak 0; mypy 260; lint-imports 2 kept 0 broken; ruff
+format 838; universe 1; tests/docs 107; battery synthetic 125 passed, 12
+deselected; battery real 15 passed, 5676 deselected; config register
+85608dae...655e; Counter N 1; hooks.json and guard.ps1 unchanged;
+engine.py A06138D5...3C74; every other field of the baseline capture.
+Mechanism: a committed CSV, a D-entry, plan text and contract text; no
+code path reads any of them.
+END D-293
+
 ### D-66 pre-registered prediction
 
 ```
