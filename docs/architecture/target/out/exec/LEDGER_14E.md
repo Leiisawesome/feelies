@@ -5136,3 +5136,69 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  537.77 s (0:08:57); battery real
                  528.92 s (0:08:48); universe
                  137.72 s (0:02:17).
+
+  NOTES:         stamp T-24xs, Feelies 14E chat 21,
+                 issued from the Claude chat
+                 under contract lines 47-48
+                 (D-263). The original CI,
+                 MERGE, BUGBOT and CI WATCH
+                 lines above are left as
+                 written. No capture: the stamp
+                 touches the ledger and the plan
+                 row only, as the T-24rs stamp.
+                 The T-24x ledger commit 35ba28d7 also carries the Co-authored-by trailer (F-T24c-4); its DEVIATIONS item 2 lists only e43ee92f, d547a3b7 and 06da6161 because it was written before that commit.
+                 The PR-head ratio on 35ba28d7, a change with no code, was 91.988 against the new threshold 92.84; recorded for the count-adjusted watch candidate (D-293, option C).
+  CI:            PR-head run 49492798633
+                 on 35ba28d7 (check 615 s).
+                 Tests:
+                 5624 passed, 5 skipped, 1 xfailed, 50 warnings in 542.73s (0:09:02)
+                 Determinism:
+                 148 passed, 1 warning in 5.90s
+                 Merge run 49495714993, a
+                 pull_request run, completed
+                 success at
+                 5078f680cf0bc8c9ce089b18ead25e567b685150
+                 (check 784 s). Jobs: parity
+                 oracle success; reference
+                 battery success; check
+                 (ubuntu-latest) success; mutant
+                 kill (A) success; mutant kill
+                 (B) success; reference battery
+                 (real) skipped. Tests:
+                 5624 passed, 5 skipped, 1 xfailed, 50 warnings in 693.38s (0:11:33)
+                 Determinism:
+                 148 passed, 1 warning in 7.99s
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 5078f680cf0bc8c9ce089b18ead25e567b685150,
+                 parents
+                 1c93222ef2fde0fe8720c9af56212dc47d774ba3
+                 then
+                 35ba28d7296415db294914c3327eb874ea78ad61,
+                 tree
+                 ff239cf45ecb612f2ddc19a9bf9360aa16e3d83c
+                 = head tree, ahead_by 5.
+                 PR #336, merged
+                 2026-12-15T08:16:15Z by gh pr
+                 merge --merge
+                 --match-head-commit
+                 35ba28d7296415db294914c3327eb874ea78ad61.
+                 Gate T-24x-M G1-G5 PASS. Merge
+                 run 49495714993 as in CI above.
+                 exec/T-24x deleted local and
+                 remote by the operator.
+  BUGBOT:        Cursor Bugbot on 35ba28d7
+                 completed success; reviews 0,
+                 review comments 0, issue
+                 comments 0, threads 0.
+  CI WATCH:      PR-head (run 49492798633) 615
+                 s, ratio 542.73 / 5.90 =
+                 91.9881355932203; merge-head
+                 784 s, ratio 693.38 / 7.99 =
+                 86.7809762202753. Mean
+                 89.3466295249167. Mean above
+                 92.84 (D-293, first merge under
+                 it): false. Any check duration
+                 above 1350 s (guard): false
+                 (615 s, 784 s).
+                 fired no.
