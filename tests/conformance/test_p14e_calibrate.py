@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import json
 from datetime import date, timedelta
 from decimal import Decimal
 from fractions import Fraction
@@ -358,6 +359,16 @@ def test_forward_return_by_hand() -> None:
     assert long_row.returns_bps[0] == pytest.approx(10.0)
     assert short_row.returns_bps[0] == pytest.approx(-10.0)
     assert all(value == pytest.approx(10.0) for value in long_row.returns_bps)
+    stepped = _tape(
+        [
+            (_T0, "99.95", "100.05"),
+            (_T0 + 5 * _S, "100.05", "100.15"),
+            (_T0 + 12 * _S, "100.15", "100.25"),
+            (_T0 + 25 * _S, "100.25", "100.35"),
+        ]
+    )
+    row = cal.horizon_table([_entry(cal)], {(_SYMBOL, _DAY0): stepped}, 300 * _S).rows[0]
+    assert list(row.returns_bps[:4]) == pytest.approx([10.0, 20.0, 20.0, 30.0])
 
 
 def test_forward_return_censoring() -> None:
@@ -736,6 +747,17 @@ def test_sensitivity_never_chooses() -> None:
         ("latency_x2", Fraction(13, 4), False),
         ("no_surcharge", Fraction(5), True),
     ]
+    low = _table(cal, _rows(cal, zero="1.25", top="8"))
+    moved = cal.calibrate_adverse(
+        low, {"far": _table(cal, _rows(cal, zero="2.5", top="8")), "same": low}
+    )
+    assert moved.crossing == Fraction(5, 4)
+    assert moved.centre == 2
+    assert moved.moved is True
+    assert [(v.name, v.crossing, v.flagged) for v in moved.variants] == [
+        ("far", Fraction(5, 2), True),
+        ("same", Fraction(5, 4), False),
+    ]
 
 
 def _assembled(cal: Any) -> tuple[Any, Any, Any]:
@@ -785,7 +807,9 @@ def test_curve_file_names_itself() -> None:
     cal = _load()
     horizon, adverse, target = _assembled(cal)
 
-    def build(fee: int) -> bytes:
+    inputs = {"T_seconds": 120, "days": 8}
+
+    def build(fee: int, recorded: dict[str, Any]) -> bytes:
         return cal.curve_document(
             "sig_b",
             horizon=horizon,
@@ -793,13 +817,16 @@ def test_curve_file_names_itself() -> None:
             scaling=None,
             target=target,
             fee_round_trip_ticks=fee,
+            inputs=recorded,
         )
 
-    first = build(2)
-    assert first == build(2)
+    first = build(2, inputs)
+    assert first == build(2, inputs)
     assert first.endswith(b"\n") and not first.endswith(b"\n\n")
+    assert json.loads(first)["inputs"] == inputs
     ref = cal.curve_ref("sig_b", first)
     assert ref == "p14e_sig_b_" + hashlib.sha256(first).hexdigest()[:12]
-    assert cal.curve_ref("sig_b", build(3)) != ref
+    assert cal.curve_ref("sig_b", build(3, inputs)) != ref
+    assert cal.curve_ref("sig_b", build(2, {**inputs, "days": 9})) != ref
     assert ref.encode("utf-8") not in first
     assert hashlib.sha256(first).hexdigest()[:12].encode("ascii") not in first
