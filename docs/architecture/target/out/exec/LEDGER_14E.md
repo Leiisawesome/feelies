@@ -5494,3 +5494,74 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  790.98 s (0:13:10); battery real
                  678.24 s (0:11:18); universe
                  189.45 s (0:03:09).
+
+  NOTES:         stamp T-24bs, Feelies 14E chat 22,
+                 2026-12-16, issued from the Claude
+                 chat under contract lines 47-48
+                 (D-263). The original CI, MERGE,
+                 BUGBOT and CI WATCH lines above are
+                 left as written. CI Tests,
+                 predicted (D-298) | actual: 5624 ->
+                 5648 | 5648 (PR-head and merge
+                 runs) | MATCH; every D-298 line is
+                 now MATCH. Both exec/T-24b branches,
+                 local and remote, deleted by the
+                 operator. No capture: the contract
+                 is silent on captures for a stamp;
+                 the stamp touches the ledger and the
+                 plan row only, as the T-24xs stamp.
+  CI:            PR-head run 49748273760, a
+                 pull_request run, completed success
+                 at
+                 af1eec9439d93548b0110fdd3c51381673437388
+                 (check 766 s). Jobs: check
+                 (ubuntu-latest) success; reference
+                 battery success; mutant kill (B)
+                 success; parity oracle success;
+                 mutant kill (A) success; reference
+                 battery (real) skipped. Tests:
+                 5648 passed, 5 skipped, 1 xfailed, 50 warnings in 675.25s (0:11:15)
+                 Determinism:
+                 148 passed, 1 warning in 7.90s
+                 Merge run 49780176744, a
+                 pull_request run, completed
+                 success at
+                 0a08af1d06ff1004c63bc9f6f232fddbf6444c2d
+                 (check 613 s). Jobs: reference
+                 battery success; check
+                 (ubuntu-latest) success; mutant
+                 kill (A) success; parity oracle
+                 success; mutant kill (B) success;
+                 reference battery (real) skipped.
+                 Tests:
+                 5648 passed, 5 skipped, 1 xfailed, 50 warnings in 543.62s (0:09:03)
+                 Determinism:
+                 148 passed, 1 warning in 5.98s
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 0a08af1d06ff1004c63bc9f6f232fddbf6444c2d,
+                 parents
+                 ec110d6969ae44d2303b3575f9ca8bd6009a87bb
+                 then
+                 af1eec9439d93548b0110fdd3c51381673437388,
+                 tree
+                 8b4cdc832cc097d54060e3aa0daff71e06c15247
+                 = head tree, ahead_by 8.
+                 PR #337, merged
+                 2026-12-16T10:55:50Z. Gates G1-G5
+                 PASS. Merge run 49780176744 as in
+                 CI above.
+  BUGBOT:        Cursor Bugbot on af1eec94
+                 completed success; no findings;
+                 reviews 0, review comments 0, issue
+                 comments 0, threads 0.
+  CI WATCH:      PR-head (run 49748273760) 766
+                 s, ratio 675.25 / 7.90 =
+                 85.4746835443038; merge-head
+                 (run 49780176744) 613 s, ratio
+                 543.62 / 5.98 = 90.9063545150502.
+                 Mean 88.1486919037385. Mean above
+                 92.84 (D-293): false. Any check
+                 duration above 1350 s (guard):
+                 false (766 s, 613 s).
+                 fired no.
