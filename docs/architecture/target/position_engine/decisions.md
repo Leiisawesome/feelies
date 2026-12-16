@@ -3470,6 +3470,156 @@ Mechanism: a committed CSV, a D-entry, plan text and contract text; no
 code path reads any of them.
 END D-293
 
+BEGIN D-294
+D-294 — Horizon and adverse calibrators (T-24b)
+
+Decided by the operator, 2026-12-16 (chat 20 B and C; chat 22 decisions
+1, 2, 4). Evidence: censuses C22-1, C22-2 at ec110d69. Code:
+tools/exec/p14e_calibrate.py. In-sample legacy entries only.
+- H1 Forward return: start mid = last VALID quote at or before the fill's
+  release quote; end mid = last VALID quote with exchange time <= fill
+  time + h; side-signed, bps of the start mid. An entry counts at h only
+  if fill time + h < session close - cutoff. n per h is reported.
+- H2 Grid 10 15 20 30 45 60 90 120 180 240 300 420 600 900 s. m(h) with
+  the day-clustered SE of p14e_stats.cluster_mean. h* = argmax, ties to
+  the shorter. T = smallest h with m(h) >= m(h*) - SE(h*).
+- H3 STOP: h* = 900 (PEAK_AT_END); m(h*) <= 0 (NOT_POSITIVE). T on
+  alternate days (sorted, even and odd index) is reported; more than 2
+  grid steps apart = an operator decision for that alpha.
+- A1 Path: the first rail is the first quote after the fill's release
+  quote; s = entry spread there (D-215). Marks move only on VALID quotes.
+  Deadline = min(fill time + T, close - cutoff); the deadline quote is the
+  first with exchange time at or after it. Excluded and counted:
+  ZERO_SPREAD (s = 0), NO_DEADLINE_QUOTE, NO_FILL.
+- A2 Touch of x spreads: first quote before the deadline quote whose
+  worst-side loss is >= max(1, floor(x s)) ticks per share (D-285
+  conversion; grid 1.25 to 20.00, step 0.25).
+- A3 Continuation c(x): net proceeds of exiting at the deadline quote
+  minus net proceeds of stopping at the touch, bps of entry notional.
+- A4 Pricing: append_market_fill_acks at the entry's size, the run's cost
+  settings, the router's timing: arrival = decision quote exchange time +
+  market-data latency + order latency; the quote at arrival, else the one
+  before it. The stop carries ADVERSE_EXCURSION, the deadline exit
+  HORIZON. A rejected order (locked, crossed, zero depth, resting-tick
+  timeout) is retried at the next VALID quote after the rejection and
+  counted. This replaces chat 20's statement that exit cost cancels.
+- A5 hi = deepest x with >= 30 touching entries on >= 5 days. crossing =
+  smallest x <= hi with mean c(x) <= 0. Interval: 80% percentile, day-block
+  bootstrap, 1000 draws, seed 1401; a draw with no crossing counts as
+  hi + 0.25.
+- A6 band = interval width rounded up to 0.5, at least 1.0; lo = 1.5;
+  centre = max(crossing, lo + band/2), a move recorded.
+- A7 STOP: NO_SUPPORT; CROSSING_ABOVE_HI; BAND_ABOVE_HI (centre + band/2
+  > hi).
+- A8 premium_bps = mean over entries of the average, over the entry's
+  integer levels in the engine's band, of the continuation at that level
+  (0 if untouched). Entries whose lowest level is <= s are counted.
+- A9 Report only, never used to choose: crossing with no stop surcharge
+  and no depth depletion, and with both latencies doubled; a move beyond
+  the band is flagged.
+ASSUMES: the first rail after the release quote is the engine's first
+rail. Tolerable because T-24b runs on constructed data only. Falsified by
+a T-24d engine run whose PositionClosed.entry_spread_ticks differs.
+Expires at T-24d. Blast radius: s, so every level.
+END D-294
+
+BEGIN D-295
+D-295 — Spread-scaling test (amends D-285's falsifier)
+
+Decided by the operator, 2026-12-16 (chat 22 decision 3), before any
+calibration run.
+- Entries are split into terciles of s (p14e_stats.tercile_cuts). Each
+  tercile's crossing uses its own support rule (D-294 A5). A tercile with
+  no supported x is not testable and is reported.
+- Spread scaling is rejected when, for a testable pair, the crossings
+  differ by more than the pooled band and the day-block bootstrap interval
+  of the difference (1000 draws, seed 1402, the same days in both
+  terciles, two-sided level 1 - 0.05/3) excludes 0.
+- All crossings are reported. A rejection is an operator decision.
+Reason: each tercile's crossing is noisier than the pooled one; the
+original rule rejected about 55% of the time in a normal simulation in
+which scaling held. Cost: small true differences can go undetected.
+END D-295
+
+BEGIN D-296
+D-296 — Favorable target calibrator, liquidity provision only (T-24b)
+
+Decided by the operator, 2026-12-16 (chat 22 decisions 6 to 8).
+- Distance = net gain in entry spreads, grid 0.25 to 20.00, step 0.25.
+  Touch: first VALID quote before the deadline quote with gain >=
+  max(1, floor(x s)) ticks per share and time since the previous quote
+  <= the quiet limit.
+- Continuation = exit at the deadline minus take profit at the touch,
+  priced by D-294 A4; the take carries FAVORABLE_EXCURSION.
+- Support as D-294 A5. target = smallest x with mean continuation <= 0;
+  80% interval, seed 1403.
+- Reported: share of entries the engine disarms (fixed_disarmed); share of
+  target touches later than a touch of the adverse centre.
+- STOP, never clamp: NO_SUPPORT; NO_CROSSING; TARGET_INSIDE (target <= 1);
+  DISARMED (more than 10% of entries).
+ASSUMES: target and stop can be measured separately. Tolerable because
+the later-than-centre share is reported. Falsified by a share above 20%.
+Expires at T-26. Blast radius: one alpha's target.
+END D-296
+
+BEGIN D-297
+D-297 — Policy assembly, curve files, T-25 order, rung T-24d
+
+Decided by the operator, 2026-12-16 (chat 22 decisions 5, 9 to 12).
+- Order: T, adverse, target; once each.
+- favorable.form is fixed for all four alphas. The three informed-flow
+  alphas declare target_spread_multiple 100, meant never to fire
+  (evaluation.md section 1 (d)). In T-25 each FAVORABLE exit there is
+  reported; more than 1% of entries is a STOP.
+- fee_round_trip_ticks = ceiling of the median round-trip fee per share in
+  ticks, at least 1. Fixed for all: cutoff 300 s, blind limit 30 s, quiet
+  limit 5 s. More than 1% of engine entries exiting BLIND is a STOP. No
+  ceiling is declared (D-244).
+- Each calibration writes one canonical JSON curve file (sorted keys,
+  UTF-8, one final newline). curve_ref = p14e_<alpha_id>_<first 12 hex of
+  the file's SHA-256>. The file does not contain its own name. T-26 tests
+  file, hash and values against the spec.
+- T-25: legacy arm for the four alphas, feasibility gate, then calibration
+  and the engine arm for the alphas that pass.
+- T-24d (new, after T-24b, before T-25): the arm runner classes HORIZON
+  and INVALIDATION as no-surcharge (contracts section 5; corrects D-280
+  item 4); saves the calibrator's entries; builds the pricing settings
+  from the config with a drift test; re-prices every legacy exit against
+  its recorded fill (a mismatch is a STOP); one real engine exit runs
+  through the runner; the D-294 ASSUMES is checked.
+END D-297
+
+BEGIN D-298
+D-298 — Chat-22 findings, rule 153, and the T-24b prediction
+
+- F-C22-1 (T-24d): p14e_arm_runner.py's reason classes omit HORIZON and
+  INVALIDATION; an engine arm with such an exit reports STOP.
+- F-C22-2 (operator decision after T-25 feasibility): fixed_disarmed and
+  the trailing arm require a gain above entry spread + fees, but the gain
+  is already net of the spread (INFERRED: the spread counts twice).
+- F-C22-3 (RECORD, alpha research): sig_inventory_revert_v1's hypothesis
+  and its signal comment give opposite meanings to positive asymmetry.
+- F-T24r-5 closed: the operator did not confirm the instruction.
+- Rule 153 (chat 21): a fail-first expectation is worked out node by node,
+  from what each node's inputs exercise.
+Pre-registered prediction (T-24b), against baseline_post-T-24x.json:
+Changes: full 5645 -> 5669 passed (+24, the 24 tests of
+  tests/conformance/test_p14e_calibrate.py, no parametrisation, no
+  markers); prepush 5624 -> 5648 passed; -n 4 and CI Tests 5624 -> 5648;
+  battery real deselected 5676 -> 5700; ruff format 838 -> 839.
+Holds: 0 failed, 44 skipped, 2 xfailed (full); prepush 5 skipped, 61
+  deselected, 1 xfailed; determinism 148; parity 64, changed 0;
+  fingerprint
+  261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files
+  1; total_files 260; n_modules 209; n_edges 718; public_symbols 642;
+  total_sloc 51221; n_cycles 1; alphaleak 0; mypy 260; lint-imports 2 kept
+  0 broken; universe 1; tests/docs 107; battery synthetic 125 passed, 12
+  deselected; battery real 15 passed; Counter N 1; config register,
+  contract and hooks unchanged.
+Mechanism: one new tool under tools/exec and one new test file; no src/
+  file changes and no production path imports the tool.
+END D-298
+
 ### D-66 pre-registered prediction
 
 ```

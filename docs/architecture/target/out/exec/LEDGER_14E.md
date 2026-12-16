@@ -5202,3 +5202,295 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  above 1350 s (guard): false
                  (615 s, 784 s).
                  fired no.
+
+## T-24b Calibrators and policy assembly on constructed data (D-294 to D-298)
+
+  VERDICT:       passed. Boundary gate approved by the
+                 operator (CONTINUE APPROVE) on the
+                 printed tool, tests and runs, with
+                 the gate fixes X1 to X3.
+  DECISIONS:     D-294, D-295, D-296, D-297, D-298
+                 (new). Prediction committed in the
+                 spec commit (D-298) before the pre
+                 capture and not amended; the test
+                 file stays at 24 tests.
+  E0:            1. fail-first on
+                 cbaf9eccbfc8424bc8f4541298ed02bba3228965,
+                 24 of 24 failed, failed before yes,
+                 pass after yes.
+                 E       ModuleNotFoundError: No module named 'tools.exec.p14e_calibrate'
+                 24 failed, 1 warning in 0.63s.
+                 After 4a115ea9: 24 passed,
+                 1 warning in 0.63s.
+                 2. fail-first for the gate fixes on
+                 d89e3e9b1e0d8d52f65186edfa41933787345973,
+                 2 of 24 failed, failed before yes,
+                 pass after yes.
+                 test_sensitivity_never_chooses:
+                 E       AssertionError: assert [('far', Frac...(5, 4), True)] == [('far', Frac...5, 4), False)]
+                 At index 0 diff: ('far', Fraction(5, 2), False) != ('far', Fraction(5, 2), True)
+                 test_curve_file_names_itself:
+                 E       TypeError: curve_document() got an unexpected keyword argument 'inputs'
+                 2 failed, 22 passed, 1 warning in
+                 0.78s. After e38da69b: 24 passed,
+                 1 warning in 0.58s;
+                 test_p14e_stats.py 16 passed,
+                 1 warning in 0.19s.
+  TREE:          BASE SHA
+                 ec110d6969ae44d2303b3575f9ca8bd6009a87bb;
+                 RESULT SHA
+                 063130598afe52733a30b1c37c1204ae3316b112
+                 (before this ledger commit).
+                 git diff --stat ec110d69..HEAD,
+                 before this ledger commit:
+                  .../target/out/exec/baseline_post-T-24b.json       |  117 +++
+                  .../target/out/exec/baseline_pre-T-24b.json        |  117 +++
+                  .../target/out/phase14e_calibration.md             |    5 +-
+                  .../target/position_engine/decisions.md            |  150 +++
+                  tests/conformance/test_p14e_calibrate.py           |  832 ++++++++++++++++
+                  tools/exec/p14e_calibrate.py                       | 1027 ++++++++++++++++++++
+                  6 files changed, 2246 insertions(+), 2 deletions(-)
+                 FILES: declared 5 plus 2 capture
+                 files | touched 7 (with this
+                 ledger).
+  SPEC:          097978036076760335afb31b7bb9891cc6fac696.
+                 D-294 to D-298 inserted verbatim
+                 after END D-293, each after one
+                 empty line; decisions.md LF 3608 ->
+                 3758; BEGIN/END D-294 3473/3524,
+                 D-295 3526/3542, D-296 3544/3563,
+                 D-297 3565/3590, D-298 3592/3621;
+                 ### D-66 pre-registered prediction
+                 3623. Plan row T-24b replaced, row
+                 T-24d inserted, row T-25 reworded;
+                 phase14e_calibration.md 72 -> 73
+                 LF. Line counts by byte-level LF
+                 count.
+  TEST:          cbaf9eccbfc8424bc8f4541298ed02bba3228965.
+                 tests/conformance/test_p14e_calibrate.py
+                 24 functions; no parametrisation,
+                 no markers. Gate-fix tests
+                 d89e3e9b1e0d8d52f65186edfa41933787345973
+                 (edits to three existing tests;
+                 still 24).
+  IMPL:          4a115ea9e76b1e175bc2e704093f965b791d6d62.
+                 tools/exec/p14e_calibrate.py (new).
+                 Gate fixes
+                 e38da69be308883543fd8b70b03ec1073a20aadc
+                 (X1 to X3; 18 insertions,
+                 14 deletions).
+  BASE:          063130598afe52733a30b1c37c1204ae3316b112.
+                 pre baseline_pre-T-24b.json on
+                 097978036076760335afb31b7bb9891cc6fac696,
+                 captured_at
+                 2026-12-16T02:42:54.582395+00:00,
+                 git.dirty false, porcelain [],
+                 PID 35052, exit 0, BASELINE GREEN.
+                 Full 5645 passed, 0 failed, 44
+                 skipped, exit 0 (5645 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2115.19s (0:35:15));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 8.49s); parity 64 constants
+                 across 25 modules. SHA256
+                 0A90FC7C152A5BFEA0C9A83EB668A72169F3F4E5CC8D67AD09C341A4F5EDE087.
+                 post baseline_post-T-24b.json on
+                 e38da69be308883543fd8b70b03ec1073a20aadc,
+                 captured_at
+                 2026-12-16T03:44:48.528639+00:00,
+                 git.dirty false, porcelain [],
+                 PID 31768, launched
+                 2026-12-16T11:44:48+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5669 passed, 0 failed, 44
+                 skipped, exit 0 (5669 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2604.77s (0:43:24));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 15.15s); parity 64 constants
+                 across 25 modules. SHA256
+                 2F446786A66C4797175A2753BCD7A27DDC79DB8E3BAA64DB8D6D786D81C52199.
+                 compare parity-only pre-T-24b ->
+                 post-T-24b, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 JSON paths that differ:
+                 captured_at, determinism.tail,
+                 git.sha, label, tests.passed
+                 (5645 -> 5669), tests.tail (6);
+                 91 unchanged; leaves 97.
+                 Changes, predicted (D-298) |
+                 actual, each MATCH: full 5645 ->
+                 5669 passed | 5669; prepush 5624
+                 -> 5648 passed | 5648 passed,
+                 5 skipped, 61 deselected,
+                 1 xfailed, 49 warnings in 1545.60s
+                 (0:25:45); -n 4 5624 -> 5648 |
+                 5648 passed, 5 skipped, 1 xfailed,
+                 53 warnings in 862.66s (0:14:22);
+                 CI Tests 5624 -> 5648 | pending
+                 (CI not run); battery real
+                 deselected 5676 -> 5700 | 15
+                 passed, 5700 deselected, 1 warning
+                 in 678.24s (0:11:18); ruff format
+                 838 -> 839 | 839 files already
+                 formatted.
+                 Holds, predicted | actual, each
+                 MATCH: 0 failed, 44 skipped,
+                 2 xfailed (full) | 0, 44, 2;
+                 prepush 5 skipped, 61 deselected,
+                 1 xfailed | 5, 61, 1; determinism
+                 148 | 148; parity 64, changed 0 |
+                 64, 0; fingerprint
+                 261f203f...ba97, files 1 |
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1; total_files 260 | 260;
+                 n_modules 209 | 209; n_edges 718 |
+                 718; public_symbols 642 | 642;
+                 total_sloc 51221 | 51221; n_cycles
+                 1 | 1; alphaleak 0 | 0; mypy 260 |
+                 Success: no issues found in 260
+                 source files; lint-imports 2 kept
+                 0 broken | Contracts: 2 kept, 0
+                 broken.; ruff check | All checks
+                 passed!; universe 1 | 1 passed in
+                 189.45s (0:03:09); tests/docs 107 |
+                 107 passed, 1 warning in 0.28s;
+                 battery synthetic 125 passed, 12
+                 deselected | 125 passed, 12
+                 deselected, 1 warning in 790.98s
+                 (0:13:10); battery real 15 passed |
+                 15 passed; Counter N 1 | N=1,
+                 ORACLE=94cccbc67a59726e0c07bda1f6edb029f6b36270159a74f1d736e41c6cd8c6cf;
+                 config register 85608dae...655e |
+                 85608DAEEE933566B941DBD2CB53C63185510796EEBC35FEDB4C25BEE639655E;
+                 contract
+                 026636318903194E239D6649B0DFDAC5C5E9E2DB55D05E98E2ED41E91BA06162,
+                 guard.ps1
+                 25E6CDB0E4B506A194079F19143DE5CA437DFB19A5D48AB14A3266361A8C2285,
+                 hooks.json
+                 FEE2949866582B47F89A73A99D87BB2734A8B2728F4A21F008EFFEB039EEFA10,
+                 each unchanged from T-24x; git diff
+                 --stat ec110d69 HEAD -- .cursor src
+                 empty.
+  GATES:         Preflight P1-P5 MATCH (gate session).
+                 Python 3.12.13; .venv pytest.exe
+                 present. Profile refresh before the
+                 pre capture only; none after (no
+                 src edit).
+                 Launch checks before each capture:
+                 baseline file and exit file absent,
+                 live 0.
+                 Detached runs, each exit 0, run one
+                 at a time after the post capture:
+                 prepush PID 37332 (12:30:22), -n 4
+                 PID 25088 (12:57:25), battery
+                 synthetic PID 23452 (13:12:13),
+                 battery real
+                 (FEELIES_REQUIRE_BASELINE_CACHE=1)
+                 PID 37592 (13:26:34), universe
+                 (PYTHONHASHSEED 0) PID 37116
+                 (13:38:25); times +08:00 on
+                 2026-12-16. prepush: ok (ruff
+                 check, ruff format, mypy,
+                 lint-imports, pytest). tests/docs
+                 exit 0; config_counter exit 0.
+                 Boundary gate: tool, tests and runs
+                 printed (evidence C22-0\T-24b);
+                 approved by the CONTINUE, with the
+                 gate fixes X1 to X3.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        not read. CI has not completed.
+  CI WATCH:      not run.
+  DEVIATIONS:    1. The three layout-only hunks of
+                 ruff format on
+                 tests/conformance/test_p14e_calibrate.py
+                 are inside the implementation
+                 commit 4a115ea9 (operator answer
+                 include at the gate), not in the
+                 fail-first commit cbaf9ecc.
+                 2. Gate fixes X1 to X3, approved by
+                 the CONTINUE: tests d89e3e9b, tool
+                 e38da69b. X1: a sensitivity
+                 variant is flagged when its
+                 crossing is absent or lies more
+                 than the band from the base
+                 crossing (was centre +- band/2).
+                 X2: forward_returns walks the
+                 quotes once across the horizon
+                 grid. X3: curve_document takes and
+                 writes the caller's inputs, so the
+                 curve reference names them.
+                 3. baseline_pre-T-24b.json was
+                 moved to
+                 %USERPROFILE%\feelies-probes\T-24b\hold
+                 before the post capture and
+                 restored after it. SHA256 held and
+                 after the restore
+                 0A90FC7C152A5BFEA0C9A83EB668A72169F3F4E5CC8D67AD09C341A4F5EDE087.
+                 git.dirty false on both captures.
+                 No discarded capture.
+                 4. Every T-24b commit carries the
+                 trailer Co-authored-by: Grok Build
+                 <cursoragent@cursor.com> (accepted
+                 by the prompt).
+  STANDING:      contract version 10 (D-267).
+                 Unchanged this rung.
+  EVIDENCE:      gate %USERPROFILE%\feelies-probes\C22-0\T-24b;
+                 rung end
+                 %USERPROFILE%\feelies-probes\C22-0\T-24b\post.
+                 total_files 260; n_modules 209;
+                 n_edges 718; public_symbols 642;
+                 total_sloc 51221; n_cycles 1;
+                 alphaleak 0.
+  N:             1, from tools/exec/config_counter.py
+                 (N=1; the N0 oracle row only).
+                 No configuration was run on 14E
+                 data; constructed data only. No
+                 CONFIG line is written in T-24b.
+  FINDINGS:      F-T24b-1 (RECORD, destination T-25): calibrate_horizon raises when a grid horizon, or one alternate-day half, has too few entries or days; T-25 treats the raise as a STOP for that alpha.
+                 F-T24b-2 (RECORD, destination T-24d): sensitivity_pricings has no direct test.
+  NOTES:         commits in order: SPEC
+                 097978036076760335afb31b7bb9891cc6fac696,
+                 TEST
+                 cbaf9eccbfc8424bc8f4541298ed02bba3228965,
+                 IMPL
+                 4a115ea9e76b1e175bc2e704093f965b791d6d62,
+                 TEST (gate fixes)
+                 d89e3e9b1e0d8d52f65186edfa41933787345973,
+                 IMPL (gate fixes)
+                 e38da69be308883543fd8b70b03ec1073a20aadc,
+                 BASE
+                 063130598afe52733a30b1c37c1204ae3316b112,
+                 ledger this commit. No src/ edit.
+                 No push.
+                 Seven open readings reported at the
+                 gate (lines at 4a115ea9): 1 order
+                 latency <= 0 fills on the decision
+                 quote; 2 NO_FILL when the deadline
+                 or any stop or take cannot fill;
+                 3 the draw skips an x with no
+                 touches; 4 a supported tercile with
+                 no crossing is valued hi + 0.25 and
+                 is testable; 5 the variant flag
+                 outside centre +- band/2; 6 the
+                 later-than share definition;
+                 7 calibrate_horizon raises on an
+                 empty horizon, horizon_n separate.
+                 Readings 1 to 4, 6 and 7 accepted
+                 as reported; reading 5 replaced by
+                 X1. X3 completes chat 22
+                 decision 11.
+                 Durations: pre capture pytest
+                 2115.19 s (0:35:15); post capture
+                 pytest 2604.77 s (0:43:24);
+                 prepush pytest 1545.60 s
+                 (0:25:45); -n 4 862.66 s
+                 (0:14:22); battery synthetic
+                 790.98 s (0:13:10); battery real
+                 678.24 s (0:11:18); universe
+                 189.45 s (0:03:09).
