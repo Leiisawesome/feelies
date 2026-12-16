@@ -553,20 +553,17 @@ def forward_returns(
     start_mid = _mid(quotes[start])
     sign = 1 if entry.side == "LONG" else -1
     out: list[float | None] = []
+    end = start
+    cursor = start + 1
     for h in grid_seconds:
         end_ns = entry.fill_ts_ns + h * _NS_PER_SECOND
         if end_ns >= entry.close_ns - cutoff_ns:
             out.append(None)
             continue
-        end: int | None = None
-        for index, quote in enumerate(quotes):
-            if quote.exchange_timestamp_ns > end_ns:
-                break
-            if _valid(quote):
-                end = index
-        if end is None:
-            out.append(None)
-            continue
+        while cursor < len(quotes) and quotes[cursor].exchange_timestamp_ns <= end_ns:
+            if _valid(quotes[cursor]):
+                end = cursor
+            cursor += 1
         change = (_mid(quotes[end]) - start_mid) / start_mid * 10000
         out.append(float(sign * change))
     return HorizonRow(entry.day, tuple(out))
@@ -748,13 +745,13 @@ def premium(table: TouchTable, centre: Fraction, band: Fraction) -> tuple[float,
     return total / len(table.rows), counted
 
 
-def _variant(name: str, table: TouchTable, centre: Fraction, band: Fraction) -> Variant:
+def _variant(name: str, table: TouchTable, base: Fraction, band: Fraction) -> Variant:
     points = curve(table.rows, table.grid)
     hi = _hi_index(points)
     index = None if hi is None else _crossing_index(points, hi)
     crossing = None if index is None else table.grid[index]
-    inside = crossing is not None and centre - band / 2 <= crossing <= centre + band / 2
-    return Variant(name, crossing, not inside)
+    flagged = crossing is None or abs(crossing - base) > band
+    return Variant(name, crossing, flagged)
 
 
 def calibrate_adverse(
@@ -776,7 +773,8 @@ def calibrate_adverse(
     centre = max(crossing, LO_MULTIPLE + band / 2)
     premium_bps, counted = premium(table, centre, band)
     reported = tuple(
-        _variant(name, variant, centre, band) for name, variant in sorted((variants or {}).items())
+        _variant(name, variant, crossing, band)
+        for name, variant in sorted((variants or {}).items())
     )
     return replace(
         base,
@@ -1005,8 +1003,13 @@ def curve_document(
     scaling: ScalingResult | None,
     target: TargetResult | None,
     fee_round_trip_ticks: int,
+    inputs: Mapping[str, Any],
 ) -> bytes:
-    """D-297: canonical JSON (sorted keys, UTF-8, one final newline), without its own name."""
+    """D-297: canonical JSON (sorted keys, UTF-8, one final newline), without its own name.
+
+    The caller records in ``inputs`` the pricing settings, T, the cutoff, the entry
+    and day counts and the seeds.
+    """
     body = {
         "alpha_id": alpha_id,
         "horizon": _plain(horizon),
@@ -1014,6 +1017,7 @@ def curve_document(
         "scaling": _plain(scaling),
         "target": _plain(target),
         "fee_round_trip_ticks": fee_round_trip_ticks,
+        "inputs": _plain(inputs),
     }
     text = json.dumps(body, sort_keys=True, ensure_ascii=False, allow_nan=False, indent=2)
     return (text + "\n").encode("utf-8")
