@@ -522,7 +522,9 @@ def test_adverse_touch_matches_engine() -> None:
         for centre in (1.5, 2.0, 3.25):
             step = row.touch(max(1, int(Fraction(repr(centre)) * 10)))
             assert step is not None
-            decided = _engine_decision(_policy(centre=centre, target=100.0), tape, side, 100, "10.00")
+            decided = _engine_decision(
+                _policy(centre=centre, target=100.0), tape, side, 100, "10.00"
+            )
             assert decided == f"q{step.quote_sequence}", (side, centre)
 
 
@@ -686,7 +688,9 @@ def test_favorable_touch_matches_engine() -> None:
         for target in (2.0, 3.0):
             step = row.touch(int(target * 10))
             assert step is not None
-            decided = _engine_decision(_policy(centre=20.0, target=target), tape, side, 100, "10.00")
+            decided = _engine_decision(
+                _policy(centre=20.0, target=target), tape, side, 100, "10.00"
+            )
             assert decided == f"q{step.quote_sequence}", (side, target)
 
 
@@ -738,9 +742,7 @@ def _assembled(cal: Any) -> tuple[Any, Any, Any]:
     horizon = cal.calibrate_horizon(_horizon(cal, lambda h, d: 10 - abs(h - 120) / 30, 0.1))
     adverse = cal.calibrate_adverse(_table(cal, _rows(cal, zero="3", top="4")))
     grid = cal.FAVORABLE_GRID
-    target = cal.calibrate_target(
-        _table(cal, _rows(cal, zero="3", top="4", grid=grid), grid), 2
-    )
+    target = cal.calibrate_target(_table(cal, _rows(cal, zero="3", top="4", grid=grid), grid), 2)
     return horizon, adverse, target
 
 
