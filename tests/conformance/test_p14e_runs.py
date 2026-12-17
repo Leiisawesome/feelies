@@ -350,7 +350,9 @@ def test_entries_by_hand(day: SimpleNamespace) -> None:
     quotes = {quote.sequence: quote for quote in day.runs.tape_quotes(run, day.cache)}
     acks = {ack.sequence: ack for ack in run.acks}
     found = day.runs.entries(run)
-    expected = [("LONG", "100.02", "15:52:01"), ("SHORT", "99.50", "15:56:01")]
+    # Touch 100.02 and 99.50, plus the platform's within-L1 premium, snapped
+    # against the taker.
+    expected = [("LONG", "100.03", "15:52:01"), ("SHORT", "99.49", "15:56:01")]
     assert len(found) == len(expected)
     for item, (side, price, release) in zip(found, expected, strict=True):
         ack = acks[item.ack_sequence]
