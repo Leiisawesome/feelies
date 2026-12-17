@@ -760,6 +760,19 @@ def test_sensitivity_never_chooses() -> None:
     ]
 
 
+def test_sensitivity_pricings_fields() -> None:
+    cal = _load()
+    base = _pricing(cal, cost=_zero_fees(), md=20 * _MS, order=50 * _MS, stop="3", depletion="2")
+    variants = cal.sensitivity_pricings(base)
+    assert set(variants) == {"no_surcharge", "latency_x2"}
+    assert variants["no_surcharge"] == dataclasses.replace(
+        base, stop_slippage_half_spreads=Decimal(1), stop_depth_depletion_factor=Decimal(1)
+    )
+    assert variants["latency_x2"] == dataclasses.replace(
+        base, market_data_latency_ns=40 * _MS, order_latency_ns=100 * _MS
+    )
+
+
 def _assembled(cal: Any) -> tuple[Any, Any, Any]:
     horizon = cal.calibrate_horizon(_horizon(cal, lambda h, d: 10 - abs(h - 120) / 30, 0.1))
     adverse = cal.calibrate_adverse(_table(cal, _rows(cal, zero="3", top="4")))

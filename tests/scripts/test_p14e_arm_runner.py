@@ -7,14 +7,16 @@ import importlib.util
 import json
 import os
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
 import yaml
 
-from feelies.core.events import OrderRequest, OrderType, Side
+from feelies.core.events import NBBOQuote, OrderRequest, OrderType, Side
 from feelies.execution._fill_helpers import STOP_EXIT_REASONS
 from feelies.storage.cache_replay import CacheReplayError, load_event_log_from_disk_cache
+from feelies.storage.disk_event_cache import DiskEventCache
 from tools.exec.config_counter import load_config, parse_config_lines
 
 _REPO = Path(__file__).resolve().parents[2]
@@ -63,9 +65,14 @@ def test_legacy_configs_differ_in_routing_only() -> None:
         legacy = load_config(_REPO / f"configs/bt_14e_legacy_{short}.yaml").snapshot(ts_ns=0).data
         keys = set(shipped) | set(legacy)
         differ = {k for k in keys if shipped.get(k) != legacy.get(k)}
-        assert differ == {"execution_mode", "position_manager_urgency_exec"}, short
+        assert differ == {
+            "execution_mode",
+            "position_manager_urgency_exec",
+            "session_flatten_seconds_before_close",
+        }, short
         assert legacy["execution_mode"] == "market", short
         assert legacy["position_manager_urgency_exec"] is False, short
+        assert legacy["session_flatten_seconds_before_close"] == 60, short
 
 
 def test_engine_spec_transform() -> None:
@@ -105,7 +112,9 @@ def test_reason_classes() -> None:
     mod = _load_mod()
     for reason in STOP_EXIT_REASONS:
         assert mod.reason_class(reason) == "surcharge", reason
-    assert mod.NO_SURCHARGE_REASONS == frozenset({"", "SESSION_FLAT", "FAVORABLE_EXCURSION"})
+    assert mod.NO_SURCHARGE_REASONS == frozenset(
+        {"", "SESSION_FLAT", "FAVORABLE_EXCURSION", "HORIZON", "INVALIDATION"}
+    )
     for reason in mod.NO_SURCHARGE_REASONS:
         assert mod.reason_class(reason) == "no-surcharge", reason
     orders = (
@@ -174,3 +183,60 @@ def test_oracle_real_path(tmp_path: Path) -> None:
     assert any(r.startswith("non-MARKET") for r in result["stop_reasons"])
     line = (out / "config_line.txt").read_text(encoding="utf-8").strip("\n")
     assert line.split()[1] == _oracle_identity()
+
+
+def _kyle_argv(out: Path, start: str, end: str, sample: str, symbol: str = "APP") -> list[str]:
+    return [
+        "--config",
+        str(_REPO / "configs/bt_14e_legacy_kyle_drift.yaml"),
+        "--alpha-id",
+        "sig_kyle_drift_v1",
+        "--arm",
+        "legacy",
+        "--symbol",
+        symbol,
+        "--start",
+        start,
+        "--end",
+        end,
+        "--sample",
+        sample,
+        "--out",
+        str(out),
+    ]
+
+
+def test_refuses_bad_day(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    mod = _load_mod()
+
+    def refuse(*args: object, **kwargs: object) -> None:
+        raise AssertionError("the cache was read")
+
+    monkeypatch.setattr(mod, "load_event_log_from_disk_cache", refuse)
+    cases = (
+        ("2026-03-02", "2026-03-03", "in-sample"),
+        ("2025-12-24", "2025-12-24", "in-sample"),
+        ("2026-07-23", "2026-07-23", "in-sample"),
+        ("2026-07-30", "2026-07-30", "out-of-sample"),
+    )
+    for k, (start, end, sample) in enumerate(cases):
+        assert mod.main(_kyle_argv(tmp_path / f"run{k}", start, end, sample)) == 2, start
+
+
+def test_refuses_unhealthy_day(tmp_path: Path) -> None:
+    mod = _load_mod()
+    quote = NBBOQuote(
+        timestamp_ns=1,
+        correlation_id="q",
+        sequence=1,
+        symbol="SYN",
+        bid=Decimal("100.00"),
+        ask=Decimal("100.02"),
+        bid_size=1000,
+        ask_size=1000,
+        exchange_timestamp_ns=1,
+    )
+    cache = tmp_path / "cache"
+    DiskEventCache(cache).save("SYN", "2026-01-07", [quote], ingestion_health="DEGRADED")
+    argv = _kyle_argv(tmp_path / "run", "2026-01-07", "2026-01-07", "in-sample", "SYN")
+    assert mod.main([*argv, "--cache-dir", str(cache)]) == 2
