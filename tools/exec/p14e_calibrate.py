@@ -392,6 +392,16 @@ def _excursions(
         yield index, gain // qty
 
 
+def entry_spread_ticks(quotes: Sequence[NBBOQuote], release_sequence: int) -> int | None:
+    """Spread of the last VALID quote at or before the first quote after the release
+    quote (0 if none); None when no quote follows the release quote."""
+    first = _release_index(quotes, release_sequence) + 1
+    if first >= len(quotes):
+        return None
+    book = _last_valid(quotes, first)
+    return 0 if book is None else _cents(quotes[book].ask) - _cents(quotes[book].bid)
+
+
 def _row(
     kind: str,
     key: int,
@@ -405,10 +415,9 @@ def _row(
 ) -> tuple[TouchRow, int] | str:
     release = _release_index(quotes, entry.release_sequence)
     first = release + 1
-    if first >= len(quotes):
+    spread = entry_spread_ticks(quotes, entry.release_sequence)
+    if spread is None:
         return "NO_DEADLINE_QUOTE"
-    book = _last_valid(quotes, first)
-    spread = 0 if book is None else _cents(quotes[book].ask) - _cents(quotes[book].bid)
     if spread == 0:
         return "ZERO_SPREAD"
     deadline_ns = min(entry.fill_ts_ns + horizon_ns, entry.close_ns - cutoff_ns)
