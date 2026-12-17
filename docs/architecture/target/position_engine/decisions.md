@@ -3620,6 +3620,103 @@ Mechanism: one new tool under tools/exec and one new test file; no src/
   file changes and no production path imports the tool.
 END D-298
 
+BEGIN D-299
+D-299 — Arm runner: saved runs, checks, day rules (T-24d)
+
+Decided by the operator, 2026-12-17 (chat 22 decisions 13, 15 to 17 and 19
+to 22). Evidence: census C22-3 at b8ad0d90. Code: tools/exec/p14e_runs.py,
+scripts/p14e_arm_runner.py.
+- R1 Each run saves its signals, orders, acks, risk verdicts, trace rows
+  and position closes as tagged JSON, reads the file back and compares. Any
+  difference is a STOP. Traces are on (D-252).
+- R2 Pricing settings are read from the live router and saved with the run.
+  This replaces D-297's drift test.
+- R3 Every filled exit, both arms, is re-priced by D-294 A4 from its
+  triggering quote. Any price, size or fee difference, or a retry, is a
+  STOP. No allowance for the resting limit is needed: an exit sent before
+  the router saw its quote counts one quote more, which can only turn a
+  fill into a reject, never change a fill.
+- R4 Entry = the fills of the order that opens a flat position. Its release
+  quote is the last quote published before the fill. The tape is the quotes
+  published on the bus; halted or blocked quotes are saved as skipped.
+- R5 Engine arm: PositionClosed.entry_spread_ticks must equal the spread the
+  calibrator computes (the D-294 ASSUMES). A difference is a STOP.
+- R6 Exits: HORIZON and INVALIDATION join the no-surcharge class (contracts
+  section 5; corrects D-280 item 4).
+- R7 session_flatten_seconds_before_close is 60 in the four legacy configs
+  and so in the engine arms built from them. A position open at the end of
+  a run is a STOP. The legacy drift test (D-280 item 6) covers this third
+  field. D-281 item 7 needs it: at 0 the flatten fires at 16:00 and the
+  replay ends before 16:00.
+- R8 Stop and session-flat orders carry no strategy_id. When a saved run is
+  loaded for comparison they get the run's alpha id; the saved events are
+  not changed. Valid because a run has one alpha.
+- R9 A run is one day. In-sample and out-of-sample days must be HEALTHY with
+  events and inside their D-259 range; checked before the cache is read. A
+  half-day (2025-11-28, 2025-12-24) is refused. If the generated day list
+  holds one, the 13:00 close comes back to the operator before T-25.
+- R10 The run's session date is set by apply_backtest_session_dates_from_cli
+  after the identity is computed. A resolved date other than the run's day
+  is a STOP.
+- R11 A run with no fill is a valid run with no trades, when the macro state
+  is READY and the kill switch is off. The harness reports it as exit 2.
+- R12 The day list is generated from the manifests: the D-259 symbols,
+  HEALTHY, event_count > 0, before 2026-07-23. A later manifest is not
+  opened.
+END D-299
+
+BEGIN D-300
+D-300 — Signal value for the feasibility gate (completes D-281 item 10)
+
+Decided by the operator, 2026-12-17 (chat 22 decision 14), before any 14E
+run.
+- Signal value = direction (+1 LONG, -1 SHORT) x strength of the entry's
+  signal, linked by D-252.
+- Forward return = the market's mid return in bps, not side-signed, by
+  D-294 H1 at the alpha's horizon_seconds. An entry D-294 H1 does not count
+  at that horizon is left out and counted.
+ASSUMES: strength orders signals well enough for a rank IC. Tolerable
+because direction carries most of the test; two alphas cap strength at 1,
+so strong signals tie. Falsified by an alpha whose entries all have one
+strength: report it as a direction test. Expires at the T-25 feasibility
+report. Blast radius: one alpha's feasibility verdict.
+END D-300
+
+BEGIN D-301
+D-301 — Chat-22 findings (2) and the T-24d prediction
+
+- F-C22-4 (fixed in T-24d, R10): the arm runner never set the session date;
+  bounds took 2026-03-26 from the calendar file name. Every session-hours
+  check re-resolves by quote date, so no entry was blocked.
+- F-C22-5 (fixed in T-24d, R8): exit_attribution groups fills by the
+  order's strategy_id, so a legacy stop exit raised AttributionError.
+- F-C22-6 (fixed in T-24d, R7): the session flatten could not fire inside
+  an RTH replay, so legacy positions stayed open at the close, unmarked.
+- F-C22-7 (RECORD): for an engine exit the calibrator's resting count is one
+  quote lower than the router's; it matters only when exactly
+  passive_max_resting_ticks - 1 quotes arrive before the order does.
+- F-C22-8 (fixed in T-24d, R11): a day with no fill made the runner fail.
+- F-T24b-2 closed by a direct test of sensitivity_pricings.
+Pre-registered prediction (T-24d), against baseline_post-T-24b.json:
+Changes: full 5669 -> 5685 passed (+16: 13 in
+  tests/conformance/test_p14e_runs.py, 2 in
+  tests/scripts/test_p14e_arm_runner.py, 1 in
+  tests/conformance/test_p14e_calibrate.py; no parametrisation, no
+  markers); prepush 5648 -> 5664 passed; -n 4 and CI Tests 5648 -> 5664;
+  battery real deselected 5700 -> 5716; ruff format 839 -> 840.
+Holds: 0 failed, 44 skipped, 2 xfailed (full); prepush 5 skipped, 61
+  deselected, 1 xfailed; determinism 148; parity 64, changed 0;
+  fingerprint
+  261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files
+  1; total_files 260; n_modules 209; n_edges 718; public_symbols 642;
+  total_sloc 51221; n_cycles 1; alphaleak 0; mypy 260; lint-imports 2 kept
+  0 broken; universe 1; tests/docs 107; battery synthetic 125 passed, 12
+  deselected; battery real 15 passed; Counter N 1; config register,
+  contract and hooks unchanged.
+Mechanism: tools, a script, tests and four 14E backtest configs that no
+  test or run executes; no src/ file changes.
+END D-301
+
 ### D-66 pre-registered prediction
 
 ```
