@@ -5881,3 +5881,79 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  866.73 s (0:14:26); battery real
                  387.72 s (0:06:27); universe
                  110.27 s (0:01:50).
+
+  NOTES:         stamp T-24ds, Feelies 14E chat 22,
+                 2026-12-18, issued from the Claude
+                 chat under contract lines 47-50
+                 (D-263). The original CI, MERGE,
+                 BUGBOT and CI WATCH lines above are
+                 left as written. CI Tests,
+                 predicted (D-301) | actual: 5648 ->
+                 5664 | 5664 (PR-head and merge
+                 runs) | MATCH; every D-301 line is
+                 now MATCH. Both exec/T-24d branches,
+                 local and remote, deleted by the
+                 operator. No capture: the contract
+                 is silent on captures for a stamp;
+                 the stamp touches the ledger and the
+                 plan row only, as the T-24bs stamp.
+                 The merge run's check job took
+                 1123 s, the closest to the 1350 s
+                 guard of recent runs, against 772 s
+                 on the PR head; recorded for the
+                 tooling review.
+  CI:            PR-head run 49984494912, a
+                 pull_request run, completed success
+                 at
+                 3e04d16d0b22311073f6b6816e145281085a2c94
+                 (check 772 s). Jobs: check
+                 (ubuntu-latest) success; mutant
+                 kill (A) success; parity oracle
+                 success; reference battery success;
+                 mutant kill (B) success; reference
+                 battery (real) skipped. Tests:
+                 5664 passed, 5 skipped, 1 xfailed, 50 warnings in 675.25s (0:11:15)
+                 Determinism:
+                 148 passed, 1 warning in 7.90s
+                 Merge run 50202637087, a
+                 pull_request run, completed
+                 success at
+                 705bc4135805f2b4c84b6a55bc75aa592b3467d1
+                 (check 1123 s). Jobs: reference
+                 battery success; mutant kill (B)
+                 success; check (ubuntu-latest)
+                 success; parity oracle success;
+                 mutant kill (A) success; reference
+                 battery (real) skipped.
+                 Tests:
+                 5664 passed, 5 skipped, 1 xfailed, 50 warnings in 1019.31s (0:16:59)
+                 Determinism:
+                 148 passed, 1 warning in 11.36s
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 705bc4135805f2b4c84b6a55bc75aa592b3467d1,
+                 parents
+                 b8ad0d9078f577664d626c351f0ee2f377fa4270
+                 then
+                 3e04d16d0b22311073f6b6816e145281085a2c94,
+                 tree
+                 1ff37345139b48ddcd7b667ff142f31d436de16d
+                 = head tree, ahead_by 7.
+                 PR #338, merged
+                 2026-12-18T01:37:02Z. Gates G1-G5
+                 PASS. Merge run 50202637087 as in
+                 CI above.
+  BUGBOT:        Cursor Bugbot on 3e04d16d
+                 completed success; no findings;
+                 reviews 0, review comments 0, issue
+                 comments 0, threads 0.
+  CI WATCH:      PR-head (run 49984494912) 772
+                 s, ratio 675.25 / 7.90 =
+                 85.4746835443038; merge-head
+                 (run 50202637087) 1123 s, ratio
+                 1019.31 / 11.36 = 89.7279929577465.
+                 Mean 87.5755205701279. Mean above
+                 92.84 (D-293): false. Any check
+                 duration above 1350 s (guard):
+                 false (772 s, 1123 s).
+                 fired no.
