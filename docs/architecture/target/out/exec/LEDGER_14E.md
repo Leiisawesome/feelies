@@ -6264,3 +6264,76 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  578.55 s (0:09:38); battery real
                  481.89 s (0:08:01); universe
                  142.28 s (0:02:22).
+
+  NOTES:         stamp T-24fs, 2026-12-18, issued
+                 from the Claude chat (D-263). The
+                 original CI, MERGE, BUGBOT and CI
+                 WATCH lines above are left as
+                 written. CI Tests, predicted
+                 (D-303) | actual: 5664 -> 5672 |
+                 5672 (PR-head and merge runs) |
+                 MATCH. Both exec/T-24f branches,
+                 local and remote, deleted by the
+                 operator. No capture: the stamp
+                 touches the ledger and the plan row
+                 only, as the T-24ds stamp.
+                 Merge-session deviations, recorded
+                 and accepted, not fixed:
+                 1. The gate session ran git fetch
+                 origin exec/T-24f arch/exec against
+                 the prompt's network rule. It
+                 changed only FETCH_HEAD and
+                 objects; the values matched
+                 ls-remote.
+                 2. Evidence files 07, 12, 13, 15, 16
+                 and 17 are invalid (PowerShell
+                 quoting and network errors). They
+                 were kept unmodified and redone as
+                 07b, 13b, 15b/c and 16b/c.
+                 3. The gate prompt said not to
+                 compute the CI-watch ratio, against
+                 contract lines 201-207. That was the
+                 architect's prompt error; the ratios
+                 were reported in the read-back.
+                 Merge evidence
+                 %USERPROFILE%\feelies-probes\C22-0\T-24f-M\.
+  CI:            PR-head run 50303213018 at
+                 bc6df62d171c6ff5a88700b61801ca17c5660bb3
+                 (check 1127 s). Tests:
+                 5672 passed in 1018.11 s.
+                 Determinism:
+                 148 passed in 11.07 s.
+                 Merge run 50309265455 at
+                 4c8c7dc322520c6f372504d0770fbe44466fbf19
+                 (check 647 s). Tests:
+                 5672 passed in 574.21 s.
+                 Determinism:
+                 148 passed in 6.26 s.
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 4c8c7dc322520c6f372504d0770fbe44466fbf19,
+                 parents
+                 f30f6f3ec0fcf88bfdde2f2055bb615f43a4ff05
+                 then
+                 bc6df62d171c6ff5a88700b61801ca17c5660bb3,
+                 tree
+                 e6904e161d176ec04f01026b386bdf8cfcbb77c2,
+                 ahead_by 6.
+                 PR #339 exec/T-24f -> arch/exec,
+                 merged 2026-12-18T13:52:57Z. Gates
+                 G1-G5 PASS on head bc6df62d; G5
+                 inferred from 0 review comments (no
+                 GraphQL read). Merge run 50309265455
+                 as in CI above.
+  BUGBOT:        Cursor Bugbot on bc6df62d
+                 completed success; reviews 0,
+                 review comments 0, issue comments 0.
+  CI WATCH:      PR-head (run 50303213018) 1127
+                 s, ratio 1018.11 / 11.07 =
+                 91.9702; merge-head (run
+                 50309265455) 647 s, ratio 574.21 /
+                 6.26 = 91.7268. Mean 91.8484. Mean
+                 above 92.84 (D-293): false. Any
+                 check duration above 1350 s
+                 (guard): false (1127 s, 647 s).
+                 fired no.
