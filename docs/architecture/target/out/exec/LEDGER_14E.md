@@ -5957,3 +5957,310 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  duration above 1350 s (guard):
                  false (772 s, 1123 s).
                  fired no.
+
+## T-24f In-sample previous-day fetch and run set (D-302, D-303)
+
+  VERDICT:       passed. Boundary gate 1 approved by
+                 the operator (CONTINUE APPROVE) on
+                 the printed spec, tests, tools and
+                 runs; open readings 1 to 9 accepted.
+  DECISIONS:     D-302, D-303 (new).
+                 Prediction committed in the spec
+                 commit (D-303) before the pre capture
+                 and not amended.
+  E0:            fail-first on
+                 bf897605bc0b2594e6522627bd3166f962fe4980,
+                 failed before yes, pass after yes.
+                 tests/conformance/test_p14e_fetch.py:
+                 7 of 7 failed.
+                 E       ModuleNotFoundError: No module named 'tools.exec.p14e_fetch'
+                 7 failed, 1 warning in 0.27s.
+                 tests/conformance/test_p14e_runs.py:
+                 test_runnable_days failed.
+                 E       AttributeError: module 'tools.exec.p14e_runs' has no attribute 'runnable'
+                 1 failed, 13 passed, 1 warning in
+                 1.34s.
+                 After c3fcef3e: 7 passed, 1 warning
+                 in 0.31s; 14 passed, 1 warning in
+                 1.18s.
+  TREE:          BASE SHA
+                 f30f6f3ec0fcf88bfdde2f2055bb615f43a4ff05;
+                 RESULT SHA
+                 711e8c66d99bcd96d52410ec57b06b7eba714913
+                 (before this ledger commit).
+                 git diff --stat f30f6f3e..HEAD,
+                 before this ledger commit:
+                  docs/architecture/target/out/exec/baseline_post-T-24f.json | 117 +++++++
+                  docs/architecture/target/out/exec/baseline_pre-T-24f.json  | 117 +++++++
+                  docs/architecture/target/out/phase14e_calibration.md       |   1 +
+                  docs/architecture/target/position_engine/decisions.md      |  66 ++++
+                  tests/conformance/test_p14e_fetch.py                       | 185 +++++++++++
+                  tests/conformance/test_p14e_runs.py                        |  32 ++
+                  tools/exec/p14e_fetch.py                                   | 254 +++++++++++++++
+                  tools/exec/p14e_runs.py                                    |  59 +++-
+                  8 files changed, 830 insertions(+), 1 deletion(-)
+                 FILES: declared 7 plus 2 capture
+                 files | touched 9 (with this
+                 ledger).
+  SPEC:          8aabd46d40d7b1778697c385fd8b522755593d97.
+                 D-302 and D-303 inserted verbatim
+                 after END D-301, each after one
+                 empty line; decisions.md LF 3855 ->
+                 3921; BEGIN/END D-302 3720/3762,
+                 D-303 3764/3784; ### D-66
+                 pre-registered prediction 3786.
+                 Plan row T-24f inserted after T-24d;
+                 phase14e_calibration.md 73 -> 74 LF.
+                 Line counts by byte-level LF count.
+  TEST:          bf897605bc0b2594e6522627bd3166f962fe4980.
+                 tests/conformance/test_p14e_fetch.py
+                 7 functions (new);
+                 tests/conformance/test_p14e_runs.py
+                 13 -> 14 (test_runnable_days). No
+                 parametrisation, no markers.
+  IMPL:          c3fcef3eb226a36d9b3a0ea177c47a248ba27cea.
+                 tools/exec/p14e_fetch.py (new:
+                 fetch_list, snapshot, fetch,
+                 rollback, ingest_massive, CLI list,
+                 fetch, rollback);
+                 tools/exec/p14e_runs.py
+                 (NYSE_HOLIDAYS, runnable, CLI
+                 runnable). ruff check and ruff
+                 format --check clean on the four
+                 Python files.
+  CACHE WRITE:   the D-302 fetch, run once by the
+                 operator in his own shell after
+                 gate 1; 116 symbol-days on 21
+                 dates, 232 files.
+                 created.csv
+                 %USERPROFILE%\feelies-probes\C22-0\T-24f\fetch\created.csv,
+                 sha256
+                 D53B037C62E8738EB6A1F69685636DD4F15CD8E19F6E7668B2C668FF815B45A9.
+                 EXISTING_UNCHANGED yes,
+                 NEW_FILES_EXACT yes, CREATED 232,
+                 STATUS CLEAN. From fetch.log: 116
+                 pair lines, every one health
+                 HEALTHY, error none, fewest events
+                 9633; total 1041.994 s; slowest APP
+                 2026-01-14 38.62 s.
+                 V1 (this session, no cache write):
+                 a created.csv sha256 MATCH; b 232
+                 rows, 116 (symbol, date), 21 dates,
+                 0 empty sha256, set equal to the S4
+                 fetch_list.csv (sha256
+                 1166AC9C7019BD777D0D51F27221994B037713F557F5E13E3D98FA6553BEABA5),
+                 0 differences; c 116 health=HEALTHY
+                 lines, 0 other; d p14e_runs days
+                 ROWS=283, HALF_DAYS=none, FIRST
+                 2025-11-24, LAST 2026-07-22 (csv
+                 C9D84A23CBBE1980F8C2D5CC14768DB103DA858DA0694E71B6B88B4B16AF4976);
+                 e runnable RUNNABLE=175,
+                 NOT_RUNNABLE=108, PRIOR_MISSING=108,
+                 PRIOR_NOT_HEALTHY=0, DATES=36; APP
+                 36, CROX 23, DIOD 23, ENSG 12, MLI
+                 12, OLN 23, PCTY 23, RMBS 23 (csv
+                 BD55C7ADA32D109E0C9F779204031D68D7A00D44819CB8F66C626D0D7AEA7FFA);
+                 f p14e_fetch list PAIRS=75,
+                 DATES=15 (csv
+                 63CA28F83631646DD72F698EDC53F50F560C93E6C8CD4875895A51B94E461971),
+                 not fetched. Each MATCH. Before the
+                 fetch (S4): 33 runnable, 134
+                 PRIOR_MISSING, 0 PRIOR_NOT_HEALTHY,
+                 9 dates (csv
+                 7530F67FB5CA728CF9C43B26ED3D83EC90DD40C1D838DE315B39E9672AE51201).
+                 Rollback (not run): uv run python -m
+                 tools.exec.p14e_fetch rollback
+                 --cache-dir
+                 C:\Users\cheng.lei\.feelies\cache
+                 --created
+                 %USERPROFILE%\feelies-probes\C22-0\T-24f\fetch\created.csv,
+                 only on the operator's word.
+  BASE:          711e8c66d99bcd96d52410ec57b06b7eba714913.
+                 pre baseline_pre-T-24f.json on
+                 8aabd46d40d7b1778697c385fd8b522755593d97,
+                 captured_at
+                 2026-12-18T08:50:25.107302+00:00,
+                 git.dirty false, porcelain [],
+                 PID 13240, launched
+                 2026-12-18T16:50:24+08:00, exit 0,
+                 BASELINE GREEN.
+                 Full 5685 passed, 0 failed, 44
+                 skipped, exit 0 (5685 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 1729.39s (0:28:49));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 8.41s); parity 64 constants
+                 across 25 modules. SHA256
+                 098A27953D46C01A330207A2368988AFE316688AA59E5B7E8E80381B8D8E5BB7.
+                 post baseline_post-T-24f.json on
+                 c3fcef3eb226a36d9b3a0ea177c47a248ba27cea,
+                 captured_at
+                 2026-12-18T11:34:49.046788+00:00,
+                 git.dirty false, porcelain [],
+                 PID 21420, launched
+                 2026-12-18T19:34:47+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5693 passed, 0 failed, 44
+                 skipped, exit 0 (5693 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 1801.16s (0:30:01));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 8.99s); parity 64 constants
+                 across 25 modules. SHA256
+                 D18F4B66B2F59FBE5C5D72DE16A98CC3477D567991BA1A58CE82D283BF997034.
+                 compare parity-only pre-T-24f ->
+                 post-T-24f, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 JSON paths that differ:
+                 captured_at, determinism.tail,
+                 git.sha, label, tests.passed
+                 (5685 -> 5693), tests.tail (6);
+                 90 unchanged; leaves 96.
+                 Changes, predicted (D-303) |
+                 actual, each MATCH except CI Tests
+                 (pending): full 5685 -> 5693
+                 passed | 5693; prepush 5664 ->
+                 5672 passed | 5672 passed,
+                 5 skipped, 61 deselected,
+                 1 xfailed, 49 warnings in 1102.19s
+                 (0:18:22); -n 4 5664 -> 5672 |
+                 5672 passed, 5 skipped, 1 xfailed,
+                 53 warnings in 568.23s (0:09:28);
+                 CI Tests 5664 -> 5672 | pending
+                 (CI not run); battery real
+                 deselected 5716 -> 5724 | 15
+                 passed, 5724 deselected, 1 warning
+                 in 481.89s (0:08:01); ruff format
+                 840 -> 841 | 841 files already
+                 formatted.
+                 Holds, predicted | actual, each
+                 MATCH: 0 failed, 44 skipped,
+                 2 xfailed (full) | 0, 44, 2;
+                 prepush 5 skipped, 61 deselected,
+                 1 xfailed | 5, 61, 1; determinism
+                 148 | 148; parity 64, changed 0 |
+                 64, 0; fingerprint
+                 261f203f...ba97, files 1 |
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1; total_files 260 | 260;
+                 n_modules 209 | 209; n_edges 718 |
+                 718; public_symbols 642 | 642;
+                 total_sloc 51221 | 51221; n_cycles
+                 1 | 1; alphaleak 0 | 0; mypy 260 |
+                 Success: no issues found in 260
+                 source files; lint-imports 2 kept
+                 0 broken | Contracts: 2 kept, 0
+                 broken.; universe 1 | 1 passed in
+                 142.28s (0:02:22); tests/docs 107 |
+                 107 passed, 1 warning in 0.29s;
+                 battery synthetic 125 passed, 12
+                 deselected | 125 passed, 12
+                 deselected, 1 warning in 578.55s
+                 (0:09:38); battery real 15 passed |
+                 15 passed; Counter N 1 | N=1,
+                 ORACLE=94cccbc67a59726e0c07bda1f6edb029f6b36270159a74f1d736e41c6cd8c6cf;
+                 config register 85608dae...655e |
+                 85608DAEEE933566B941DBD2CB53C63185510796EEBC35FEDB4C25BEE639655E;
+                 contract
+                 026636318903194E239D6649B0DFDAC5C5E9E2DB55D05E98E2ED41E91BA06162,
+                 guard.ps1
+                 25E6CDB0E4B506A194079F19143DE5CA437DFB19A5D48AB14A3266361A8C2285,
+                 hooks.json
+                 FEE2949866582B47F89A73A99D87BB2734A8B2728F4A21F008EFFEB039EEFA10,
+                 each unchanged from T-24d; git diff
+                 --stat f30f6f3e HEAD -- .cursor src
+                 empty.
+  GATES:         Python 3.12.13; .venv pytest.exe
+                 present. Profile refresh before the
+                 pre capture only (PID 43120, exit
+                 0); none after (no src edit).
+                 Launch checks before each capture:
+                 baseline file and exit file absent,
+                 live 0.
+                 Detached runs, each exit 0, run one
+                 at a time after the post capture:
+                 prepush PID 34152 (20:06:23), -n 4
+                 PID 43512 (20:27:27), battery
+                 synthetic PID 26516 (20:37:07),
+                 battery real
+                 (FEELIES_REQUIRE_BASELINE_CACHE=1)
+                 PID 33476 (20:48:23), universe
+                 (PYTHONHASHSEED 0) PID 4296
+                 (20:56:52); times +08:00 on
+                 2026-12-18. prepush: ok (ruff
+                 check, ruff format, mypy,
+                 lint-imports, pytest). tests/docs
+                 exit 0; config_counter exit 0.
+                 Boundary gate 1: spec, tests, tools
+                 and runs printed (evidence
+                 C22-0\T-24f); approved by the
+                 CONTINUE.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        pending. CI has not run.
+  CI WATCH:      pending.
+  DEVIATIONS:    1. The fetch was run by the operator
+                 in his own shell, not by the
+                 executor as D-302 F4 says, because
+                 MASSIVE_API_KEY was not set in the
+                 executor's environment and the
+                 library logs tracebacks during a
+                 fetch (gate 1 finding 1); approved
+                 by the operator.
+                 2. baseline_pre-T-24f.json was
+                 moved to
+                 %USERPROFILE%\feelies-probes\T-24f\hold
+                 after the pre capture and restored
+                 after the post capture. SHA256 held
+                 and after the restore
+                 098A27953D46C01A330207A2368988AFE316688AA59E5B7E8E80381B8D8E5BB7.
+                 git.dirty false on both captures.
+                 No discarded capture.
+                 3. Every T-24f commit carries the
+                 trailer Co-authored-by: Grok Build
+                 <cursoragent@cursor.com> (accepted
+                 by the prompt).
+  STANDING:      contract version 10 (D-267).
+                 Unchanged this rung.
+  EVIDENCE:      gate %USERPROFILE%\feelies-probes\C22-0\T-24f;
+                 rung end
+                 %USERPROFILE%\feelies-probes\C22-0\T-24f\post.
+                 total_files 260; n_modules 209;
+                 n_edges 718; public_symbols 642;
+                 total_sloc 51221; n_cycles 1;
+                 alphaleak 0.
+  N:             1, from tools/exec/config_counter.py
+                 (N=1; the N0 oracle row only).
+                 No configuration was run on 14E
+                 data; the fetch ran no backtest. No
+                 CONFIG line is written in T-24f.
+  FINDINGS:      F-T24f-1 (RECORD, T-27): massive_ingestor.py:457 and :480 log tracebacks with logger.exception during a fetch; whether the REST client can expose the key there is not checked. The out-of-sample fetch runs in the operator's shell for the same reason.
+                 F-T24f-2 (RECORD, T-25): the fetched days' own previous days are not cached (75 symbol-days on 15 dates), so 108 in-sample days stay not runnable; D-302 fetches once and does not chain.
+                 F-C22-9 (RECORD, D-302 F7): prior_trading_date skips weekends, not holidays (cache_replay.py:57-73); in-sample 2025-12-01, 2025-12-26 and 2026-01-20 stay unrunnable; out of sample 2026-08-03 and 2026-09-08 trade nothing in either arm. No src fix in 14E.
+                 Closed in this rung: F-T24d-2 (by D-302 F7).
+  NOTES:         commits in order: SPEC
+                 8aabd46d40d7b1778697c385fd8b522755593d97,
+                 TEST
+                 bf897605bc0b2594e6522627bd3166f962fe4980,
+                 IMPL
+                 c3fcef3eb226a36d9b3a0ea177c47a248ba27cea,
+                 BASE
+                 711e8c66d99bcd96d52410ec57b06b7eba714913,
+                 ledger this commit. No src/ edit.
+                 No push. No network call by the
+                 executor.
+                 Open readings 1 to 9 accepted at
+                 gate 1.
+                 Durations: pre capture pytest
+                 1729.39 s (0:28:49); post capture
+                 pytest 1801.16 s (0:30:01);
+                 prepush pytest 1102.19 s
+                 (0:18:22); -n 4 568.23 s
+                 (0:09:28); battery synthetic
+                 578.55 s (0:09:38); battery real
+                 481.89 s (0:08:01); universe
+                 142.28 s (0:02:22).

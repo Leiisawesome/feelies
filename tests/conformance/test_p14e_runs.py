@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import dataclasses
+import hashlib
 import importlib.util
 import json
 import sys
@@ -321,6 +322,37 @@ def test_days_from_manifests(tmp_path: Path) -> None:
     manifest.write_text(json.dumps(data), encoding="utf-8")
     with pytest.raises(ValueError):
         runs.days(tmp_path / "b")
+
+
+def test_runnable_days(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    runs = _load()
+    quote = _tape("15:50:00")
+    cache = DiskEventCache(tmp_path / "c")
+    cache.save("APP", "2026-03-03", quote, ingestion_health="HEALTHY")
+    cache.save("APP", "2026-03-04", quote, ingestion_health="HEALTHY")
+    cache.save("CROX", "2026-03-04", quote, ingestion_health="HEALTHY")
+    cache.save("DIOD", "2026-03-03", quote, ingestion_health="DEGRADED")
+    cache.save("DIOD", "2026-03-04", quote, ingestion_health="HEALTHY")
+    assert runs.runnable(tmp_path / "c") == [
+        ("APP", "2026-03-03", False, "PRIOR_MISSING"),
+        ("APP", "2026-03-04", True, ""),
+        ("CROX", "2026-03-04", False, "PRIOR_MISSING"),
+        ("DIOD", "2026-03-04", False, "PRIOR_NOT_HEALTHY"),
+    ]
+    out = tmp_path / "runnable.csv"
+    assert runs.main(["runnable", "--cache-dir", str(tmp_path / "c"), "--out", str(out)]) == 0
+    printed = capsys.readouterr().out.splitlines()
+    for line in (
+        "RUNNABLE=1",
+        "NOT_RUNNABLE=3",
+        "PRIOR_MISSING=2",
+        "PRIOR_NOT_HEALTHY=1",
+        "APP=1",
+        "CROX=0",
+        "DATES=1",
+        f"SHA256={hashlib.sha256(out.read_bytes()).hexdigest()}",
+    ):
+        assert line in printed, line
 
 
 def test_legacy_day_saved(day: SimpleNamespace) -> None:
