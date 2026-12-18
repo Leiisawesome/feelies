@@ -2,7 +2,7 @@
 
 A run is saved as tagged JSON and read back before any check reads it. Checks
 return differences as text; the arm runner turns each kind into a STOP. No
-check reads the cache except ``tape_quotes`` and ``days``.
+check reads the cache except ``tape_quotes``, ``days`` and ``runnable``.
 """
 
 from __future__ import annotations
@@ -39,6 +39,7 @@ from feelies.core.events import (
 )
 from feelies.execution.cost_model import DefaultCostModel, DefaultCostModelConfig
 from feelies.forensics.exit_attribution import ArmEvents
+from feelies.harness.regime_calibration import prior_trading_date
 from feelies.kernel.signal_order_trace import SignalOrderTraceRow
 from feelies.storage.cache_replay import load_event_log_from_disk_cache
 from feelies.storage.disk_event_cache import _compute_schema_hash
@@ -48,6 +49,21 @@ UNIVERSE: tuple[str, ...] = ("APP", "CROX", "DIOD", "ENSG", "MLI", "OLN", "PCTY"
 EMBARGO_START = date(2026, 7, 23)
 OUT_OF_SAMPLE = (date(2026, 8, 3), date(2026, 10, 30))
 HALF_DAYS: frozenset[date] = frozenset({date(2025, 11, 28), date(2025, 12, 24)})
+NYSE_HOLIDAYS: frozenset[date] = frozenset(
+    {
+        date(2025, 11, 27),
+        date(2025, 12, 25),
+        date(2026, 1, 1),
+        date(2026, 1, 19),
+        date(2026, 2, 16),
+        date(2026, 4, 3),
+        date(2026, 5, 25),
+        date(2026, 6, 19),
+        date(2026, 7, 3),
+    }
+)
+PRIOR_MISSING = "PRIOR_MISSING"
+PRIOR_NOT_HEALTHY = "PRIOR_NOT_HEALTHY"
 STREAMS: tuple[str, ...] = ("signals", "orders", "acks", "verdicts", "traces", "closes")
 
 _TAG = "__t__"
@@ -559,13 +575,54 @@ def days(cache_dir: Path) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]
     return rows, half
 
 
+def runnable(cache_dir: Path) -> list[tuple[str, str, bool, str]]:
+    """D-302 F2: (symbol, day, runnable, reason) for every row of ``days``. A day
+    runs only if its prior trading day is cached, HEALTHY, with events; a prior on
+    or after the embargo is not opened."""
+    found: list[tuple[str, str, bool, str]] = []
+    for symbol, day in days(cache_dir)[0]:
+        prior = prior_trading_date(day)
+        path = cache_dir / symbol / f"{prior}{_MANIFEST_SUFFIX}"
+        if date.fromisoformat(prior) >= EMBARGO_START or not path.is_file():
+            reason = PRIOR_MISSING
+        else:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+            count = manifest.get("event_count")
+            healthy = manifest.get("ingestion_health") == "HEALTHY"
+            ok = healthy and type(count) is int and count > 0
+            reason = "" if ok else PRIOR_NOT_HEALTHY
+        found.append((symbol, day, reason == "", reason))
+    return found
+
+
+def _print_runnable(cache_dir: Path, out: Path) -> int:
+    rows = runnable(cache_dir)
+    body = "".join(f"{s},{d},{ok},{reason}\n" for s, d, ok, reason in rows)
+    data = ("symbol,day,runnable,reason\n" + body).encode("utf-8")
+    out.write_bytes(data)
+    print(f"RUNNABLE={sum(1 for row in rows if row[2])}")
+    print(f"NOT_RUNNABLE={sum(1 for row in rows if not row[2])}")
+    for reason in (PRIOR_MISSING, PRIOR_NOT_HEALTHY):
+        print(f"{reason}={sum(1 for row in rows if row[3] == reason)}")
+    for symbol in UNIVERSE:
+        print(f"{symbol}={sum(1 for row in rows if row[2] and row[0] == symbol)}")
+    print(f"DATES={len({row[1] for row in rows if row[2]})}")
+    print(f"SHA256={hashlib.sha256(data).hexdigest()}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     listing = commands.add_parser("days", help="generate the in-sample day list (R12)")
     listing.add_argument("--cache-dir", type=Path, required=True)
     listing.add_argument("--out", type=Path, required=True)
+    run_set = commands.add_parser("runnable", help="the in-sample run set (D-302 F2)")
+    run_set.add_argument("--cache-dir", type=Path, required=True)
+    run_set.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.command == "runnable":
+        return _print_runnable(args.cache_dir, args.out)
     rows, half = days(args.cache_dir)
     data = ("symbol,day\n" + "".join(f"{s},{d}\n" for s, d in rows)).encode("utf-8")
     args.out.write_bytes(data)
