@@ -5565,3 +5565,319 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  duration above 1350 s (guard):
                  false (766 s, 613 s).
                  fired no.
+
+## T-24d Arm runner: saved runs, exit checks, day rules (D-299 to D-301)
+
+  VERDICT:       passed. Boundary gate approved by the
+                 operator (CONTINUE APPROVE) on the
+                 printed tests, tool, runner and runs,
+                 with the test-5 correction 2317e7da.
+  DECISIONS:     D-299, D-300, D-301 (new).
+                 Prediction committed in the spec
+                 commit (D-301) before the pre capture
+                 and not amended.
+  E0:            1. fail-first on
+                 23a4f346e8c3b090813e89ae391a9892ca4ea7c1,
+                 failed before yes, pass after yes.
+                 tests/conformance/test_p14e_runs.py:
+                 13 of 13 failed or errored.
+                 E       ModuleNotFoundError: No module named 'tools.exec.p14e_runs'
+                 2 failed, 1 warning, 11 errors in
+                 0.39s.
+                 tests/scripts/test_p14e_arm_runner.py:
+                 4 failed, 6 passed, 1 warning in
+                 34.58s.
+                 legacy_configs:
+                 E           AssertionError: benign_midcap
+                 reason_classes:
+                 E       AssertionError: assert frozenset({''...ESSION_FLAT'}) == frozenset({''...ESSION_FLAT'})
+                 refuses_bad_day:
+                 E       AssertionError: the cache was read
+                 refuses_unhealthy_day: SystemExit,
+                 pytest: error: unrecognized arguments: --cache-dir ...
+                 tests/conformance/test_p14e_calibrate.py:
+                 25 passed, 1 warning in 0.66s (the
+                 new test checks existing behaviour).
+                 2. after the test-5 correction on
+                 2317e7da830008e72db0a0973d5c34971742b5e3:
+                 test_p14e_runs.py 2 failed,
+                 1 warning, 11 errors in 0.43s, all
+                 ModuleNotFoundError.
+                 After 2304548e: 13 passed, 1 warning
+                 in 1.23s; 10 passed, 1 warning in
+                 33.84s; 25 passed, 1 warning in
+                 0.54s.
+  TREE:          BASE SHA
+                 b8ad0d9078f577664d626c351f0ee2f377fa4270;
+                 RESULT SHA
+                 8c326db56e0932675040b0626623fdc48042636d
+                 (before this ledger commit).
+                 git diff --stat b8ad0d90..HEAD,
+                 before this ledger commit:
+                  configs/bt_14e_legacy_benign_midcap.yaml                   |   1 +
+                  configs/bt_14e_legacy_hawkes_burst.yaml                    |   1 +
+                  configs/bt_14e_legacy_inventory_revert.yaml                |   1 +
+                  configs/bt_14e_legacy_kyle_drift.yaml                      |   1 +
+                  docs/architecture/target/out/exec/baseline_post-T-24d.json | 117 +++++++
+                  docs/architecture/target/out/exec/baseline_pre-T-24d.json  | 117 +++++++
+                  docs/architecture/target/out/phase14e_calibration.md       |   2 +-
+                  docs/architecture/target/position_engine/decisions.md      |  97 ++++++
+                  scripts/p14e_arm_runner.py                                 | 242 ++++++++++++--
+                  tests/conformance/test_p14e_calibrate.py                   |  13 +
+                  tests/conformance/test_p14e_runs.py                        | 486 +++++++++++++++++++++++++++
+                  tests/scripts/test_p14e_arm_runner.py                      |  72 +++-
+                  tools/exec/p14e_calibrate.py                               |  15 +-
+                  tools/exec/p14e_runs.py                                    | 584 +++++++++++++++++++++++++++++++++
+                  14 files changed, 1722 insertions(+), 27 deletions(-)
+                 FILES: declared 13 plus 2 capture
+                 files | touched 15 (with this
+                 ledger).
+  SPEC:          0bc6ce9c2bd05d2bad8cc7122de30569f023ec8c.
+                 D-299 to D-301 inserted verbatim
+                 after END D-298, each after one
+                 empty line; decisions.md LF 3758 ->
+                 3855; BEGIN/END D-299 3623/3666,
+                 D-300 3668/3683, D-301 3685/3718;
+                 ### D-66 pre-registered prediction
+                 3720. Plan row T-24d replaced;
+                 phase14e_calibration.md 73 -> 73
+                 LF. Line counts by byte-level LF
+                 count.
+  TEST:          23a4f346e8c3b090813e89ae391a9892ca4ea7c1.
+                 tests/conformance/test_p14e_runs.py
+                 13 functions (new);
+                 tests/scripts/test_p14e_arm_runner.py
+                 8 -> 10; test_p14e_calibrate.py
+                 24 -> 25. No parametrisation, no
+                 markers. Test-5 correction
+                 2317e7da830008e72db0a0973d5c34971742b5e3
+                 (expected fills 100.03 and 99.49,
+                 one comment; still 13).
+  IMPL:          2304548ef890f1a75cbb4e03ae69fc17a1a75558.
+                 tools/exec/p14e_runs.py (new);
+                 scripts/p14e_arm_runner.py;
+                 tools/exec/p14e_calibrate.py
+                 (entry_spread_ticks); the four
+                 legacy configs
+                 (session_flatten_seconds_before_close
+                 60).
+  BASE:          8c326db56e0932675040b0626623fdc48042636d.
+                 pre baseline_pre-T-24d.json on
+                 0bc6ce9c2bd05d2bad8cc7122de30569f023ec8c,
+                 captured_at
+                 2026-12-17T02:09:09.021661+00:00,
+                 git.dirty false, porcelain [],
+                 PID 29396, launched
+                 2026-12-17T10:09:08+08:00, exit 0,
+                 BASELINE GREEN.
+                 Full 5669 passed, 0 failed, 44
+                 skipped, exit 0 (5669 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2861.38s (0:47:41));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 13.12s); parity 64 constants
+                 across 25 modules. SHA256
+                 1177778C2CBE5B83C8926EDEC0F09469D7410D295DDC128CF9328FF7546D3186.
+                 post baseline_post-T-24d.json on
+                 2304548ef890f1a75cbb4e03ae69fc17a1a75558,
+                 captured_at
+                 2026-12-17T03:24:07.022366+00:00,
+                 git.dirty false, porcelain [],
+                 PID 23540, launched
+                 2026-12-17T11:24:06+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5685 passed, 0 failed, 44
+                 skipped, exit 0 (5685 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2934.21s (0:48:54));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 14.88s); parity 64 constants
+                 across 25 modules. SHA256
+                 2511BCE3D85EF46B81E81996737AC9A312E3E34CA70BA5F50B035F028D22D34D.
+                 compare parity-only pre-T-24d ->
+                 post-T-24d, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 JSON paths that differ:
+                 captured_at, determinism.tail,
+                 git.sha, label, tests.passed
+                 (5669 -> 5685), tests.tail (6);
+                 90 unchanged; leaves 96.
+                 Changes, predicted (D-301) |
+                 actual, each MATCH except CI Tests
+                 (pending): full 5669 -> 5685
+                 passed | 5685; prepush 5648 ->
+                 5664 passed | 5664 passed,
+                 5 skipped, 61 deselected,
+                 1 xfailed, 49 warnings in 1813.33s
+                 (0:30:13); -n 4 5648 -> 5664 |
+                 5664 passed, 5 skipped, 1 xfailed,
+                 53 warnings in 990.03s (0:16:30);
+                 CI Tests 5648 -> 5664 | pending
+                 (CI not run); battery real
+                 deselected 5700 -> 5716 | 15
+                 passed, 5716 deselected, 1 warning
+                 in 387.72s (0:06:27); ruff format
+                 839 -> 840 | 840 files already
+                 formatted.
+                 Holds, predicted | actual, each
+                 MATCH: 0 failed, 44 skipped,
+                 2 xfailed (full) | 0, 44, 2;
+                 prepush 5 skipped, 61 deselected,
+                 1 xfailed | 5, 61, 1; determinism
+                 148 | 148; parity 64, changed 0 |
+                 64, 0; fingerprint
+                 261f203f...ba97, files 1 |
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1; total_files 260 | 260;
+                 n_modules 209 | 209; n_edges 718 |
+                 718; public_symbols 642 | 642;
+                 total_sloc 51221 | 51221; n_cycles
+                 1 | 1; alphaleak 0 | 0; mypy 260 |
+                 Success: no issues found in 260
+                 source files; lint-imports 2 kept
+                 0 broken | Contracts: 2 kept, 0
+                 broken.; universe 1 | 1 passed in
+                 110.27s (0:01:50); tests/docs 107 |
+                 107 passed, 1 warning in 0.28s;
+                 battery synthetic 125 passed, 12
+                 deselected | 125 passed, 12
+                 deselected, 1 warning in 866.73s
+                 (0:14:26); battery real 15 passed |
+                 15 passed; Counter N 1 | N=1,
+                 ORACLE=94cccbc67a59726e0c07bda1f6edb029f6b36270159a74f1d736e41c6cd8c6cf;
+                 config register 85608dae...655e |
+                 85608DAEEE933566B941DBD2CB53C63185510796EEBC35FEDB4C25BEE639655E;
+                 contract
+                 026636318903194E239D6649B0DFDAC5C5E9E2DB55D05E98E2ED41E91BA06162,
+                 guard.ps1
+                 25E6CDB0E4B506A194079F19143DE5CA437DFB19A5D48AB14A3266361A8C2285,
+                 hooks.json
+                 FEE2949866582B47F89A73A99D87BB2734A8B2728F4A21F008EFFEB039EEFA10,
+                 each unchanged from T-24b; git diff
+                 --stat b8ad0d90 HEAD -- .cursor src
+                 empty.
+  GATES:         Python 3.12.13; .venv pytest.exe
+                 present. Profile refresh before the
+                 pre capture only (PID 32660, exit
+                 0); none after (no src edit).
+                 Launch checks before each capture:
+                 baseline file and exit file absent,
+                 live 0.
+                 Detached runs, each exit 0, run one
+                 at a time after the post capture:
+                 prepush PID 9284 (12:14:52), -n 4
+                 PID 28100 (12:46:09), battery
+                 synthetic PID 37384 (13:02:53),
+                 battery real
+                 (FEELIES_REQUIRE_BASELINE_CACHE=1)
+                 PID 9204 (13:18:15), universe
+                 (PYTHONHASHSEED 0) PID 10060
+                 (13:25:14); times +08:00 on
+                 2026-12-17. prepush: ok (ruff
+                 check, ruff format, mypy,
+                 lint-imports, pytest). tests/docs
+                 exit 0; config_counter exit 0.
+                 Boundary gate: tests, tool, runner
+                 and runs printed (evidence
+                 C22-0\T-24d); approved by the
+                 CONTINUE.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        pending. CI has not run.
+  CI WATCH:      pending.
+  DEVIATIONS:    1. S4 stopped: the prompt's test-5
+                 fills (100.02, 99.50) omitted the
+                 within-L1 premium (platform.yaml:133
+                 cost_within_l1_impact_factor 0.3);
+                 the run filled at 100.03 and 99.49.
+                 The S4 edits were saved to
+                 %USERPROFILE%\feelies-probes\T-24d\s4_blocked
+                 (s4_tracked.diff
+                 CEF345F522B7EDFE2CF5B7334B7271CE73BF50782387F26DDE1EB92F13F3D7BC,
+                 p14e_runs.py
+                 D073BCCC2B357E6BF6B00D694886BBC7D1BD17B72AEF59C04BF7E17DEF69DAAD),
+                 the tree reverted to 23a4f346, the
+                 operator corrected the prices
+                 (2317e7da), and the edits were
+                 restored byte-identical (same two
+                 SHA256 values; re-diff after apply
+                 the same hash).
+                 2. ruff format re-wrapped three
+                 lines inside 2304548e (two
+                 signatures joined, one call split);
+                 approved at the gate.
+                 3. The prompt's DESIGN, CONSTRUCTED
+                 DAY and TESTS sections were re-sent
+                 by the operator before S3 (the
+                 session no longer held them).
+                 4. baseline_pre-T-24d.json was
+                 moved to
+                 %USERPROFILE%\feelies-probes\T-24d\hold
+                 after the pre capture and restored
+                 after the post capture. SHA256 held
+                 and after the restore
+                 1177778C2CBE5B83C8926EDEC0F09469D7410D295DDC128CF9328FF7546D3186.
+                 git.dirty false on both captures.
+                 No discarded capture.
+                 5. Every T-24d commit carries the
+                 trailer Co-authored-by: Grok Build
+                 <cursoragent@cursor.com> (accepted
+                 by the prompt).
+  STANDING:      contract version 10 (D-267).
+                 Unchanged this rung.
+  EVIDENCE:      gate %USERPROFILE%\feelies-probes\C22-0\T-24d;
+                 rung end
+                 %USERPROFILE%\feelies-probes\C22-0\T-24d\post.
+                 total_files 260; n_modules 209;
+                 n_edges 718; public_symbols 642;
+                 total_sloc 51221; n_cycles 1;
+                 alphaleak 0.
+  N:             1, from tools/exec/config_counter.py
+                 (N=1; the N0 oracle row only).
+                 No configuration was run on 14E
+                 data; constructed data only. No
+                 CONFIG line is written in T-24d.
+  FINDINGS:      F-T24d-1 (CLOSED): the prompt's test-5 prices omitted the within-L1 premium; corrected in 2317e7da.
+                 F-T24d-2 (RECORD, destination T-25 and T-28): regime calibration reads only the previous trading day (regime_calibration.py:42); if it is not cached the run is uncalibrated. T-25 counts such symbol-days before any run. The first out-of-sample day, 2026-08-03, has 2026-07-31 as its previous day, which is embargoed (D-259): an operator decision before T-28.
+                 F-T24d-3 (RECORD): no_rail cannot tell a close with no rail from a zero-spread entry closed on stale data; both are skipped by the spread check and counted in no_rail_closes.
+                 F-C22-7 (RECORD): for an engine exit the calibrator's resting count is one quote lower than the router's; it matters only when exactly passive_max_resting_ticks - 1 quotes arrive before the order does.
+                 Closed in this rung: F-C22-1, F-C22-4 (R10), F-C22-5 (R8), F-C22-6 (R7), F-C22-8 (R11), F-T24b-2 (test_sensitivity_pricings_fields).
+  NOTES:         commits in order: SPEC
+                 0bc6ce9c2bd05d2bad8cc7122de30569f023ec8c,
+                 TEST
+                 23a4f346e8c3b090813e89ae391a9892ca4ea7c1,
+                 TEST (test-5 correction)
+                 2317e7da830008e72db0a0973d5c34971742b5e3,
+                 IMPL
+                 2304548ef890f1a75cbb4e03ae69fc17a1a75558,
+                 BASE
+                 8c326db56e0932675040b0626623fdc48042636d,
+                 ledger this commit. No src/ edit.
+                 No push.
+                 Two readings accepted at the gate:
+                 OrderAck.report_received_ns 0 is
+                 unset, so fill time is then
+                 timestamp_ns (events.py:514-516,
+                 532); a D-215 no-rail close shows
+                 as entry_spread_ticks 0 with
+                 closed_on_stale_data True
+                 (p14e_runs.no_rail at 2304548e),
+                 counted in result.json
+                 no_rail_closes.
+                 D-294's ASSUMES held on both
+                 constructed engine trades (entry
+                 spread 2 and 2); each engine run
+                 checks it again (D-299 R5).
+                 Durations: pre capture pytest
+                 2861.38 s (0:47:41); post capture
+                 pytest 2934.21 s (0:48:54);
+                 prepush pytest 1813.33 s
+                 (0:30:13); -n 4 990.03 s
+                 (0:16:30); battery synthetic
+                 866.73 s (0:14:26); battery real
+                 387.72 s (0:06:27); universe
+                 110.27 s (0:01:50).
