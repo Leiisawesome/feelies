@@ -3865,6 +3865,51 @@ Mechanism: one new tool under tools/exec, a one-line pattern change in
   another, and tests; no src/ file changes; no 14E data is read.
 END D-306
 
+BEGIN D-307
+D-307 — T-25b legacy arm: run plan, pilot, the N commit, prediction
+
+Decided by the operator, 2026-12-19 (chat 23: 1a, 2a, 3a, 4a and (a)).
+Evidence: census C23-5 at 26ff5295; D-305.
+- Lists: one run list per alpha (plan once per legacy config); runs root
+  %USERPROFILE%\feelies-probes\C23-6\T-25b\arms; the lists run one at a
+  time, detached (contract 137-151).
+- Pilot: the first row of each list as one detached run before the rest;
+  time per run, bytes per run folder and free disk reported; the
+  operator's go before the four lists. A projected 700 runs above half the
+  free space of the runs drive is a STOP. Pilot rows are skipped on resume
+  and counted like any run.
+- Gate: boundary. Stops after the pilot and after the feasibility report,
+  for the operator's decision (F-C22-2) before the ledger.
+- Committed results: docs/architecture/target/out/exec/p14e/feasibility.json
+  and one <alpha>.feasibility_rows.csv per alpha. Run lists and raw runs
+  stay under feelies-probes; each list's sha256 goes in the ledger.
+- The N commit: the ledger commit carries the four CONFIG lines, the
+  register written by config_counter.py --write, the plan line Counter N
+  1 -> 5, and test_committed_ledger_n's pin 1 -> 5. Inside that commit the
+  pin fails first (quoted), then passes. Both captures precede the
+  ## T-25b heading (contract 135); the post capture predates N's move. It
+  is checked after the commit by test_config_counter.py and the prepush
+  gate; CI on the PR head is the full-suite check.
+Pre-registered prediction (T-25b), against baseline_post-T-25a.json:
+Changes (ledger commit only): Counter N 1 -> 5 (four legacy in-sample
+  identities, one per alpha, all distinct); the register gains four rows
+  and its sha256 changes; plan Counter N line 5; the pin 5. No test count
+  changes.
+Holds: full 5706 passed, 0 failed, 44 skipped, 2 xfailed; prepush 5685
+  passed, 5 skipped, 61 deselected, 1 xfailed; -n 4 and CI Tests 5685;
+  determinism 148; parity 64, changed 0; fingerprint
+  261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files
+  1; mypy 260; lint-imports 2 kept 0 broken; universe 1; tests/docs 107;
+  battery synthetic 125 passed, 12 deselected; battery real 15 passed,
+  5737 deselected; ruff format 842; contract and hooks unchanged; no src/
+  change; every other field of the baseline capture.
+Not predicted: the feasibility verdicts, judged by D-281 item 10 and
+  D-300.
+Mechanism: arm-runner runs on cached in-sample days write outside the
+  repository; the committed results are data files; the N commit moves the
+  counter and its three checks together.
+END D-307
+
 ### D-66 pre-registered prediction
 
 ```
