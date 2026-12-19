@@ -47,7 +47,14 @@ from tools.exec.p14e_calibrate import (
     sensitivity_pricings,
     spread_scaling,
 )
-from tools.exec.p14e_runs import SavedRun, arm_events, entries, feasibility_rows, load_run, tape_quotes
+from tools.exec.p14e_runs import (
+    SavedRun,
+    arm_events,
+    entries,
+    feasibility_rows,
+    load_run,
+    tape_quotes,
+)
 from tools.exec.p14e_stats import cluster_mean, delta_bps, feasibility, pairs, power_gate
 
 _REPO = Path(__file__).resolve().parents[2]
@@ -99,7 +106,9 @@ def _result(out: Path) -> dict[str, Any] | None:
     return data
 
 
-def _saved(rows: Sequence[Row], cache_dir: Path) -> Iterator[tuple[Row, SavedRun, tuple[NBBOQuote, ...]]]:
+def _saved(
+    rows: Sequence[Row], cache_dir: Path
+) -> Iterator[tuple[Row, SavedRun, tuple[NBBOQuote, ...]]]:
     """Each row's CLEAN saved run of the row's identity and, if it has entries, its tape."""
     for row in rows:
         out = Path(row["out"])
@@ -116,7 +125,9 @@ def _saved(rows: Sequence[Row], cache_dir: Path) -> Iterator[tuple[Row, SavedRun
 def _plan(args: argparse.Namespace) -> int:
     root = args.runs_root
     if _inside_repo(root):
-        print(f"--runs-root must resolve outside the repository: {root.resolve()}", file=sys.stderr)
+        print(
+            f"--runs-root must resolve outside the repository: {root.resolve()}", file=sys.stderr
+        )
         return 2
     configs: dict[str, tuple[str, str]] = {}
     for config in args.config:
@@ -126,7 +137,9 @@ def _plan(args: argparse.Namespace) -> int:
             return 2
         configs[alpha_id] = (config.resolve().as_posix(), identity(load_config(config)))
     with args.runnable.open(encoding="utf-8", newline="") as handle:
-        days = sorted((r["symbol"], r["day"]) for r in csv.DictReader(handle) if r["runnable"] == "True")
+        days = sorted(
+            (r["symbol"], r["day"]) for r in csv.DictReader(handle) if r["runnable"] == "True"
+        )
     lines = [",".join(COLUMNS)]
     counts: dict[str, int] = {}
     for alpha_id in sorted(configs):
@@ -172,7 +185,9 @@ def _runner_argv(row: Row, cache_dir: Path) -> list[str]:
 
 
 def _stop(status: Path, code: int, row: Row, reason: str) -> int:
-    body: dict[str, Any] = {name: row[name] for name in ("alpha_id", "arm", "symbol", "day", "out")}
+    body: dict[str, Any] = {
+        name: row[name] for name in ("alpha_id", "arm", "symbol", "day", "out")
+    }
     _write_json(status, {**body, "code": code, "reason": reason})
     print(f"STOP: {reason}", file=sys.stderr)
     return code
@@ -200,7 +215,9 @@ def _run(args: argparse.Namespace) -> int:
             ):
                 counts["SKIPPED"] += 1
             else:
-                rc = subprocess.run(_runner_argv(row, args.cache_dir), cwd=_REPO, check=False).returncode
+                rc = subprocess.run(
+                    _runner_argv(row, args.cache_dir), cwd=_REPO, check=False
+                ).returncode
                 if rc != 0:
                     code = _stop(status, rc, row, f"arm runner exit {rc}")
                     break
@@ -265,7 +282,9 @@ def _feasibility(args: argparse.Namespace) -> int:
             found.extend(got)
             left_out += left
             half.extend(half_spreads_bps(run, quotes))
-            lines.extend(f"{run.symbol},{day.isoformat()},{value!r},{fwd!r}" for value, fwd, day in got)
+            lines.extend(
+                f"{run.symbol},{day.isoformat()},{value!r},{fwd!r}" for value, fwd, day in got
+            )
         mean, lo, hi, days_used, n, passed = feasibility(found)
         strengths = len({abs(value) for value, _, _ in found})
         report[alpha_id] = {
@@ -352,7 +371,11 @@ def _calibration(args: argparse.Namespace) -> dict[str, Any]:
     cutoff = CUTOFF_SECONDS * _NS
     horizon = calibrate_horizon(horizon_table(found, tapes, cutoff))
     if horizon.stop is not None:
-        return {"status": "STOP", "stops": [f"horizon {horizon.stop}"], "horizon": dataclasses.asdict(horizon)}
+        return {
+            "status": "STOP",
+            "stops": [f"horizon {horizon.stop}"],
+            "horizon": dataclasses.asdict(horizon),
+        }
     t_ns = horizon.T_seconds * _NS
     table = adverse_table(found, tapes, pricing, t_ns, cutoff)
     variants = {
@@ -413,7 +436,9 @@ def _calibration(args: argparse.Namespace) -> dict[str, Any]:
 
 def _calibrate(args: argparse.Namespace) -> int:
     if _inside_repo(args.runs_root):
-        print(f"--runs-root must resolve outside the repository: {args.runs_root}", file=sys.stderr)
+        print(
+            f"--runs-root must resolve outside the repository: {args.runs_root}", file=sys.stderr
+        )
         return 2
     args.out_dir.mkdir(parents=True, exist_ok=True)
     try:
@@ -434,7 +459,9 @@ def _calibrate(args: argparse.Namespace) -> int:
 def _power(args: argparse.Namespace) -> int:
     alpha_id = args.alpha_id
     legacy = [
-        r for r in read_list(args.legacy_list) if r["alpha_id"] == alpha_id and r["arm"] == "legacy"
+        r
+        for r in read_list(args.legacy_list)
+        if r["alpha_id"] == alpha_id and r["arm"] == "legacy"
     ]
     engine = {
         (r["symbol"], r["day"]): r

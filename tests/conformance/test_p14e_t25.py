@@ -630,9 +630,7 @@ def _calibration_day(day: date, kinds: str) -> tuple[list[NBBOQuote], list[_Trad
     return tape, trades
 
 
-def _calibrate(
-    tmp_path: Path, kinds: str, missing: bool = False
-) -> tuple[int, Path, Path, Path]:
+def _calibrate(tmp_path: Path, kinds: str, missing: bool = False) -> tuple[int, Path, Path, Path]:
     tmp_path.mkdir(parents=True, exist_ok=True)
     cache = tmp_path / "cache"
     runs = tmp_path / "runs"
