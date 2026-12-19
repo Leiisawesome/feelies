@@ -6337,3 +6337,309 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  check duration above 1350 s
                  (guard): false (1127 s, 647 s).
                  fired no.
+
+## T-25a T-25 driver and counter heading fix (D-304 to D-306)
+
+  VERDICT:       passed. Boundary gate approved by
+                 the operator (CONTINUE APPROVE) on
+                 the printed branch diff (diff.txt
+                 A934993A8CE71AA5CE2007C8019D7035DA529121736E40F0F528771158C48602,
+                 1458 lines).
+  DECISIONS:     D-304, D-305, D-306 (new).
+                 Prediction committed in the spec
+                 commit (D-306) before the pre capture
+                 and not amended.
+  E0:            fail-first on
+                 ed7f0841df6e9a7c24e6c13814cafee1d717d8cd,
+                 failed before yes, pass after yes.
+                 tests/conformance/test_p14e_t25.py
+                 (collection):
+                 E   ModuleNotFoundError: No module named 'tools.exec.p14e_t25'
+                 1 warning, 1 error in 0.28s.
+                 tests/conformance/test_config_counter.py:
+                 test_lettered_heading_files_config_line
+                 failed.
+                 E       AssertionError: assert [('bbbbbbbbbb...ple', 'T-23')] == [('bbbbbbbbbb...le', 'T-25b')]
+                 1 failed, 11 passed, 1 warning in
+                 0.80s.
+                 After 8587fda6, both files in one
+                 command: 24 passed, 1 warning in
+                 3.09s. Existing suites (p14e_runs,
+                 p14e_arm_runner, p14e_calibrate,
+                 p14e_stats) after 967355b1: 65
+                 passed, 1 warning in 41.66s.
+  TREE:          BASE SHA
+                 9cbb32d7d6e75248ee498789859a4dc86673f020;
+                 RESULT SHA
+                 95036dbb0ba11f3b93e7170ebb0e54e2c17135ed
+                 (before this ledger commit).
+                 git diff --stat 9cbb32d7..HEAD,
+                 before this ledger commit:
+                  docs/architecture/target/out/exec/baseline_post-T-25a.json | 117 +++++++++
+                  docs/architecture/target/out/exec/baseline_pre-T-25a.json  | 117 +++++++++
+                  docs/architecture/target/out/phase14e_calibration.md       |   4 +-
+                  docs/architecture/target/position_engine/decisions.md      |  82 ++++++
+                  tests/conformance/test_config_counter.py                   |   6 +
+                  tests/conformance/test_p14e_t25.py                         | 755 +++++++++++++++
+                  tools/exec/config_counter.py                               |   2 +-
+                  tools/exec/p14e_t25.py                                     | 553 +++++++++++
+                  8 files changed, 1634 insertions(+), 2 deletions(-)
+                 FILES: declared 9 (with the 2
+                 capture files and this ledger) |
+                 touched 9 (with this ledger).
+  SPEC:          9ce889ed1182e358d4e7a051218c4507326d34fa.
+                 D-304, D-305 and D-306 inserted
+                 after END D-303, each after one
+                 empty line; decisions.md LF 3921 ->
+                 4003; BEGIN/END D-304 3786/3796,
+                 D-305 3798/3840, D-306 3842/3866;
+                 ### D-66 pre-registered prediction
+                 3868. Plan row T-25 replaced by rows
+                 T-25a, T-25b, T-25c (lines 51-53);
+                 phase14e_calibration.md 74 -> 76 LF.
+                 Line counts by LF count.
+  TEST:          ed7f0841df6e9a7c24e6c13814cafee1d717d8cd
+                 (corrected; supersedes 6432da22, see
+                 DEVIATIONS 2).
+                 tests/conformance/test_p14e_t25.py
+                 12 functions (new);
+                 tests/conformance/test_config_counter.py
+                 11 -> 12
+                 (test_lettered_heading_files_config_line).
+                 No parametrisation, no markers.
+  IMPL:          967355b1db8ff50b80a1aae9a38793ba1875f528.
+                 tools/exec/p14e_t25.py (new: plan,
+                 run, feasibility, calibrate, power;
+                 half_spreads_bps, round_trip_fees);
+                 tools/exec/config_counter.py:44
+                 ^## (T-\d+)\b -> ^## (T-\d+[a-z]?)\b
+                 (F-C23-1). Format commit
+                 8587fda6a63704bdea3e6076c3dd5d9bc3d8728e
+                 (layout only, DEVIATIONS 3). ruff
+                 check and ruff format --check clean
+                 on the four Python files.
+  BASE:          95036dbb0ba11f3b93e7170ebb0e54e2c17135ed.
+                 pre baseline_pre-T-25a.json on
+                 9ce889ed1182e358d4e7a051218c4507326d34fa,
+                 captured_at
+                 2026-12-19T03:01:19.458134+00:00,
+                 git.dirty false, porcelain [],
+                 PID 39676, script written
+                 2026-12-19T11:01:18+08:00, exit 0,
+                 BASELINE GREEN.
+                 Full 5693 passed, 0 failed, 44
+                 skipped, exit 0 (5693 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2843.13s (0:47:23));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 10.41s); parity 64 constants
+                 across 25 modules. SHA256
+                 252B3D5DF48736B18E5A22C0998471F92BCE965016E0B35046562EDADF08ACCB.
+                 post baseline_post-T-25a.json on
+                 8587fda6a63704bdea3e6076c3dd5d9bc3d8728e,
+                 captured_at
+                 2026-12-19T05:37:05.690337+00:00,
+                 git.dirty false, porcelain [],
+                 PID 40552, launched
+                 2026-12-19T13:37:05+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5706 passed, 0 failed, 44
+                 skipped, exit 0 (5706 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2330.89s (0:38:50));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 10.73s); parity 64 constants
+                 across 25 modules. SHA256
+                 8CFD7300298C37FE4336B38022B6F1599AC263B0565BD8C528F473530F969E0F.
+                 compare parity-only pre-T-25a ->
+                 post-T-25a, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 JSON paths that differ:
+                 captured_at, determinism.tail,
+                 git.sha, label, tests.passed
+                 (5693 -> 5706), tests.tail (6);
+                 90 unchanged; leaves 96.
+                 Changes, predicted (D-306) |
+                 actual, each MATCH except CI Tests
+                 (pending): full 5693 -> 5706
+                 passed | 5706; prepush 5672 ->
+                 5685 passed | 5685 passed,
+                 5 skipped, 61 deselected,
+                 1 xfailed, 49 warnings in 1405.83s
+                 (0:23:25); -n 4 5672 -> 5685 |
+                 5685 passed, 5 skipped, 1 xfailed,
+                 53 warnings in 705.68s (0:11:45);
+                 CI Tests 5672 -> 5685 | pending
+                 (CI not run); battery real
+                 deselected 5724 -> 5737 | 15
+                 passed, 5737 deselected, 1 warning
+                 in 410.57s (0:06:50); ruff format
+                 841 -> 842 | 842 files already
+                 formatted.
+                 Holds, predicted | actual, each
+                 MATCH: 0 failed, 44 skipped,
+                 2 xfailed (full) | 0, 44, 2;
+                 prepush 5 skipped, 61 deselected,
+                 1 xfailed | 5, 61, 1; determinism
+                 148 | 148; parity 64, changed 0 |
+                 64, 0; fingerprint
+                 261f203f...ba97, files 1 |
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1; total_files 260 | 260;
+                 n_modules 209 | 209; n_edges 718 |
+                 718; public_symbols 642 | 642;
+                 total_sloc 51221 | 51221; n_cycles
+                 1 | 1; alphaleak 0 | 0; mypy 260 |
+                 Success: no issues found in 260
+                 source files; lint-imports 2 kept
+                 0 broken | Contracts: 2 kept, 0
+                 broken.; universe 1 | 1 passed in
+                 113.16s (0:01:53); tests/docs 107 |
+                 107 passed, 1 warning in 0.28s;
+                 battery synthetic 125 passed, 12
+                 deselected | 125 passed, 12
+                 deselected, 1 warning in 593.14s
+                 (0:09:53); battery real 15 passed |
+                 15 passed; Counter N 1 | N=1,
+                 ORACLE=94cccbc67a59726e0c07bda1f6edb029f6b36270159a74f1d736e41c6cd8c6cf;
+                 config register 85608dae...655e |
+                 85608DAEEE933566B941DBD2CB53C63185510796EEBC35FEDB4C25BEE639655E;
+                 contract
+                 026636318903194E239D6649B0DFDAC5C5E9E2DB55D05E98E2ED41E91BA06162,
+                 guard.ps1
+                 25E6CDB0E4B506A194079F19143DE5CA437DFB19A5D48AB14A3266361A8C2285,
+                 hooks.json
+                 FEE2949866582B47F89A73A99D87BB2734A8B2728F4A21F008EFFEB039EEFA10,
+                 each unchanged from T-24f; git diff
+                 --stat arch/exec..exec/T-25a --
+                 .cursor empty; -- src empty.
+  GATES:         Python 3.12.13; .venv pytest.exe
+                 present. Profile refresh before the
+                 pre capture (PID 21232, exit 0) and
+                 before the post capture (PID 40692,
+                 2026-12-19T13:35:59+08:00, exit 0).
+                 Launch checks before the post
+                 capture: baseline file and exit file
+                 absent, live 0, porcelain 0.
+                 Detached runs, each exit 0, run one
+                 at a time after the post capture:
+                 prepush PID 27096 (14:17:24), -n 4
+                 PID 11000 (14:41:47), battery
+                 synthetic PID 9492 (14:53:43),
+                 battery real
+                 (FEELIES_REQUIRE_BASELINE_CACHE=1)
+                 PID 38596 (15:04:41), universe
+                 (PYTHONHASHSEED 0) PID 42868
+                 (15:12:00); times +08:00 on
+                 2026-12-19. prepush: ok (ruff
+                 check, ruff format, mypy,
+                 lint-imports, pytest). tests/docs
+                 exit 0; config_counter exit 0.
+                 Boundary gate: branch log, diff.txt
+                 and checks printed (evidence
+                 C23-4\T-25a); approved by the
+                 CONTINUE.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        pending. CI has not run.
+  CI WATCH:      pending.
+  DEVIATIONS:    1. The S3 fail-first command ran both
+                 test files in one pytest session; the
+                 collection error in
+                 test_p14e_t25.py interrupted the
+                 session (1 warning, 1 error in
+                 0.35s). Prompt error; amended by the
+                 operator to one command per file.
+                 2. Test-setup defect at
+                 test_p14e_t25.py:412 (list written
+                 into tmp_path/work, never created),
+                 committed in 6432da22; S5 re-run 1
+                 failed, 23 passed. Reverted by
+                 07cb0228 (tree
+                 c8dd6d6e6f5cc512903645aa9ed5ed75ed0f6da2,
+                 equal to 9ce889ed's); corrected in
+                 ed7f0841 by one added line,
+                 (tmp_path / "work").mkdir(); fail-first
+                 re-run as before.
+                 3. Layout-only format commit
+                 8587fda6 (ruff format of
+                 tools/exec/p14e_t25.py and
+                 tests/conformance/test_p14e_t25.py,
+                 38 insertions, 13 deletions). AST
+                 sha256 equal before and after:
+                 p14e_t25.py
+                 7206a14519c9f7e3ebdc00f52026f638b926c0d4bf4b0ef53c9132c60c4e89ed,
+                 test_p14e_t25.py
+                 1e87ee37ac1b9dc7f3932bfbd720dfd2b732396465b5e65a47609326a7d06b09.
+                 4. The step-3 base copy
+                 (step3_base\test_p14e_t25.py, sha256
+                 659656E34EFE2D1F0C2A37FD3AA7A5EB0AA097887AFF7ED8C5DE9AE16ED52E8E)
+                 was deleted during cleanup; its diff
+                 against the corrected file is kept
+                 in STEP3_test_fix.txt.
+                 5. baseline_pre-T-25a.json was held
+                 at %USERPROFILE%\feelies-probes\C23-4\T-25a\held
+                 during the post capture, because
+                 tools/exec/baseline.py:174 counts
+                 untracked files as dirty; restored
+                 after. SHA256 held and after the
+                 restore
+                 252B3D5DF48736B18E5A22C0998471F92BCE965016E0B35046562EDADF08ACCB.
+                 git.dirty false on both captures.
+                 No discarded capture.
+                 6. Every T-25a commit carries the
+                 trailer Co-authored-by: Grok Build
+                 <cursoragent@cursor.com> (D-304).
+  STANDING:      contract version 10 (D-267).
+                 Unchanged this rung.
+  EVIDENCE:      gate and rung end
+                 %USERPROFILE%\feelies-probes\C23-4\T-25a.
+                 total_files 260; n_modules 209;
+                 n_edges 718; public_symbols 642;
+                 total_sloc 51221; n_cycles 1;
+                 alphaleak 0.
+  N:             1, from tools/exec/config_counter.py
+                 (N=1; the N0 oracle row only).
+                 No configuration was run on 14E
+                 data; T-25a tests use constructed
+                 data only. No CONFIG line is written
+                 in T-25a.
+  FINDINGS:      F-C23-1 (fixed in T-25a, D-306): config_counter.py:44 filed CONFIG lines under lettered headings to the last unlettered heading; the pattern now accepts one optional lower-case letter.
+  NOTES:         commits in order: SPEC
+                 9ce889ed1182e358d4e7a051218c4507326d34fa,
+                 TEST (defective)
+                 6432da22dd8c96aa257119391a5c01a69f6f0789,
+                 REVERT
+                 07cb02287fbb8eb1dcc638cb74001ef5c7711d61,
+                 TEST
+                 ed7f0841df6e9a7c24e6c13814cafee1d717d8cd,
+                 IMPL
+                 967355b1db8ff50b80a1aae9a38793ba1875f528,
+                 FORMAT
+                 8587fda6a63704bdea3e6076c3dd5d9bc3d8728e,
+                 BASE
+                 95036dbb0ba11f3b93e7170ebb0e54e2c17135ed,
+                 ledger this commit. No src/ edit.
+                 No push. No network call by the
+                 executor.
+                 power floors pairs per session
+                 (len(pairs) // sessions), which
+                 lowers n_oos and so power
+                 (conservative).
+                 The D-294 H3, D-295, D-296 and A9
+                 operator-decision flags are written
+                 into the curve file and read by
+                 T-25c before any engine run.
+                 Durations: pre capture pytest
+                 2843.13 s (0:47:23); post capture
+                 pytest 2330.89 s (0:38:50);
+                 prepush pytest 1405.83 s
+                 (0:23:25); -n 4 705.68 s
+                 (0:11:45); battery synthetic
+                 593.14 s (0:09:53); battery real
+                 410.57 s (0:06:50); universe
+                 113.16 s (0:01:53).

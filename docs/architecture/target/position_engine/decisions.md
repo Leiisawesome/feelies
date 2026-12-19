@@ -3783,6 +3783,88 @@ Mechanism: two tools and tests, no src/ change; the cache grows outside the
   repository and no committed test reads the new days.
 END D-303
 
+BEGIN D-304
+D-304 — Executor commit trailer
+
+Decided by the operator, 2026-12-19 (chat 23). Evidence: census C23-0 Q1.
+- Grok Build appends the trailer 'Co-authored-by: Grok Build
+  <cursoragent@cursor.com>' to commits it writes. The trailer is accepted;
+  every other part of a commit message is exactly as the prompt gives it.
+  This covers f30f6f3e and 9cbb32d7; no ledger correction.
+- The contract is unchanged. Removing the trailer needs a probe of a tool
+  setting and a decision that supersedes this one.
+END D-304
+
+BEGIN D-305
+D-305 — T-25 rung shape and the driver (T-25a)
+
+Decided by the operator, 2026-12-19 (chat 23 decisions: shape A, driver
+1a-5a). Evidence: censuses C23-1 to C23-3 at 9cbb32d7. Code:
+tools/exec/p14e_t25.py.
+- Shape: T-25a driver on constructed data; T-25b legacy arm and
+  feasibility, stopping for the operator's decision (F-C22-2); T-25c
+  calibration, engine arm and power. Raw runs stay under feelies-probes;
+  committed results go to docs/architecture/target/out/exec/p14e/ from
+  T-25b.
+- plan: reads a runnable csv (p14e_runs runnable), configs, an arm and a
+  runs root that must resolve outside the repository. Writes the run list
+  csv (alpha_id, arm, config, identity, symbol, day, out) for runnable rows
+  only, sorted by alpha_id, symbol, day; out =
+  <runs root>/<alpha_id>/<arm>/<symbol>/<day>; identity from
+  config_counter.identity. Prints ROWS, rows per alpha, the identities and
+  the list's SHA256.
+- run: one subprocess per row, sys.executable scripts/p14e_arm_runner.py
+  with the row's arguments, sample in-sample. A row whose result.json has
+  status CLEAN and the row's identity is skipped. A row folder that exists
+  without result.json is a STOP before any launch. The first non-zero exit
+  writes the status file and ends the command with that code. At the end
+  it writes config_lines.txt: the distinct config_line.txt lines in list
+  order. Prints DONE, SKIPPED, NO_TRADE (trades 0) and STOPPED.
+- feasibility: per alpha, the saved legacy runs and their tapes;
+  p14e_runs.feasibility_rows at the spec's horizon_seconds with the
+  calibrator's cutoff (CUTOFF_SECONDS); p14e_stats.feasibility; the count
+  left out; the number of distinct strengths (one = reported as a direction
+  test, D-300); delta (D-281 item 8) from the half-spread in bps of the mid
+  at each entry's last VALID quote at or before its release quote. Writes a
+  rows csv per alpha and feasibility.json (sorted keys, one final newline).
+- calibrate: one alpha, its legacy entries and tapes: horizon, adverse
+  with the A9 variants, spread scaling, target for liquidity_provision only
+  (archetypes from D-274), fee_ticks, assemble_policy; writes the curve file
+  <out dir>/<curve_ref>.json, the exit_policy json and, by write_engine_arm,
+  the engine config under the runs root. A calibrator STOP token or a raise
+  writes the result and exits 3 (F-T24b-1).
+- power: pairs legacy and engine runs (exit_attribution.attribute,
+  p14e_stats.pairs), the item-1 cluster standard error, delta from
+  feasibility.json, power_gate with a required --oos-sessions whose value
+  T-25c's design sets.
+END D-305
+
+BEGIN D-306
+D-306 — Chat-23 finding and the T-25a prediction
+
+- F-C23-1 (fixed in T-25a): config_counter.py:44 matched headings with
+  ^## (T-\d+)\b, so a lettered heading (T-24a to T-24f, T-25a to T-25c)
+  never matched and its CONFIG lines were filed under the last unlettered
+  heading (## T-23). The pattern accepts one optional lower-case letter
+  after the number. N was not affected.
+Pre-registered prediction (T-25a), against baseline_post-T-24f.json:
+Changes: full 5693 -> 5706 passed (+13: 12 in
+  tests/conformance/test_p14e_t25.py, 1 in
+  tests/conformance/test_config_counter.py; no parametrisation, no
+  markers); prepush 5672 -> 5685 passed; -n 4 and CI Tests 5672 -> 5685;
+  battery real deselected 5724 -> 5737; ruff format 841 -> 842.
+Holds: 0 failed, 44 skipped, 2 xfailed (full); prepush 5 skipped, 61
+  deselected, 1 xfailed; determinism 148; parity 64, changed 0;
+  fingerprint
+  261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files
+  1; mypy 260; lint-imports 2 kept 0 broken; universe 1; tests/docs 107;
+  battery synthetic 125 passed, 12 deselected; battery real 15 passed;
+  Counter N 1; config register, contract and hooks unchanged; every other
+  field of the baseline capture.
+Mechanism: one new tool under tools/exec, a one-line pattern change in
+  another, and tests; no src/ file changes; no 14E data is read.
+END D-306
+
 ### D-66 pre-registered prediction
 
 ```
