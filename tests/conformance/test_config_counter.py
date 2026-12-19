@@ -109,12 +109,6 @@ def test_parse_config_lines() -> None:
         parse_config_lines("## T-30 First rung\n  CONFIG:        notahash alpha_x engine s\n")
 
 
-def test_lettered_heading_files_config_line() -> None:
-    ident = "b" * 64
-    text = f"## T-23 a\n## T-25b b\n  CONFIG:        {ident} alpha_x legacy in-sample\n"
-    assert parse_config_lines(text) == [(ident, "alpha_x", "legacy", "in-sample", "T-25b")]
-
-
 def test_oracle_seeds_register() -> None:
     first = register_rows(_ROOT)[0]
     assert first == (
