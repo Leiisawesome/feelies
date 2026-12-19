@@ -41,7 +41,7 @@ ConfigLine = tuple[str, str, str, str, str]
 Row = tuple[str, str, str, str, str]
 
 _CONFIG = re.compile(r"^  CONFIG:\s+([0-9a-f]{64}) (\S+) (\S+) (\S+)$")
-_HEADING = re.compile(r"^## (T-\d+)\b")
+_HEADING = re.compile(r"^## (T-\d+[a-z]?)\b")
 
 
 def identity(config: PlatformConfig) -> str:
