@@ -785,3 +785,75 @@ def test_rail_subcent_price_raises() -> None:
     )
     with pytest.raises(ValueError):
         rail.on_quote(quote)
+
+
+def _closed_spreads(log: _Log) -> list[int]:
+    return [
+        row.entry_spread_ticks
+        for row in _of(log, PositionClosed)
+        if isinstance(row, PositionClosed)
+    ]
+
+
+def test_spread_frozen_on_first_rail_after_birth() -> None:
+    """contracts.md §2:199-201, D-215. s is the first rail at or after the birth fill; 0 before any rail."""
+    bus, engine, log = _engine()
+    bus.publish(_rail(1, 1_000, _orient(paying=10_001, valuation=10_000)))
+    bus.publish(_slice(2, 1_000, order_id="entry", price="100.01", fill_quantity=1, quantity=1))
+    bus.publish(_rail(3, 2_000, _orient(paying=10_003, valuation=10_000)))
+    bus.publish(_rail(4, 3_000, _orient(paying=10_001, valuation=10_000)))
+    engine.finalize()
+    snaps = [row for row in _of(log, PositionSnapshot) if isinstance(row, PositionSnapshot)]
+    assert [row.entry_spread_ticks for row in snaps] == [3, 3]
+    assert _closed_spreads(log) == [3]
+    bus, engine, log = _engine()
+    bus.publish(_rail(1, 1_000, _orient(paying=10_002, valuation=10_000)))
+    bus.publish(_slice(2, 1_000, order_id="entry", price="100.02", fill_quantity=1, quantity=1))
+    engine.finalize()
+    assert _closed_spreads(log) == [0]
+
+
+def _spread_policy() -> ExitPolicy:
+    return ExitPolicy(
+        archetype="liquidity_provision",
+        declared_shape=None,
+        curve_ref="ARBITRARY_NOT_CALIBRATED",
+        fee_round_trip_ticks=0,
+        horizon=HorizonPolicy(T_ns=16_000_000_000_000, cutoff_before_close_ns=1),
+        adverse=AdversePolicy(
+            blind_limit_ns=_A,
+            centre_spread_multiple=2.5,
+            band_spread_multiple=1,
+            lo_spread_multiple=1.1,
+            hi_spread_multiple=3,
+        ),
+        favorable=FavorablePolicy(form="fixed", quiet_limit_ns=_Q, target_spread_multiple=3.5),
+    )
+
+
+def test_spread_multiple_levels_from_contract_text() -> None:
+    """contracts.md §9 Spread-multiple levels (D-285, D-286).
+
+    ticks(m) = max(1, floor(m × s)); band_t = 2 × max(0, floor(b/2 × s)); at s = 3,
+    centre 2.5 gives 7, band 1 gives 2, target 3.5 gives 10. At s = 0 the level is 1.
+    """
+    bus, engine, log = _engine(_spread_policy())
+    bus.publish(_rail(1, 1_000, _orient(paying=10_003, valuation=10_000)))
+    bus.publish(_slice(2, 1_000, order_id="entry", price="100.03", fill_quantity=1, quantity=1))
+    bus.publish(_rail(3, 2_000, _orient(paying=10_003, valuation=10_000)))
+    centre = max(1, (5 * 3) // 2)
+    band = 2 * max(0, (1 * 3) // 2)
+    target = max(1, (7 * 3) // 2)
+    digest = hashlib.sha256(b"SYN|sig|1000|LONG").digest()[:8]
+    level = (centre - band // 2) + int.from_bytes(digest, "big") % (band + 1)
+    gates = [row for row in _of(log, GateDecision) if isinstance(row, GateDecision)]
+    assert [row.drawn_level_ticks for row in gates if row.gate == "ADVERSE"] == [level]
+    assert [row.reference_ticks for row in gates if row.gate == "FAVORABLE"] == [target]
+    engine.finalize()
+    closed = [row for row in _of(log, PositionClosed) if isinstance(row, PositionClosed)]
+    assert [row.drawn_level_ticks for row in closed] == [level]
+    bus, engine, log = _engine(_spread_policy())
+    bus.publish(_slice(2, 1_000, order_id="entry", price="100.03", fill_quantity=1, quantity=1))
+    engine.finalize()
+    closed = [row for row in _of(log, PositionClosed) if isinstance(row, PositionClosed)]
+    assert [(row.entry_spread_ticks, row.drawn_level_ticks) for row in closed] == [(0, 1)]

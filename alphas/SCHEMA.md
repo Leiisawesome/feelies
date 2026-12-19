@@ -183,6 +183,8 @@ Opt-in by presence. Absent means the position engine is not enabled by this alph
 
 Seconds fields are converted to integer nanoseconds on the manifest (`× 1_000_000_000`). Tick fields stay in ticks. `premium_bps` is bps. `giveback_spread_multiple` is a multiple of entry spread.
 
+One unit per block (D-285): the `exit_policy` block, across `adverse` and `favorable`, is in tick form (`*_ticks` level keys) or spread form (`*_spread_multiple` level keys), never both. Any spread-form key present makes the block spread form, and then every tick-form level key must be absent; in tick form every spread-form key must be absent. A spread-form level converts to ticks per cell from the frozen entry spread `s`: `max(1, floor(m × s))`, band `2 × max(0, floor(b/2 × s))`, exact (`Fraction`, no float). `fee_round_trip_ticks`, `giveback_spread_multiple`, `premium_bps` and the time fields are unit-free and unchanged.
+
 | Field | Type | Unit |
 |---|---|---|
 | `archetype` | `liquidity_provision` \| `informed_flow_following` \| `declared_other` |  |
@@ -192,16 +194,23 @@ Seconds fields are converted to integer nanoseconds on the manifest (`× 1_000_0
 | `horizon.T_seconds` | int > 0 | seconds |
 | `horizon.cutoff_before_close_seconds` | int > 0 | seconds |
 | `adverse.centre_ticks` | int > 0 | ticks |
+| `adverse.centre_spread_multiple` | number > 0 | spread multiples. Spread form. |
 | `adverse.band_ticks` | even int ≥ 0 | ticks |
+| `adverse.band_spread_multiple` | number ≥ 0 | spread multiples. Spread form. |
 | `adverse.lo_ticks` | int > 0 | ticks |
+| `adverse.lo_spread_multiple` | number > 1 | spread multiples. Spread form. |
 | `adverse.hi_ticks` | int | ticks |
+| `adverse.hi_spread_multiple` | number > 0 | spread multiples. Spread form. |
 | `adverse.blind_limit_seconds` | int > 0 | seconds |
 | `adverse.crossing_ticks` | int | ticks. Forbidden on `ARBITRARY_NOT_CALIBRATED`. Required otherwise. |
+| `adverse.crossing_spread_multiple` | number | spread multiples. Spread form. Forbidden on `ARBITRARY_NOT_CALIBRATED`. Required otherwise. |
 | `adverse.premium_bps` | number | bps. Forbidden on `ARBITRARY_NOT_CALIBRATED`. Required when `centre_ticks` < `crossing_ticks`. |
 | `favorable.form` | `fixed` \| `trailing` |  |
 | `favorable.target_ticks` | int | ticks. Required for `fixed`. |
+| `favorable.target_spread_multiple` | number > 1 | spread multiples. Spread form; required for `fixed`. |
 | `favorable.giveback_spread_multiple` | number | spread multiples. Required for `trailing`. |
 | `favorable.ceiling_ticks` | int | ticks. Optional. |
+| `favorable.ceiling_spread_multiple` | number | spread multiples. Spread form. Optional. |
 | `favorable.quiet_limit_seconds` | int > 0 | seconds |
 
 Load checks (failure does not load):

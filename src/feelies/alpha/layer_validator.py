@@ -28,7 +28,9 @@ from __future__ import annotations
 
 import ast
 import logging
+import math
 from collections.abc import Sequence
+from fractions import Fraction
 from typing import Any
 
 from feelies.core.gate_registry import GATE_ALIASES, record_verdict
@@ -222,6 +224,38 @@ _BANNED_SIGNAL_NAMES: frozenset[str] = frozenset(
         "quit",
     }
 )
+
+# EXIT_POLICY level keys by unit (D-285): one unit per exit_policy block.
+_EXIT_ADVERSE_TICK_KEYS: tuple[str, ...] = (
+    "centre_ticks",
+    "band_ticks",
+    "lo_ticks",
+    "hi_ticks",
+    "crossing_ticks",
+)
+_EXIT_FAVORABLE_TICK_KEYS: tuple[str, ...] = ("target_ticks", "ceiling_ticks")
+_EXIT_ADVERSE_SPREAD_KEYS: tuple[str, ...] = (
+    "centre_spread_multiple",
+    "band_spread_multiple",
+    "lo_spread_multiple",
+    "hi_spread_multiple",
+    "crossing_spread_multiple",
+)
+_EXIT_FAVORABLE_SPREAD_KEYS: tuple[str, ...] = (
+    "target_spread_multiple",
+    "ceiling_spread_multiple",
+)
+
+
+def _exit_multiple(value: Any) -> Fraction | None:
+    """Exact value of a spread multiple (D-101); None when absent or not a finite number."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return Fraction(value)
+    if isinstance(value, float) and math.isfinite(value):
+        return Fraction(repr(value))
+    return None
 
 
 class LayerValidator:
@@ -1188,28 +1222,62 @@ class LayerValidator:
         adverse: dict[str, Any] = adverse_raw if isinstance(adverse_raw, dict) else {}
         favorable: dict[str, Any] = favorable_raw if isinstance(favorable_raw, dict) else {}
 
+        spread = any(k in adverse for k in _EXIT_ADVERSE_SPREAD_KEYS) or any(
+            k in favorable for k in _EXIT_FAVORABLE_SPREAD_KEYS
+        )
+        if spread:
+            if any(k in adverse for k in _EXIT_ADVERSE_TICK_KEYS) or any(
+                k in favorable for k in _EXIT_FAVORABLE_TICK_KEYS
+            ):
+                raise LayerValidationError(
+                    f"{source}: EXIT_POLICY L8 — mixed units: tick-form and spread-form "
+                    f"level keys in one exit_policy block"
+                )
+            if "centre_spread_multiple" not in adverse:
+                raise LayerValidationError(
+                    f"{source}: EXIT_POLICY L8 — neither centre_ticks nor "
+                    f"centre_spread_multiple is declared"
+                )
+
         curve_ref = block.get("curve_ref")
         if not isinstance(curve_ref, str) or not curve_ref.strip():
             raise LayerValidationError(f"{source}: EXIT_POLICY L4 — curve_ref is required")
 
-        positive = (
+        positive: tuple[tuple[str, Any], ...] = (
             ("T_seconds", horizon.get("T_seconds")),
             ("cutoff_before_close_seconds", horizon.get("cutoff_before_close_seconds")),
             ("blind_limit_seconds", adverse.get("blind_limit_seconds")),
             ("quiet_limit_seconds", favorable.get("quiet_limit_seconds")),
-            ("centre_ticks", adverse.get("centre_ticks")),
-            ("lo_ticks", adverse.get("lo_ticks")),
         )
+        if not spread:
+            positive += (
+                ("centre_ticks", adverse.get("centre_ticks")),
+                ("lo_ticks", adverse.get("lo_ticks")),
+            )
         for name, value in positive:
             if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
                 raise LayerValidationError(
                     f"{source}: EXIT_POLICY L8 — {name} must be > 0, got {value!r}"
                 )
-        band = adverse.get("band_ticks")
-        if isinstance(band, bool) or not isinstance(band, int) or band < 0 or band % 2 != 0:
-            raise LayerValidationError(
-                f"{source}: EXIT_POLICY L8 — band_ticks must be even and >= 0, got {band!r}"
-            )
+        if spread:
+            for name in ("centre_spread_multiple", "lo_spread_multiple", "hi_spread_multiple"):
+                multiple = _exit_multiple(adverse.get(name))
+                if multiple is None or multiple <= 0:
+                    raise LayerValidationError(
+                        f"{source}: EXIT_POLICY L8 — {name} must be > 0, got {adverse.get(name)!r}"
+                    )
+            band_multiple = _exit_multiple(adverse.get("band_spread_multiple"))
+            if band_multiple is None or band_multiple < 0:
+                raise LayerValidationError(
+                    f"{source}: EXIT_POLICY L8 — band_spread_multiple must be >= 0, "
+                    f"got {adverse.get('band_spread_multiple')!r}"
+                )
+        else:
+            band = adverse.get("band_ticks")
+            if isinstance(band, bool) or not isinstance(band, int) or band < 0 or band % 2 != 0:
+                raise LayerValidationError(
+                    f"{source}: EXIT_POLICY L8 — band_ticks must be even and >= 0, got {band!r}"
+                )
 
         fee = block.get("fee_round_trip_ticks")
         if isinstance(fee, bool) or not isinstance(fee, int):
@@ -1217,46 +1285,50 @@ class LayerValidator:
                 f"{source}: EXIT_POLICY L8 — fee_round_trip_ticks must be int, got {fee!r}"
             )
         form = str(favorable.get("form", ""))
-        target = favorable.get("target_ticks")
-        if form == "fixed":
-            if isinstance(target, bool) or not isinstance(target, int) or target <= fee + 1:
+        if spread:
+            self._check_exit_spread_levels(adverse, favorable, curve_ref, form, source)
+        else:
+            target = favorable.get("target_ticks")
+            if form == "fixed":
+                if isinstance(target, bool) or not isinstance(target, int) or target <= fee + 1:
+                    raise LayerValidationError(
+                        f"{source}: EXIT_POLICY L1 — fixed target_ticks must be > "
+                        f"fee_round_trip_ticks + 1"
+                    )
+            centre = adverse["centre_ticks"]
+            lo = adverse["lo_ticks"]
+            hi = adverse.get("hi_ticks")
+            if isinstance(hi, bool) or not isinstance(hi, int):
                 raise LayerValidationError(
-                    f"{source}: EXIT_POLICY L1 — fixed target_ticks must be > "
-                    f"fee_round_trip_ticks + 1"
+                    f"{source}: EXIT_POLICY L2 — hi_ticks must be int, got {hi!r}"
                 )
-        centre = adverse["centre_ticks"]
-        lo = adverse["lo_ticks"]
-        hi = adverse.get("hi_ticks")
-        if isinstance(hi, bool) or not isinstance(hi, int):
-            raise LayerValidationError(
-                f"{source}: EXIT_POLICY L2 — hi_ticks must be int, got {hi!r}"
-            )
-        half = band // 2
-        if centre - half < lo or centre + half > hi or lo <= fee + 1:
-            raise LayerValidationError(
-                f"{source}: EXIT_POLICY L2 — adverse band must lie inside [lo, hi] "
-                f"and lo > fee_round_trip_ticks + 1"
-            )
+            half = adverse["band_ticks"] // 2
+            if centre - half < lo or centre + half > hi or lo <= fee + 1:
+                raise LayerValidationError(
+                    f"{source}: EXIT_POLICY L2 — adverse band must lie inside [lo, hi] "
+                    f"and lo > fee_round_trip_ticks + 1"
+                )
 
-        arbitrary = curve_ref == "ARBITRARY_NOT_CALIBRATED"
-        has_cross = "crossing_ticks" in adverse
-        has_premium = "premium_bps" in adverse
-        if arbitrary and (has_cross or has_premium):
-            raise LayerValidationError(
-                f"{source}: EXIT_POLICY L3 — ARBITRARY_NOT_CALIBRATED rejects "
-                f"crossing_ticks and premium_bps"
-            )
-        if not arbitrary:
-            crossing = adverse.get("crossing_ticks")
-            if not has_cross or isinstance(crossing, bool) or not isinstance(crossing, int):
+            arbitrary = curve_ref == "ARBITRARY_NOT_CALIBRATED"
+            has_cross = "crossing_ticks" in adverse
+            has_premium = "premium_bps" in adverse
+            if arbitrary and (has_cross or has_premium):
                 raise LayerValidationError(
-                    f"{source}: EXIT_POLICY L3 — a calibrated curve_ref requires crossing_ticks"
+                    f"{source}: EXIT_POLICY L3 — ARBITRARY_NOT_CALIBRATED rejects "
+                    f"crossing_ticks and premium_bps"
                 )
-            if centre < crossing and not has_premium:
-                raise LayerValidationError(
-                    f"{source}: EXIT_POLICY L3 — centre_ticks tighter than crossing_ticks "
-                    f"requires premium_bps"
-                )
+            if not arbitrary:
+                crossing = adverse.get("crossing_ticks")
+                if not has_cross or isinstance(crossing, bool) or not isinstance(crossing, int):
+                    raise LayerValidationError(
+                        f"{source}: EXIT_POLICY L3 — a calibrated curve_ref requires "
+                        f"crossing_ticks"
+                    )
+                if centre < crossing and not has_premium:
+                    raise LayerValidationError(
+                        f"{source}: EXIT_POLICY L3 — centre_ticks tighter than crossing_ticks "
+                        f"requires premium_bps"
+                    )
 
         archetype = str(block.get("archetype", ""))
         giveback = favorable.get("giveback_spread_multiple")
@@ -1293,6 +1365,57 @@ class LayerValidator:
                 f"{source}: EXIT_POLICY L6 — exit_policy excludes hazard_exit "
                 f"and safety_exit_policy"
             )
+
+    @staticmethod
+    def _check_exit_spread_levels(
+        adverse: dict[str, Any],
+        favorable: dict[str, Any],
+        curve_ref: str,
+        form: str,
+        source: str,
+    ) -> None:
+        """L1–L3 on a spread-form block, in exact fractions (D-285)."""
+        if form == "fixed":
+            target = _exit_multiple(favorable.get("target_spread_multiple"))
+            if target is None or target <= 1:
+                raise LayerValidationError(
+                    f"{source}: EXIT_POLICY L1 — fixed target_spread_multiple must be > 1"
+                )
+        centre = _exit_multiple(adverse.get("centre_spread_multiple"))
+        band = _exit_multiple(adverse.get("band_spread_multiple"))
+        lo = _exit_multiple(adverse.get("lo_spread_multiple"))
+        hi = _exit_multiple(adverse.get("hi_spread_multiple"))
+        if centre is None or band is None or lo is None or hi is None:
+            raise LayerValidationError(
+                f"{source}: EXIT_POLICY L8 — centre, band, lo and hi spread multiples are required"
+            )
+        half = band / 2
+        if centre - half < lo or centre + half > hi or lo <= 1:
+            raise LayerValidationError(
+                f"{source}: EXIT_POLICY L2 — adverse band must lie inside [lo, hi] "
+                f"and lo_spread_multiple > 1"
+            )
+
+        arbitrary = curve_ref == "ARBITRARY_NOT_CALIBRATED"
+        has_cross = "crossing_spread_multiple" in adverse
+        has_premium = "premium_bps" in adverse
+        if arbitrary and (has_cross or has_premium):
+            raise LayerValidationError(
+                f"{source}: EXIT_POLICY L3 — ARBITRARY_NOT_CALIBRATED rejects "
+                f"crossing_spread_multiple and premium_bps"
+            )
+        if not arbitrary:
+            crossing = _exit_multiple(adverse.get("crossing_spread_multiple"))
+            if not has_cross or crossing is None:
+                raise LayerValidationError(
+                    f"{source}: EXIT_POLICY L3 — a calibrated curve_ref requires "
+                    f"crossing_spread_multiple"
+                )
+            if centre < crossing and not has_premium:
+                raise LayerValidationError(
+                    f"{source}: EXIT_POLICY L3 — centre_spread_multiple tighter than "
+                    f"crossing_spread_multiple requires premium_bps"
+                )
 
     def _check_g17_safety_exit_policy(self, spec: dict[str, Any], source: str) -> None:
         """G17 — Stage-0 dual-permission actuation (design rev 5 §2.8 / §3.4).
