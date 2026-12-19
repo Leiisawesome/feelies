@@ -6643,3 +6643,65 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  593.14 s (0:09:53); battery real
                  410.57 s (0:06:50); universe
                  113.16 s (0:01:53).
+
+  NOTES:         stamp T-25as, 2026-12-19, issued
+                 from Claude chat 23 (Feelies 14E
+                 chat 23) (D-263). The original CI,
+                 MERGE, BUGBOT and CI WATCH lines
+                 above are left as written. CI
+                 Tests, predicted (D-306) | actual:
+                 5672 -> 5685 | 5685 (PR-head and
+                 merge runs) | MATCH (was pending).
+                 No exec/T-25a branch, local or
+                 remote. No capture: the stamp
+                 touches the ledger and the plan row
+                 only (contract lines 47-48).
+                 The merge session T-25a-M saved the
+                 check job log three times
+                 (encoding); the clean copy is named
+                 in its INDEX. G5 read by GraphQL
+                 (reviewThreads totalCount 0).
+                 Merge evidence
+                 %USERPROFILE%\feelies-probes\C23-4\T-25a-M\;
+                 stamp evidence
+                 %USERPROFILE%\feelies-probes\C23-4\T-25as\.
+  CI:            PR-head run 50459851643 at
+                 92c105b5d017afe4b9d40aa7eca02d30347f080b
+                 (check 789 s). Tests:
+                 5685 passed in 693.57 s.
+                 Determinism:
+                 148 passed in 7.81 s.
+                 Merge run 50464011914 at
+                 c62b317d165982cf79fe912f30c7a0d120ce3e90
+                 (check 797 s). Tests:
+                 5685 passed in 714.03 s.
+                 Determinism:
+                 148 passed in 8.43 s.
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 c62b317d165982cf79fe912f30c7a0d120ce3e90,
+                 parents
+                 9cbb32d7d6e75248ee498789859a4dc86673f020
+                 then
+                 92c105b5d017afe4b9d40aa7eca02d30347f080b,
+                 tree
+                 fc1aae16cb789aee8ccd4ca44a176a21a8b313fd,
+                 ahead_by 9.
+                 PR #340 exec/T-25a -> arch/exec,
+                 merged 2026-12-19T08:13:39Z. Gates
+                 G1-G5 PASS on head 92c105b5; G5
+                 read by GraphQL (totalCount 0).
+                 Merge run 50464011914 as in CI
+                 above.
+  BUGBOT:        Cursor Bugbot on 92c105b5
+                 completed success; reviews 0,
+                 review comments 0, issue comments 0.
+  CI WATCH:      PR-head (run 50459851643) 789
+                 s, ratio 693.57 / 7.81 =
+                 88.8054; merge-head (run
+                 50464011914) 797 s, ratio 714.03 /
+                 8.43 = 84.7011. Mean 86.7289. Mean
+                 above 92.84 (D-293): false. Any
+                 check duration above 1350 s
+                 (guard): false (789 s, 797 s).
+                 fired no.
