@@ -3910,6 +3910,37 @@ Mechanism: arm-runner runs on cached in-sample days write outside the
   counter and its three checks together.
 END D-307
 
+BEGIN D-308
+D-308 — T-25b amendment: results not produced; feasibility verdicts
+
+Decided by the operator, 2026-12-20 (chat 23: D1a, D2a). Evidence: T-25b
+evidence C23-6\T-25b (lists, summary.txt, diag.txt); census C23-7.
+- The feasibility command aborted (F-C23-2), so the five p14e result files
+  were not produced and leave FILES (12 -> 7). Verdicts are recorded in the
+  ledger from generated output: summary.txt, diag.txt and
+  sig_benign_midcap_v1's printed feasibility line.
+- Verdicts (D-281 item 10, D-300; in-sample legacy arm, 175 symbol-days):
+  sig_benign_midcap_v1 fails: 195 entries, mean daily IC 0.0941, 95% lower
+  bound -0.0883.
+  sig_hawkes_burst_v1 fails: 0 entries; its 12 directional signals were all
+  below the edge-cost gate.
+  sig_inventory_revert_v1 fails: 0 signals and 0 entries. Its sensors are
+  registered and its features built (C23-7 Q6-Q8). INFERRED: its spec
+  defaults need |asym_z| above about 4.43 in a normal regime to clear its
+  5.5 bps cost floor; not measured (F-C23-4).
+  sig_kyle_drift_v1 fails: 3 entries.
+- No alpha passes; T-25c has no input. The campaign's next step is an
+  operator decision (F-C22-2 and the campaign direction), outside T-25b.
+- F-C23-2 (RECORD, tooling): p14e_t25.py:288 lets the ValueError of
+  p14e_stats.feasibility (fewer than 2 days with at least 3 entries) abort
+  the report, leaving earlier alphas' rows csv behind.
+- F-C23-3 (RECORD): run writes config_lines.txt beside the list, so lists
+  sharing a folder overwrite it.
+- F-C23-4 (RECORD): sig_inventory_revert_v1 emitted no signal in 175 runs;
+  cause INFERRED as its threshold; sensor values were not recorded.
+- D-307's prediction is unchanged.
+END D-308
+
 ### D-66 pre-registered prediction
 
 ```
