@@ -6705,3 +6705,337 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  check duration above 1350 s
                  (guard): false (789 s, 797 s).
                  fired no.
+
+## T-25b Legacy arm in-sample runs and feasibility verdicts (D-307, D-308)
+
+  VERDICT:       passed, pending the operator's
+                 read of the diffs (boundary gate,
+                 D-307). Every alpha fails
+                 feasibility (D-308); T-25c has no
+                 input. Results not produced: the
+                 feasibility command aborted
+                 (F-C23-2).
+  DECISIONS:     D-307 (spec), D-308 (amendment;
+                 operator decisions D1a and D2a,
+                 chat 23). FILES 12 -> 7 (D-308).
+                 Prediction committed in the spec
+                 commit (D-307) before the pre capture
+                 and not amended.
+  E0:            pin fail-first, inside the N commit
+                 (D-307): test_config_counter.py:130
+                 == 1 -> == 5, before the CONFIG
+                 lines.
+                 .venv\Scripts\pytest.exe tests/conformance/test_config_counter.py -q
+                 E       AssertionError: assert 1 == 5
+                 FAILED tests/conformance/test_config_counter.py::test_committed_ledger_n - As...
+                 1 failed, 11 passed, 1 warning in
+                 0.72s.
+                 After the CONFIG lines, the register
+                 write and the plan line: see GATES.
+  TREE:          BASE SHA
+                 26ff529594e9d2140b46f5005a7fad15057f0584
+                 (arch/exec); RESULT SHA
+                 596b55f7f0b1eb9319d0b8aecf5c9b082ba33e16
+                 (before this ledger commit).
+                 git diff --stat arch/exec..HEAD,
+                 before this ledger commit:
+                  .../target/out/exec/baseline_post-T-25b.json       | 117 +++++++++++++++++++++
+                  .../target/out/exec/baseline_pre-T-25b.json        | 117 +++++++++++++++++++++
+                  .../target/position_engine/decisions.md            |  76 +++++++++++++
+                  3 files changed, 310 insertions(+)
+                 FILES: declared 7 (with the 2
+                 capture files and this ledger) |
+                 touched 7 (with this commit's
+                 ledger, register, plan and test).
+  SPEC:          ae90a44c1a1b49cbfaad6a20b7c4312c2a72f75a
+                 (D-307; decisions.md LF 4048).
+                 Amendment
+                 b757633f7bb02b586737f4fc94ad23107194ecb5
+                 (D-308): BEGIN/END D-308 3913/3942
+                 (30 lines), after END D-307 3911 and
+                 one empty line, one empty line
+                 before ### D-66 pre-registered
+                 prediction 3944; decisions.md LF
+                 4048 -> 4079. Line counts by LF
+                 count.
+  TEST:          none new. The pin
+                 test_config_counter.py:130 moves
+                 1 -> 5 in this commit (D-307).
+  IMPL:          none. No src/, tools/ or hook edit.
+                 The runs used the T-25a driver
+                 (tools/exec/p14e_t25.py) and wrote
+                 outside the repository.
+  RUNS:          run set: days ROWS=283,
+                 HALF_DAYS=none, SHA256
+                 c9d84a23cbbe1980f8c2d5cc14768db103da858da0694e71b6b88b4b16af4976
+                 (days.out.txt); runnable
+                 RUNNABLE=175, NOT_RUNNABLE=108
+                 (PRIOR_MISSING=108), DATES=36,
+                 SHA256
+                 bd55c7ada32d109e0c9f779204031d68d7a00d44819cb8f66c626d0d7aea7ffa
+                 (runnable.out.txt).
+                 Lists (one per alpha, ROWS=175
+                 each, IDENTITY as in the CONFIG
+                 lines below), sha256:
+                 sig_benign_midcap_v1
+                 98083ab366a83bb99f8019da247c7088af8d982fdd350c19f667a16b39399ddc;
+                 sig_hawkes_burst_v1
+                 97beaef7cf60538b87fafc1fba848d05c7087a5e59cc01b2d694055ddcb3426d;
+                 sig_inventory_revert_v1
+                 14dd371a1ddf9ce3036b469caf2673d33a5e50c8fe1bacda2a9f83321e16ed59;
+                 sig_kyle_drift_v1
+                 bce704ef51fefb1b4baca0e7084df1643fa41a225888c88f7a2f3564cbc301e7.
+                 all.csv 700 rows, sha256
+                 07b6e0e3485b53ded76e5b5d9c5a2f7d16f202fffdd1ab501022a87c08c7fadf;
+                 pilot.csv 4 rows, sha256
+                 55452b483ed13611bc89b4a3131e678fc95a806fbb58e98b552bd853f0c2a305.
+                 Pilot: 4 rows CLEAN
+                 (s7_rows.out.txt: identity_ok=True
+                 each), wall 170.2 s.
+                 Lists, each exit 0, DONE=174
+                 SKIPPED=1 (the pilot row)
+                 STOPPED=0 (list logs); walls
+                 1307.9 / 2186.2 / 2177.7 / 2164.2 s
+                 (alpha_id order; reported by the
+                 earlier session, consistent with
+                 the list logs' file times).
+                 summary.txt (EXIT=0), per alpha,
+                 rows=175 clean=175:
+                 sig_benign_midcap_v1 no_trade=104
+                 trades=464 entries=196;
+                 sig_hawkes_burst_v1 no_trade=175
+                 trades=0 entries=0;
+                 sig_inventory_revert_v1
+                 no_trade=175 trades=0 entries=0;
+                 sig_kyle_drift_v1 no_trade=172
+                 trades=6 entries=3.
+                 diag.txt, per alpha:
+                 sig_benign_midcap_v1 signals 3568
+                 (LONG 282, SHORT 236), orders 397,
+                 verdicts 1100 (7 REJECT);
+                 sig_hawkes_burst_v1 signals 7755
+                 (LONG 9, SHORT 3), 12
+                 signal_edge_below_min_edge_cost_ratio_gate,
+                 orders 0;
+                 sig_inventory_revert_v1 signals 0,
+                 runs_with_signal=0, orders 0;
+                 sig_kyle_drift_v1 signals 1278
+                 (LONG 3, SHORT 4), orders 6.
+                 Feasibility (exit 1, F-C23-2), the
+                 one line printed:
+                 sig_benign_midcap_v1 PASSED=False IC=0.09406490944952482 LO=-0.08830331620544739 ENTRIES=195 LEFT_OUT=1
+  VERDICTS:      (D-281 item 10, D-300; in-sample
+                 legacy arm, 175 symbol-days; as
+                 D-308 words them)
+                 sig_benign_midcap_v1 fails: 195
+                 entries, mean daily IC 0.0941, 95%
+                 lower bound -0.0883.
+                 sig_hawkes_burst_v1 fails: 0
+                 entries; its 12 directional signals
+                 were all below the edge-cost gate.
+                 sig_inventory_revert_v1 fails: 0
+                 signals and 0 entries. Its sensors
+                 are registered and its features
+                 built (C23-7 Q6-Q8). INFERRED: its
+                 spec defaults need |asym_z| above
+                 about 4.43 in a normal regime to
+                 clear its 5.5 bps cost floor; not
+                 measured (F-C23-4).
+                 sig_kyle_drift_v1 fails: 3 entries.
+  BASE:          596b55f7f0b1eb9319d0b8aecf5c9b082ba33e16.
+                 pre baseline_pre-T-25b.json on
+                 ae90a44c1a1b49cbfaad6a20b7c4312c2a72f75a,
+                 captured_at
+                 2026-12-19T10:46:19.504007+00:00,
+                 git.dirty false, porcelain [],
+                 exit 0, BASELINE GREEN.
+                 Full 5706 passed, 0 failed, 44
+                 skipped, exit 0 (5706 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2710.92s (0:45:10));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 13.96s); parity 64 constants
+                 across 25 modules. SHA256
+                 9EFC755E876010010718DA452A19771C735D30773F94B914B181BCB00A1A52E0.
+                 post baseline_post-T-25b.json on
+                 b757633f7bb02b586737f4fc94ad23107194ecb5,
+                 captured_at
+                 2026-12-20T05:38:42.664584+00:00,
+                 git.dirty false, porcelain [],
+                 PID 16212, launched
+                 2026-12-20T13:38:42+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5706 passed, 0 failed, 44
+                 skipped, exit 0 (5706 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2945.56s (0:49:05));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 13.97s); parity 64 constants
+                 across 25 modules. SHA256
+                 052742E6F46253D29E8061FA019E1EE501BCD5F03B176405CAD75519E7058B12.
+                 compare parity-only pre-T-25b ->
+                 post-T-25b, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 JSON paths that differ:
+                 captured_at, determinism.tail,
+                 git.sha, label, tests.tail; 92
+                 unchanged; leaves 97.
+                 Changes, predicted (D-307) | actual:
+                 Counter N 1 -> 5 | N=5 (GATES);
+                 register gains four rows, sha256
+                 changes | four rows, first_rung
+                 T-25b (GATES); plan Counter N line
+                 5 | 5; the pin 5 | 5; no test count
+                 changes | none. MATCH.
+                 Holds, predicted | actual, each
+                 MATCH: full 5706 passed, 0 failed,
+                 44 skipped, 2 xfailed | 5706, 0,
+                 44, 2; determinism 148 | 148;
+                 parity 64, changed 0 | 64, 0;
+                 fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97,
+                 files 1 | same, files 1; prepush
+                 5685 passed, 5 skipped, 61
+                 deselected, 1 xfailed | 5685
+                 passed, 5 skipped, 61 deselected,
+                 1 xfailed, 49 warnings in 1904.18s
+                 (0:31:44); -n 4 5685 | 5685 passed,
+                 5 skipped, 1 xfailed, 53 warnings
+                 in 896.22s (0:14:56); battery real
+                 15 passed, 5737 deselected | 15
+                 passed, 5737 deselected, 1 warning
+                 in 708.23s (0:11:48); battery
+                 synthetic 125 passed, 12 deselected
+                 | 125 passed, 12 deselected, 1
+                 warning in 808.72s (0:13:28); mypy
+                 260 | Success: no issues found in
+                 260 source files; lint-imports 2
+                 kept 0 broken | Contracts: 2 kept,
+                 0 broken.; universe 1 | 1 passed in
+                 163.71s (0:02:43); tests/docs 107 |
+                 107 passed, 1 warning in 0.27s;
+                 ruff format 842 | 842 files already
+                 formatted; N=1 (before this commit)
+                 | N=1; git diff --stat
+                 arch/exec..exec/T-25b -- .cursor
+                 src empty | empty. CI Tests 5685 |
+                 pending.
+  GATES:         Python 3.12 (.venv); .venv
+                 pytest.exe present. Profile refresh
+                 before the post capture (PID 27924,
+                 2026-12-20T13:37:14+08:00, exit 0).
+                 Launch checks before the post
+                 capture: baseline file and exit file
+                 absent, live 0, porcelain 0 (pre
+                 file held). Detached runs, each exit
+                 0, one at a time after the post
+                 capture: prepush PID 22604
+                 (14:29:49), -n 4 PID 17532
+                 (15:02:33), battery synthetic PID
+                 26616 (15:17:47), battery real
+                 (FEELIES_REQUIRE_BASELINE_CACHE=1)
+                 PID 35152 (15:32:15), universe
+                 (PYTHONHASHSEED 0) PID 40752
+                 (15:44:33); times +08:00 on
+                 2026-12-20. prepush: ok (ruff
+                 check, ruff format, mypy,
+                 lint-imports, pytest). tests/docs
+                 exit 0; config_counter exit 0.
+                 In this commit: config_counter.py
+                 --write N=5 and test_config_counter.py
+                 with test_p14e_arm_runner.py all
+                 passed; the prepush gate re-run
+                 after this commit (evidence resume).
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        pending. CI has not run.
+  CI WATCH:      pending.
+  DEVIATIONS:    1. decisions.md was 4048 LF after
+                 S1 (prompt arithmetic).
+                 2. s7_rows.py (evidence runs) was
+                 the reader of the pilot rows.
+                 3. The process check was narrowed
+                 to repository processes; the
+                 Claude MCP extension's python
+                 processes were live and outside
+                 the repository.
+                 4. The feasibility command aborted
+                 (exit 1, p14e_stats.py:430
+                 ValueError: feasibility needs at
+                 least 2 days, got 0) after
+                 sig_benign_midcap_v1's line; its
+                 partial rows csv was moved to
+                 evidence discarded\ (sha256
+                 ebab2ffb580398191a5df30b4cfe036547a1a8756b1d69419c27c10fbc994803).
+                 5. The session was lost after the
+                 diagnosis and resumed as a NEW
+                 SESSION guarded on repo state (HEAD
+                 ae90a44c, one untracked pre file,
+                 its sha256, evidence hashes).
+                 6. baseline_pre-T-25b.json was held
+                 at %USERPROFILE%\feelies-probes\C23-6\T-25b\resume\held
+                 during the post capture, because
+                 tools/exec/baseline.py counts
+                 untracked files as dirty; restored
+                 after. SHA256 held and after the
+                 restore
+                 9EFC755E876010010718DA452A19771C735D30773F94B914B181BCB00A1A52E0.
+                 git.dirty false on both captures.
+                 No discarded capture.
+                 7. The N commit carries the
+                 register, the plan line, the pin
+                 and this ledger together (D-307),
+                 not the pin alone.
+                 8. Every T-25b commit carries the
+                 trailer Co-authored-by: Grok Build
+                 <cursoragent@cursor.com> (D-304).
+  STANDING:      contract version 10 (D-267).
+                 Unchanged this rung.
+  EVIDENCE:      runs and lists
+                 %USERPROFILE%\feelies-probes\C23-6\T-25b;
+                 resume and rung end
+                 %USERPROFILE%\feelies-probes\C23-6\T-25b\resume
+                 (INDEX.txt).
+  N:             5, from tools/exec/config_counter.py
+                 (N=5; the N0 oracle row and the
+                 four legacy in-sample identities
+                 below, all distinct).
+  CONFIG:        0747e952bd933e882a920246039dd2b7d183de50fb6e45c635e0299d5dd3b999 sig_benign_midcap_v1 legacy in-sample
+  CONFIG:        5503451931286df0c3d824b829ff302bb60f9ca17aa33687e0bf76b7dc3ab4c0 sig_hawkes_burst_v1 legacy in-sample
+  CONFIG:        a334fc1a909d944756ac430e2eb11671a67d487084255109e61c8e599cf446ae sig_inventory_revert_v1 legacy in-sample
+  CONFIG:        fb78444aefce3443a47ca7154250e1a5246c490685b3034ed6e7a45cecd0330c sig_kyle_drift_v1 legacy in-sample
+  FINDINGS:      F-C23-2 (RECORD, tooling): p14e_t25.py:288 lets the ValueError of p14e_stats.feasibility (fewer than 2 days with at least 3 entries) abort the report, leaving earlier alphas' rows csv behind.
+                 F-C23-3 (RECORD): run writes config_lines.txt beside the list, so lists sharing a folder overwrite it.
+                 F-C23-4 (RECORD): sig_inventory_revert_v1 emitted no signal in 175 runs; cause INFERRED as its threshold; sensor values were not recorded.
+  NOTES:         commits in order: SPEC
+                 ae90a44c1a1b49cbfaad6a20b7c4312c2a72f75a,
+                 AMENDMENT
+                 b757633f7bb02b586737f4fc94ad23107194ecb5,
+                 BASE
+                 596b55f7f0b1eb9319d0b8aecf5c9b082ba33e16,
+                 ledger this commit. No src/ edit.
+                 No push. No fetch. No network call
+                 by the executor beyond git
+                 ls-remote.
+                 Free C before each list (alpha_id
+                 order): 66019176448 / 66105716736 /
+                 66088677376 / 65902104576 bytes.
+                 Free C dropped by about 4.5 GB
+                 during the pre capture; unexplained.
+                 Pending: the operator's decision on
+                 the campaign's next step (F-C22-2
+                 and the campaign direction),
+                 outside T-25b.
+                 Durations: pre capture pytest
+                 2710.92 s (0:45:10); post capture
+                 pytest 2945.56 s (0:49:05);
+                 prepush pytest 1904.18 s
+                 (0:31:44); -n 4 896.22 s
+                 (0:14:56); battery synthetic
+                 808.72 s (0:13:28); battery real
+                 708.23 s (0:11:48); universe
+                 163.71 s (0:02:43).

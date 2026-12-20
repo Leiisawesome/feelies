@@ -127,7 +127,7 @@ def test_oracle_seeds_register() -> None:
 
 
 def test_committed_ledger_n() -> None:
-    assert len(register_rows(_ROOT)) == 1
+    assert len(register_rows(_ROOT)) == 5
 
 
 def test_plan_counter_line() -> None:
