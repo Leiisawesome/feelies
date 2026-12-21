@@ -7306,3 +7306,72 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  (0:26:53); -n 4 827.57 s
                  (0:13:47); universe 223.80 s
                  (0:03:43).
+
+  NOTES:         stamp T-29s issued from Claude
+                 chat 24 (Feelies 14E chat 24)
+                 (D-263). The original CI, MERGE,
+                 BUGBOT and CI WATCH lines above
+                 are left as written. T-29-M
+                 stopped at M1 (no route to
+                 github.com:443 from the executor
+                 shell, two attempts, exit 128;
+                 F-C24-1). T-29-M2 passed after N0
+                 showed a direct route
+                 (TcpTestSucceeded True). The agent
+                 environment carries variables
+                 named
+                 __CURSOR_SANDBOX_ENV_RESTORE,
+                 MOLTEN_GLASS_PROXY_ROUTES and
+                 MOLTEN_GLASS_SANDBOX_HELPER
+                 (names only). The read-back's
+                 first gh api call timed out (TLS
+                 handshake) and one retry
+                 succeeded. F-C24-1 stays open,
+                 intermittent, cause not
+                 identified. No capture (contract
+                 lines 47-48). Merge evidence
+                 %USERPROFILE%\feelies-probes\C24-4\T-29-M2\;
+                 stamp evidence
+                 %USERPROFILE%\feelies-probes\C24-5\T-29s\.
+  CI:            PR-head run 50734073708 at
+                 5039e677fda546a38884f45a35180605fe5a0063
+                 (check 1107 s). Tests:
+                 5685 passed in 1002.29 s.
+                 Determinism:
+                 148 passed in 11.01 s.
+                 Merge run 50756898720 at
+                 1fd8f91d9e97b1b3566a2a4e8f722a9cdd1ad0a0
+                 (check 765 s). Tests:
+                 5685 passed in 677.07 s.
+                 Determinism:
+                 148 passed in 7.76 s.
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 1fd8f91d9e97b1b3566a2a4e8f722a9cdd1ad0a0,
+                 parents
+                 588378a7d4e07e21915a289be421e5501073c4da
+                 then
+                 5039e677fda546a38884f45a35180605fe5a0063,
+                 tree
+                 92c9e80b8eb4217bc632774454e20e30604e0244,
+                 ahead_by 4.
+                 PR #342 exec/T-29 -> arch/exec,
+                 merged 2026-12-21T08:06:05Z. Gates
+                 G1-G5 PASS on head 5039e677; G5
+                 read by GraphQL (totalCount 0).
+                 Merge run 50756898720 as in CI
+                 above.
+  BUGBOT:        Cursor Bugbot on 5039e677
+                 completed success; reviews 0,
+                 review comments 0, issue comments 0.
+  CI WATCH:      PR-head (run 50734073708) 1107
+                 s, ratio 1002.29 / 11.01 =
+                 91.0345; merge-head (run
+                 50756898720) 765 s, ratio 677.07 /
+                 7.76 = 87.2513. Mean 89.1228. Mean
+                 above 92.84 (D-293): false. Any
+                 check duration above 1350 s
+                 (guard 1350 s, 90% of the check
+                 job's 25 minute timeout, contract
+                 204-205): false (1107 s, 765 s).
+                 fired no.
