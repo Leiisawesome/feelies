@@ -3941,6 +3941,69 @@ evidence C23-6\T-25b (lists, summary.txt, diag.txt); census C23-7.
 - D-307's prediction is unchanged.
 END D-308
 
+BEGIN D-309
+D-309 — Campaign 14E closes without a switch-on (T-29)
+
+Decided by the operator, 2026-12-21 (chat 24; option A; items 1-8 as
+recommended).
+Evidence: censuses C24-0, C24-1 and C24-2 at
+588378a7d4e07e21915a289be421e5501073c4da; D-308; T-25b evidence
+%USERPROFILE%\feelies-probes\C23-6\T-25b\.
+1 Verdict: 14E closes without a switch-on. No alpha passed feasibility
+  (D-308). Campaign 15 does not start (evaluation.md:173). No bar, gate,
+  threshold or prediction was changed.
+2 sig_benign_midcap_v1: the D-281 item 10 test used 26 days, about 7
+  entries per day (180 of 195 entries). It could not detect a true IC below
+  about 0.18 (the half-width t x SE). The dispersion of its daily ICs equals
+  the dispersion with no signal and the same day sizes. The result is
+  evidence neither for nor against edge.
+3 sig_hawkes_burst_v1, sig_inventory_revert_v1 and sig_kyle_drift_v1 are
+  inert by spec on this data: 12, 0 and 7 directional signals in 175
+  symbol-days. sig_inventory_revert_v1's regime gate requires dominant
+  normal and P(normal) > 0.65 as literals (its alpha.yaml line 173);
+  configs/bt_multialpha.yaml lines 79-82 state a mean P(normal) of about
+  0.31 on this data (ASSUMED, not measured in 14E).
+4 Regeneration: the item-2 figures are computed in T-29 by a probe script
+  outside the repository, over
+  C23-6\T-25b\discarded\sig_benign_midcap_v1.feasibility_rows.csv (SHA-256
+  EBAB2FFB580398191A5DF30B4CFE036547A1A8756B1D69419C27C10FBC994803), with
+  tools.exec.p14e_stats.feasibility and
+  feelies.research.forward_ic.spearman_ic, plus a no-signal null of 2000
+  draws, seed 1400.
+5 Findings: F-C23-4 closed, cause gated off by spec (item 3). F-C22-3
+  carried to alpha research, with alpha.yaml line 13. F-C22-2 moot (engine
+  arm not run). F-C23-2 and F-C23-3 recorded and closed with the driver, not
+  fixed. F-C22-9, F-T24d-2, F-T24d-3 and F-T24f-1 closed as not reached
+  (T-27 not run). F-C24-1 open: the executor shell cannot reach
+  github.com port 443 (census C24-0 Q2).
+6 For any successor campaign: at about 7 entries per usable day, a true IC
+  of 0.05 at 80% power needs on the order of 250 or more usable days. Its
+  feasibility rule is fixed before its data is read.
+7 Unchanged: the out-of-sample window stays unread (contract lines 61-64);
+  contract v10 and the hooks bind until a successor rung; PR #323 stays
+  draft; counter N stays 5; the config register is unchanged.
+8 Plan rows T-25c, T-26, T-27 and T-28: not run (D-309). T-29: this rung.
+Pre-registered prediction (T-29), against the pre capture:
+Changes: decisions.md gains this entry; plan rows 53-57 change text only
+(76 LF unchanged); the ledger gains the T-29 entry.
+Holds: every field of the baseline capture (full 5706 passed, 44 skipped,
+2 xfailed; determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97);
+prepush 5685 passed, 5 skipped, 61 deselected, 1 xfailed; -n 4 5685
+passed; mypy 260 source files; lint-imports 2 kept, 0 broken; universe 1
+passed; ruff format 842 files; counter N 5; config register sha256
+05e2293c8a4e9025a04d89aa38495f09d4ffeb6eea4a6cd88e733329a82489fa;
+contract and hooks unchanged.
+Probe (item 4), against the rows file: mean 0.09406490944952482 and lo
+-0.08830331620544739, exactly as in the T-25b feasibility log; days_used
+26; entries 195; entries on used days 180; entries per used day min 3,
+median 7, max 12; SE 0.0885; t 2.0595; half-width 0.1824 (4 dp); passed
+False. APP only: days_used 23, mean 0.0571. Without APP: days_used 10,
+mean -0.1048 (4 dp). Null SE 0.0886 within +/- 0.005.
+Mechanism: documentation, and a probe outside the repository; no code or
+configuration change.
+END D-309
+
 ### D-66 pre-registered prediction
 
 ```

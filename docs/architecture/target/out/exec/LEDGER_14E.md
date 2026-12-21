@@ -7105,3 +7105,204 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  job's 25 minute timeout, contract
                  204-205): false (1129 s, 630 s).
                  fired no.
+
+## T-29 Close 14E without a switch-on (D-309)
+
+  VERDICT:       passed. 14E closes without a
+                 switch-on (D-309). No alpha passed
+                 feasibility (D-308). Campaign 15
+                 does not start. Docs only.
+  DECISIONS:     D-309 (spec). Prediction committed
+                 in the spec commit before the pre
+                 capture and not amended.
+  E0:            none. Docs-only rung, no code
+                 change; contract 115-116 measured
+                 as not applicable.
+  TREE:          BASE SHA
+                 588378a7d4e07e21915a289be421e5501073c4da
+                 (arch/exec); RESULT SHA
+                 bb18fa87e6161bde1d6570dc49c80820e2e743e3
+                 (before this ledger commit).
+                 git --no-pager diff --stat
+                 588378a7d4e07e21915a289be421e5501073c4da HEAD,
+                 before this ledger commit:
+                  .../target/out/exec/baseline_post-T-29.json        | 117 +++++++++++++++++++++
+                  .../target/out/exec/baseline_pre-T-29.json         | 117 +++++++++++++++++++++
+                  .../target/out/phase14e_calibration.md             |  10 +-
+                  .../target/position_engine/decisions.md            |  63 +++++++++++
+                  4 files changed, 302 insertions(+), 5 deletions(-)
+                 FILES: declared 5 (with the 2
+                 capture files and this ledger) |
+                 touched 4 before this commit, 5
+                 with this ledger.
+  SPEC:          00d7126b1d76d5b091151b786417679421d63d50
+                 (D-309; decisions.md LF 4142).
+                 BEGIN/END D-309 3944/4005 (62
+                 lines), after END D-308 3942 and
+                 one empty line, one empty line
+                 before ### D-66 pre-registered
+                 prediction 4007. Plan rows 53-57
+                 replaced; plan LF 76 unchanged.
+                 Line counts by LF count.
+  TEST:          none new.
+  IMPL:          none. No src/, tools/, configs,
+                 alphas, scripts, tests or hook
+                 edit. Probe outside the
+                 repository.
+  RUNS:          probe power.py, exit 0, over
+                 C23-6\T-25b\discarded\sig_benign_midcap_v1.feasibility_rows.csv
+                 SHA256
+                 EBAB2FFB580398191A5DF30B4CFE036547A1A8756B1D69419C27C10FBC994803.
+                 FEAS_MEAN=0.09406490944952482
+                 FEAS_LO=-0.08830331620544739
+                 DAYS_USED=26 ENTRIES=195
+                 ENTRIES_ON_USED_DAYS=180
+                 ENTRIES_PER_USED_DAY_MIN=3
+                 ENTRIES_PER_USED_DAY_MEDIAN=7.0
+                 ENTRIES_PER_USED_DAY_MAX=12
+                 SE_4DP=0.0885 T_4DP=2.0595
+                 HALF_WIDTH_4DP=0.1824
+                 FEAS_PASSED=False
+                 APP_DAYS_USED=23 APP_MEAN_4DP=0.0571
+                 NONAPP_DAYS_USED=10
+                 NONAPP_MEAN_4DP=-0.1048
+                 NULL_SE=0.08858184767334848
+                 NULL_SE_4DP=0.0886. Compare vs
+                 D-309 Probe: MATCH.
+  BASE:          bb18fa87e6161bde1d6570dc49c80820e2e743e3.
+                 pre baseline_pre-T-29.json on
+                 00d7126b1d76d5b091151b786417679421d63d50,
+                 captured_at
+                 2026-12-21T02:23:38.003476+00:00,
+                 git.dirty false, porcelain [],
+                 PID 9124, launched
+                 2026-12-21T10:23:37+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5706 passed, 0 failed, 44
+                 skipped, exit 0 (5706 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 3296.69s (0:54:56));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 15.08s); parity 64 constants
+                 across 25 modules. SHA256
+                 D97B4923CDEA91909EF1A6629A6A679478024B0AE5FDD8C829F4D604E17F09CF.
+                 post baseline_post-T-29.json on
+                 00d7126b1d76d5b091151b786417679421d63d50,
+                 captured_at
+                 2026-12-21T03:24:21.631825+00:00,
+                 git.dirty false, porcelain [],
+                 PID 32272, launched
+                 2026-12-21T11:24:21+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5706 passed, 0 failed, 44
+                 skipped, exit 0 (5706 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 3046.30s (0:50:46));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 15.10s); parity 64 constants
+                 across 25 modules. SHA256
+                 AC1D2952340809CBB1664BAA1307537D071781D905B6F8BD6B2117CDE3A27F0B.
+                 compare parity-only pre-T-29 ->
+                 post-T-29, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 Changes, predicted (D-309) | actual:
+                 decisions.md gains D-309 | yes;
+                 plan rows 53-57 text only, 76 LF |
+                 yes, LF 76; ledger gains T-29 |
+                 this entry. MATCH.
+                 Holds, predicted | actual, each
+                 MATCH: full 5706 passed, 44
+                 skipped, 2 xfailed | 5706, 44, 2;
+                 determinism 148 | 148; parity 64,
+                 changed 0 | 64, 0; fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97
+                 | same, files 1; prepush 5685
+                 passed, 5 skipped, 61 deselected,
+                 1 xfailed | 5685 passed, 5 skipped,
+                 61 deselected, 1 xfailed, 49
+                 warnings in 1613.60s (0:26:53);
+                 -n 4 5685 | 5685 passed, 5 skipped,
+                 1 xfailed, 53 warnings in 827.57s
+                 (0:13:47); mypy 260 | Success: no
+                 issues found in 260 source files;
+                 lint-imports 2 kept 0 broken |
+                 Contracts: 2 kept, 0 broken.;
+                 universe 1 | 1 passed in 223.80s
+                 (0:03:43); ruff format 842 | 842
+                 files already formatted; counter N
+                 5 | N=5; config register sha256
+                 05e2293c8a4e9025a04d89aa38495f09d4ffeb6eea4a6cd88e733329a82489fa
+                 | same; contract and hooks
+                 unchanged | git diff --stat
+                 588378a7..HEAD -- .cursor empty.
+  GATES:         Python 3.12 (.venv); .venv
+                 pytest.exe present. Profile refresh
+                 before the pre capture (PID 29416,
+                 2026-12-21T10:21:35+08:00, exit 0)
+                 and before the post capture (PID
+                 35628, 2026-12-21T11:21:09+08:00,
+                 exit 0). Launch checks before each
+                 capture: baseline file and exit
+                 file absent, live 0, porcelain 0
+                 (pre file held for the post
+                 capture). Detached runs, each exit
+                 0: prepush PID 7320
+                 (12:21:04), -n 4 PID 42484
+                 (12:50:07); times +08:00 on
+                 2026-12-21. prepush: ok (ruff
+                 check, ruff format, mypy,
+                 lint-imports, pytest). Universe
+                 (PYTHONHASHSEED 0) exit 0.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        pending. CI has not run.
+  CI WATCH:      pending.
+  DEVIATIONS:    1. baseline_pre-T-29.json was held
+                 at %USERPROFILE%\feelies-probes\C24-3\T-29\hold
+                 during the post capture, because
+                 an untracked file makes the next
+                 capture dirty; restored after.
+                 SHA256 held and after the restore
+                 D97B4923CDEA91909EF1A6629A6A679478024B0AE5FDD8C829F4D604E17F09CF.
+                 git.dirty false on both captures.
+                 No discarded capture.
+                 2. Probe and long-run logs live
+                 under
+                 %USERPROFILE%\feelies-probes\C24-3\T-29,
+                 outside the repository.
+  STANDING:      contract version 10 (D-267).
+                 Unchanged this rung.
+  EVIDENCE:      %USERPROFILE%\feelies-probes\C24-3\T-29
+                 (INDEX at rung end). Probe
+                 probe\power.py and
+                 probe\power.out.txt.
+  N:             5, from tools/exec/config_counter.py
+                 (N=5). No 14E backtest
+                 configuration run this rung.
+  FINDINGS:      F-C23-4 closed, cause gated off by spec (D-309 item 3).
+                 F-C22-3 carried to alpha research, with alpha.yaml line 13.
+                 F-C22-2 moot (engine arm not run).
+                 F-C23-2 recorded and closed with the driver, not fixed.
+                 F-C23-3 recorded and closed with the driver, not fixed.
+                 F-C22-9 closed as not reached (T-27 not run).
+                 F-T24d-2 closed as not reached (T-27 not run).
+                 F-T24d-3 closed as not reached (T-27 not run).
+                 F-T24f-1 closed as not reached (T-27 not run).
+                 F-C24-1 open: the executor shell cannot reach github.com port 443 (census C24-0 Q2).
+  NOTES:         commits in order: SPEC
+                 00d7126b1d76d5b091151b786417679421d63d50,
+                 BASE
+                 bb18fa87e6161bde1d6570dc49c80820e2e743e3,
+                 ledger this commit. No src/ edit.
+                 No push. No fetch. No network
+                 call. Durations: pre capture
+                 pytest 3296.69 s (0:54:56); post
+                 capture pytest 3046.30 s
+                 (0:50:46); prepush pytest 1613.60 s
+                 (0:26:53); -n 4 827.57 s
+                 (0:13:47); universe 223.80 s
+                 (0:03:43).
