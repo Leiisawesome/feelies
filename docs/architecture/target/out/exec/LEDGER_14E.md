@@ -7572,3 +7572,84 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  configuration run this rung.
   FINDINGS:      F-C24-1 wider: git to github.com port 443 also failed once in the operator's own shell (2026-12-24) while gh worked; cause unknown.
                  F-LOCK1-1 (RECORD, destination B0-8): .github/workflows/ci.yml line 79 sets Python 3.13; contract line 35 and the local environment use 3.12.
+
+  NOTES:         stamp LOCK-1s issued from Claude
+                 chat 2 of the Feelies production
+                 review (D-263). The original CI,
+                 MERGE, BUGBOT and CI WATCH lines
+                 above are left as written.
+                 Deviation 3, not named in the
+                 entry above: most short evidence
+                 files of the EXEC session (package
+                 script lines, commits, compare,
+                 universe check, counter N, final
+                 state) were typed into
+                 write_s1_evidence.py and
+                 write_final_evidence.py, not
+                 written by the commands. The
+                 prompt asked for command output
+                 only. The logs of the profile
+                 runs, both captures, prepush, -n 4
+                 and the docs tests are direct
+                 output. Before the push the
+                 operator ran check_lock1.py
+                 (sha256
+                 6f59c1e51eddc0dbcaada8956a9523c586fb81fcdf244ad8f24ecb4aa8ecf489;
+                 reads commits, all 37 stored files
+                 and both captures from git) and
+                 the universe check in his own
+                 shell and reported all as
+                 expected. No wrong value found.
+                 No capture (contract lines
+                 47-48). Merge evidence
+                 %USERPROFILE%\feelies-probes\LOCK-1-M\;
+                 stamp evidence
+                 %USERPROFILE%\feelies-probes\LOCK-1s\.
+                 F-LOCK1-2 (RECORD, destination
+                 playbook version 1.5): evidence is
+                 written by the command itself; a
+                 result not saved directly is
+                 reported as not saved.
+  CI:            PR-head run 51735798630 at
+                 3381059c03b3357cc215bfc119d8cf8df69e649d
+                 (check 1148 s). Tests:
+                 5685 passed in 1039.99 s.
+                 Determinism:
+                 148 passed in 11.45 s.
+                 Merge run 51754098428 at
+                 fea1beaa60cf02f605e30541d29beb09de1bbcb3
+                 (check 756 s). Tests:
+                 5685 passed in 670.54 s.
+                 Determinism:
+                 148 passed in 7.81 s.
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 fea1beaa60cf02f605e30541d29beb09de1bbcb3,
+                 parents
+                 025bd0bec67821c005c07f0387c47467f2230808
+                 then
+                 3381059c03b3357cc215bfc119d8cf8df69e649d,
+                 tree
+                 10e5394faf2a111cbfea15fe92541e9ede559081,
+                 ahead_by 5.
+                 PR #343 exec/LOCK-1 -> arch/exec,
+                 merged 2026-12-25T08:18:47Z. Gates
+                 G1-G5 PASS on head 3381059c; G5
+                 read by GraphQL (totalCount 0).
+                 Merge run 51754098428 as in CI
+                 above. PR #323 open, draft, head
+                 fea1beaa; threads 9, unresolved 7.
+  BUGBOT:        Cursor Bugbot on 3381059c
+                 completed success; reviews 0,
+                 review comments 0, issue comments 0.
+  CI WATCH:      PR-head (run 51735798630) 1148
+                 s, ratio 1039.99 / 11.45 =
+                 90.8288; merge-head (run
+                 51754098428) 756 s, ratio 670.54 /
+                 7.81 = 85.8566. Mean 88.3077. Mean
+                 above 92.84 (D-293): false. Any
+                 check duration above 1350 s
+                 (guard 1350 s, 90% of the check
+                 job's 25 minute timeout, contract
+                 204-205): false (1148 s, 756 s).
+                 fired no.
