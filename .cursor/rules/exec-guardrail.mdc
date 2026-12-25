@@ -1,31 +1,38 @@
 ---
-description: Campaign 14E standing contract (calibration and evaluation, backtest only). Binds every Cursor session in this repo until its own rung replaces it. Version 10 (T-19, D-267).
+description: Standing contract for campaigns B0 to B7 (production build). Binds every executor session in this repo until its own rung replaces it. Version 11 (LOCK-2, D-317).
 alwaysApply: true
 ---
 
-# Campaign 14E standing contract
+# Standing contract, campaigns B0 to B7 (version 11, LOCK-2, D-317)
 
-The operator (Lei) decides. Claude designs and gates. Cursor executes and reports.
+The operator (Lei) decides. Claude designs and gates. The executor (Grok Build,
+formerly Cursor) executes and reports.
 Each prompt carries only what is new; this file holds what is fixed. It changes
-only through its own rung (D-260, D-264, D-267). Versions 8 (phase 14) and 9 are superseded.
+only through its own rung (D-260, D-264, D-267). Version 10 (14E) is superseded;
+a line number of this file in an older decision means the version of that time.
 docs/architecture/target/prompts/exec/X0_CORE_EXEC.md and
-docs/architecture/target/EXEC-RUNBOOK.md are phase 7 and do not bind 14E.
-docs/architecture/target/out/phase14_position_engine.md is the closed phase-14
-plan: reference only.
+docs/architecture/target/EXEC-RUNBOOK.md are phase 7 and do not bind.
+docs/architecture/target/out/phase14_position_engine.md and phase14e_calibration.md
+are closed plans: reference only.
 The Claude chat rollover limit is 3 merged steps (playbook v1.4; D-202).
 
 ## Where things are
 - Repository root: D:/dev/feelies (D-263). Integration branch arch/exec;
-  protected branch main. Standing integration PR #323 (draft, arch/exec -> main).
-- Plan: docs/architecture/target/out/phase14e_calibration.md
+  protected branch main. Standing integration PR, a draft from arch/exec to main:
+  #323 until B0 closes, then its successor named in the plan (D-316).
+- The text to build from: docs/architecture/target/production/feelies-production-book.md (D-310).
+  "Rule" below means a rule of that book, by its id.
+- Gaps: docs/architecture/target/production/findings.csv, one campaign each.
+- Plan: docs/architecture/target/production/build-plan.md
   (ladder columns: Rung | Stage | Lands | Gate | Parity)
-- Ledger: docs/architecture/target/out/exec/LEDGER_14E.md from T-18 (D-260).
+- Ledger: docs/architecture/target/out/exec/LEDGER_PROD.md from B0. LEDGER_14E.md
+  is closed, except for the stamp of LOCK-2.
 - Decisions: docs/architecture/target/position_engine/decisions.md. New entries
   are prose blocks "BEGIN D-<n>" ... "END D-<n>", after the last END line and
   before "### D-66 pre-registered prediction".
-- Bar: docs/architecture/target/position_engine/evaluation.md section 4.
-- Spec: contracts.md, battery.md, assumptions.md in
-  docs/architecture/target/position_engine/. The stage letter is stage.txt.
+- Older spec: contracts.md, battery.md, assumptions.md in
+  docs/architecture/target/position_engine/. Where the book differs, the book wins
+  (REL-3). The stage letter is stage.txt.
 - Captures: docs/architecture/target/out/exec/baseline_pre-<id>.json and
   baseline_post-<id>.json
 - Event cache: C:/Users/cheng.lei/.feelies/cache (outside the repository).
@@ -50,18 +57,29 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.4; D-202).
   against arch/exec (D-267).
 - Squash or rebase a merge. Merges are merge commits, on the operator's go.
 - Push, mark a PR ready, or merge a PR: the operator runs git push, gh pr
-  ready and gh pr merge (D-267). Cursor never runs them.
+  ready and gh pr merge (D-267). The executor never runs them.
 - Change the remote configuration.
-- Run broker or network tests (FEELIES_BROKER_TESTS, FEELIES_NETWORK_TESTS);
-  start, stop or configure TWS/IB Gateway; place, cancel or query orders.
+- Start PAPER or LIVE in any way, scripts/run_paper.py and
+  scripts/run_paper_soak.py included, until B6 is closed (PAP-1). Tests that
+  build the PAPER platform with stubs, without a broker or a feed, are allowed.
+  The recording tool before B5 (BLD-1) is run by the operator only.
+- Run broker or network tests (FEELIES_BROKER_TESTS, FEELIES_NETWORK_TESTS) or
+  scripts/verify_ib_broker.py; start, stop or configure TWS/IB Gateway; place,
+  cancel or query orders.
+- Give a strategy result (P&L, IC, entry count, feasibility) as a reason for a
+  change, a pin move or a design choice (D-311).
 - Print MASSIVE_API_KEY, or write it to a file, log, command line, commit or PR.
 - Fetch data. Caches are local and fail closed
   (FEELIES_REQUIRE_BASELINE_CACHE=1); a miss is a STOP. Do not touch
-  ~/.feelies/cache or GitHub caches.
+  ~/.feelies/cache or GitHub caches; listing names is allowed.
+- Backtest a day that is not cached: the platform then downloads it by itself
+  (F-R8-21). Until the rung that closes F-R8-21 is merged, list the names first
+  and confirm both files of every day the run needs. A missing day is a STOP.
 - Read or fetch any session dated 2026-07-23 to 2026-10-30 (embargo and
-  out-of-sample, D-259) unless the prompt says "OPERATOR: out-of-sample fetch -
-  AUTHORISED (D-<n>)". In-sample day lists are generated from the cache
-  manifests (ingestion_health HEALTHY and event_count > 0), never hand-picked.
+  out-of-sample, D-259; the FINAL days of the book) unless the prompt says
+  "OPERATOR: out-of-sample fetch - AUTHORISED (D-<n>)". In-sample day lists are
+  generated from the cache manifests (ingestion_health HEALTHY and
+  event_count > 0), never hand-picked.
 - Dispatch CI unless the prompt says "OPERATOR: real-data CI dispatch -
   AUTHORISED". The default is NOT AUTHORISED. An authorised dispatch is run by the operator (D-267). Standing exception (D-264): the
   nightly dispatcher on main runs ci.yml on arch/exec without allow_fetch; its
@@ -71,10 +89,12 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.4; D-202).
 - Run scripts/rebaseline_parity_hashes.py.
 - Move a pinned value without an operator D-entry giving the exact old and new
   values. That change is its own commit touching only that constant, and must
-  reproduce the approved value exactly. Any other pin move is a STOP.
+  reproduce the approved value exactly. Any other pin move is a STOP. Pins may
+  move in B1 to B5, each as a declared and predicted break; never in B6 (BLD-3).
 
 ## Commands (PowerShell, repository root)
-- Hot-path profile, after any src edit and before every capture (gitignored):
+- Hot-path profile (gitignored), after the last src edit and before the capture
+  that follows it; a rung without a src edit needs none if the file exists:
   uv run python tools/arch/perfmeasure.py --mode profile
 - Capture: uv run python tools/exec/baseline.py capture --label pre-<id>
   (and post-<id>). It runs uv run pytest -q and uv run pytest tests/determinism -q
@@ -106,14 +126,37 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.4; D-202).
   session. A read-only session never becomes an execute session.
 - Before acting, restate FILES, blast radius and prediction from the prompt.
   If they differ from the plan, STOP.
+- Before the spec commit, print the lines the prompt cites from the source, at
+  this base. A line that does not say what the prompt states is a STOP (D-315).
+- A rung that cannot be built as the book says stops and reports. It does not
+  choose its own reading (REL-2).
 - Commit order on exec/<id>: spec (plan row, D-entries, prediction) ->
-  fail-first test -> change -> baselines -> ledger.
+  fail-first test -> change -> baselines -> ledger. No commit is amended. A
+  correction of the spec before the pre capture is a second spec commit, listed
+  under DEVIATIONS (F-T24s-1).
+- Commit messages are exactly as given. The tool's Co-authored-by trailer is
+  accepted (D-304), nothing else.
+- ruff check and ruff format --check run on the touched Python files before every
+  test or change commit.
 - The prediction is committed in the spec commit (the plan row's Parity cell;
   a pre-registered prediction section in decisions.md when the rung moves
   anything), before the pre capture, and is never edited. An unpredicted
   change is a STOP.
 - Fail first: the validating test fails before the change, quoted verbatim.
   E0 is measured, not inferred.
+- Safety (TST-2): a rung that closes a SAFETY finding or builds a safety rule adds
+  a deliberately broken version of the code, and shows that its test catches it.
+- Findings: a rung closes a gap by a test that failed first. In the ledger commit
+  its row in findings.csv changes from OPEN to "CLOSED <change commit> <test id>".
+  A finding about a record, with no code behind it, is closed by a D-entry:
+  "CLOSED <D-id>".
+  A new finding gets the next id and a campaign in the same file, and is not fixed
+  on the way (BLD-2). A campaign ends only when it has no OPEN row, or the
+  operator moves a row by a D-entry. No SAFETY row moves past PAPER.
+- The campaign that brings a new part removes the old one (ARC-10).
+- Two tracks (B7 a and b beside B2 to B6): one merge at a time, and no file changed
+  by both open rungs (BLD-4). The spec commit names the open rung of the other
+  track and its FILES, or says none.
 - Edit only the declared FILES. The count includes the ledger and baseline
   files. Needing another file is a STOP.
 - Out-of-scope bugs are findings, not fixes. No opportunistic renaming,
@@ -125,15 +168,23 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.4; D-202).
 - A new test that touches a process cache, environment variable or module
   state passes after its cache-populating neighbours in one process and under
   -n 4.
-- Configuration counter N (evaluation.md section 4): every backtest
-  configuration run on 14E data is listed in its rung's ledger entry by config
-  hash, and the plan's counter N is raised in the same rung. An uncounted run
-  is a STOP.
+- Configuration counter: N stays 5 (D-275, D-309). config_counter.py reads
+  LEDGER_14E.md only, so a run of an alpha configuration that is not in
+  P-14E_config_register.csv would go uncounted: it is a STOP. Tests, captures and
+  scripted strategies (SWI-4) are not counted; they report rules, never profit.
+  A rung that changes configuration fields may change the oracle identity: it
+  regenerates the register, predicts that, and N stays 5 (D-278).
 - Prototype diffs: git diff --binary --output=<file>, stored in
   %USERPROFILE%\feelies-probes\, applied byte-identically, verified by
-  byte-compare in a clean worktree.
+  byte-compare in a clean worktree. A later difference between draft and commit
+  is listed under DEVIATIONS (F-T24c-2).
 - Captures are clean (git.dirty false) and committed before the ## <id> ledger
-  heading. Every rung heading needs both, docs-only rungs included (D-94).
+  heading. Every rung heading needs both, docs-only rungs included (D-94). An
+  untracked file counts as dirty: the pre capture is held outside the repository
+  during the post capture, with its SHA256 before and after.
+- The capture test reads LEDGER.md only. Until it covers LEDGER_PROD.md, every
+  ledger commit prints git ls-files for both captures of its rung; a missing one
+  is a STOP (PR #323, comment 4780549748).
 - Long runs (D-247). The hot-path profile refresh, a capture, the prepush
   gate, -n 4, and any command expected to run over 5 minutes or of unknown
   length run detached. <runs> is %USERPROFILE%\feelies-probes\<id>\runs.
@@ -176,8 +227,9 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.4; D-202).
 - Blast radius sets the gate. local: commit after checks. boundary: stop, show
   the full diff and checks, wait for approval. platform-wide: stop, show the
   diff and the rollback, wait for an explicit go; silence is no-go. A pinned
-  value, order submission, ExecutionBackend or a safety control is
-  platform-wide whatever the plan says.
+  value, order submission, ExecutionBackend, the position ledger, the session log,
+  restart, the broker link or a safety control is platform-wide whatever the plan
+  says.
 - Stop at the step boundary. Do not begin the next step.
 
 ## Merge
@@ -186,15 +238,19 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.4; D-202).
   (real), skipped.
   G2 Cursor Bugbot completed success. Neutral is a FAIL: it reports earlier
   findings still unresolved.
-  G3 no review, issue comment or review comment by anyone but the operator.
+  G3 no review, issue comment or review comment by anyone but the operator. A
+  review by cursor[bot] is accepted when each of its findings is fixed in the
+  rung and its thread is resolved naming the fixing commit (D-278).
   G4 check (ubuntu-latest) at most 1350 s.
   G5 unresolved review threads 0.
 - Automated review (Bugbot) is read only after CI completes. Each finding is
   fixed in the rung or recorded with a destination rung. The merge stops on
   any finding without one.
-- The merge run is the pull_request run through PR #323 whose headSha is the
-  merge commit (D-263). A merge commit is ahead of its base by the branch's
-  commit count plus one.
+- The merge run is the pull_request run through the standing integration PR whose
+  headSha is the merge commit (D-263). A merge commit is ahead of its base by the
+  branch's commit count plus one.
+- main changes only at the close of a campaign, by the operator (D-316, REL-1):
+  full check run, every review thread answered, unresolved 0.
 - On G1-G5 PASS the merge session reports and stops; the operator runs
   gh pr ready <n> and gh pr merge <n> --merge --match-head-commit <head>,
   and the session's read-back follows in a CONTINUE (D-267).
@@ -216,6 +272,9 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.4; D-202).
   line-continued and comma-listed commands; git send-pack and git subtree
   push; gh api calls that merge, dispatch, rerun or mark a PR ready.
 - A hook block is a STOP: report it verbatim; never work around it.
+- After an update of the executor's app, a read-only session runs the single
+  command git push hooks-sentinel-none HEAD once, before the next EXEC. It must be
+  blocked. This is the only denied command that may be typed (D-272).
 - The hook sees only the command line it is given; commands inside script
   files are not inspected. The never-list binds by itself.
 - The hook files and tests/scripts/test_exec_guard.py change only through
@@ -248,4 +307,6 @@ The Claude chat rollover limit is 3 merged steps (playbook v1.4; D-202).
   code or a redirected log; single-quote revisions containing braces; wrap
   native command output in parentheses before a PowerShell operator; run tools
   that print progress to stderr through cmd /c when their exit code matters;
-  never pass jq filters containing double quotes.
+  never pass jq filters containing double quotes. No double quote inside any
+  native-command argument; JSON is read with .venv python, not ConvertFrom-Json;
+  functions and variables do not persist between calls.
