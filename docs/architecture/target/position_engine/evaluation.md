@@ -1,3 +1,5 @@
+> Where docs/architecture/target/production/ differs from this sheet, production/ wins (D-310, REL-3).
+
 # Evaluation — how this campaign's results are judged
 
 Operator decisions D-14..D-17, 2026-09-24. This file fixes the bar before any engine-on

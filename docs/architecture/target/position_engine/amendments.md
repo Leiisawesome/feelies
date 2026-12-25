@@ -1,3 +1,5 @@
+> Where docs/architecture/target/production/ differs from this sheet, production/ wins (D-310, REL-3).
+
 # Amendments to v2
 
 Every departure from the v2 design, with a justification that makes no reference to

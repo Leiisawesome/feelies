@@ -7375,3 +7375,200 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  job's 25 minute timeout, contract
                  204-205): false (1107 s, 765 s).
                  fired no.
+
+## LOCK-1 Production architecture locked, documents (D-310 to D-316)
+
+  VERDICT:       passed. Production architecture
+                 locked, documents only (D-310 to
+                 D-316). Docs only.
+  DECISIONS:     D-310 to D-316 (spec). Prediction
+                 committed in the spec commit
+                 before the pre capture and not
+                 amended.
+  E0:            none. Docs-only rung, no code
+                 change; contract 115-116 measured
+                 as not applicable.
+  TREE:          BASE SHA
+                 025bd0bec67821c005c07f0387c47467f2230808
+                 (arch/exec); RESULT SHA
+                 5fc5692dc2f6bce639e54460987eac1e47509965
+                 (before this ledger commit).
+                 git --no-pager diff --stat
+                 025bd0bec67821c005c07f0387c47467f2230808 HEAD,
+                 before this ledger commit:
+                  docs/architecture/target/out/exec/LEDGER_PROD.md   |   7 +
+                  .../target/out/exec/baseline_post-LOCK-1.json      | 117 +++
+                  .../target/out/exec/baseline_pre-LOCK-1.json       | 117 +++
+                  .../target/out/phase14e_calibration.md             |   2 +
+                  docs/architecture/target/out/phase2_contracts.md   |   2 +
+                  docs/architecture/target/out/phase3_flow_gating.md |   2 +
+                  docs/architecture/target/position_engine/README.md |   2 +
+                  .../target/position_engine/amendments.md           |   2 +
+                  .../target/position_engine/assumptions.md          |   2 +
+                  .../architecture/target/position_engine/battery.md |   2 +
+                  .../target/position_engine/contracts.md            |   2 +
+                  .../target/position_engine/decisions.md            | 182 +++++
+                  .../target/position_engine/evaluation.md           |   2 +
+                  docs/architecture/target/position_engine/feed.md   |   2 +
+                  docs/architecture/target/production/SHA256SUMS     |  19 +
+                  docs/architecture/target/production/build-plan.md  | 164 ++++
+                  .../target/production/feelies-handover-model.py    | 178 +++++
+                  .../target/production/feelies-production-book.md   | 878 +++++++++++++++++++++
+                  .../production/feelies-production-review-R1.md     | 424 ++++++++++
+                  .../production/feelies-production-review-R2.md     | 514 ++++++++++++
+                  .../production/feelies-production-review-R3.md     | 358 +++++++++
+                  .../production/feelies-production-review-R4.md     | 381 +++++++++
+                  .../production/feelies-production-review-R5.md     | 466 +++++++++++
+                  .../production/feelies-production-review-R6.md     | 351 ++++++++
+                  .../production/feelies-production-review-R7.md     | 307 +++++++
+                  ...production-review-R8-instructions-last-check.md |  42 +
+                  ...ies-production-review-R8-instructions-round2.md |  64 ++
+                  ...ies-production-review-R8-instructions-round3.md |  45 ++
+                  .../feelies-production-review-R8-instructions.md   |  60 ++
+                  .../feelies-production-review-R8-last-check.md     |  52 ++
+                  .../feelies-production-review-R8-proof.md          |  65 ++
+                  .../feelies-production-review-R8-round1.md         | 360 +++++++++
+                  .../feelies-production-review-R8-round2.md         | 125 +++
+                  .../feelies-production-review-R8-round3.md         |  98 +++
+                  .../production/feelies-production-review-plan.md   | 204 +++++
+                  docs/architecture/target/production/findings.csv   | 207 +++++
+                  36 files changed, 5805 insertions(+)
+                 FILES: declared 37 (with the 2
+                 capture files and this ledger) |
+                 touched 36 before this commit, 37
+                 with this ledger.
+  SPEC:          230742802d248e4a227f1b5622484bf4bd04a801
+                 (D-310 to D-316; decisions.md LF
+                 4324). BEGIN D-310 4007, END
+                 D-316 4187, ### D-66
+                 pre-registered prediction 4189.
+                 Plan rows LOCK-1 and LOCK-2 at
+                 58-59; plan LF 78. Line counts
+                 by LF count.
+  TEST:          none new.
+  IMPL:          f952d16941f074bdac40a5d80b9769ea1b9296a1.
+                 32 document files from the
+                 checked package, committed
+                 unchanged. APPLY docs OK: 32
+                 files; APPLY verify OK: 34
+                 files; APPLY blobs OK: 34 files.
+                 No src/, tools/, configs,
+                 alphas, scripts, tests or hook
+                 edit.
+  BASE:          5fc5692dc2f6bce639e54460987eac1e47509965.
+                 pre baseline_pre-LOCK-1.json on
+                 230742802d248e4a227f1b5622484bf4bd04a801,
+                 captured_at
+                 2026-12-25T01:45:02.769125+00:00,
+                 git.dirty false, porcelain [],
+                 PID 27776, launched
+                 2026-12-25T09:45:02+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5706 passed, 0 failed, 44
+                 skipped, exit 0 (5706 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2702.62s (0:45:02));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 13.56s); parity 64 constants
+                 across 25 modules. SHA256
+                 98C9E00E05D02AEB40B296495F3677305034FFAB5D08401CA625F1B46F4648C9.
+                 post baseline_post-LOCK-1.json on
+                 f952d16941f074bdac40a5d80b9769ea1b9296a1,
+                 captured_at
+                 2026-12-25T02:33:45.783646+00:00,
+                 git.dirty false, porcelain [],
+                 PID 3104, launched
+                 2026-12-25T10:33:45+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5706 passed, 0 failed, 44
+                 skipped, exit 0 (5706 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 3010.29s (0:50:10));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 14.26s); parity 64 constants
+                 across 25 modules. SHA256
+                 5230A7A28E58084210EC4616CD1E45F20C874F03A25E7DAE3F7C40702A1AA82C.
+                 compare parity-only pre-LOCK-1 ->
+                 post-LOCK-1, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 Changes, predicted (D-314) | actual:
+                 37 files | 36 before this ledger,
+                 37 with this ledger; production/
+                 22 new | 22; LEDGER_PROD.md and
+                 two captures | yes; decisions.md
+                 4142 -> 4324 LF | 4324; plan
+                 76 -> 78 LF | 78; nine older
+                 sheets, two lines each at the
+                 top | yes; LEDGER_14E.md | this
+                 entry. MATCH.
+                 Holds, predicted | actual, each
+                 MATCH: full 5706 passed, 44
+                 skipped, 2 xfailed | 5706, 44, 2;
+                 determinism 148 | 148; parity 64,
+                 changed 0 | 64, 0; fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97
+                 | same, files 1; prepush 5685
+                 passed, 5 skipped, 61 deselected,
+                 1 xfailed | 5685 passed, 5 skipped,
+                 61 deselected, 1 xfailed, 49
+                 warnings in 1857.90s (0:30:57);
+                 -n 4 5685 | 5685 passed, 5 skipped,
+                 1 xfailed, 53 warnings in 885.04s
+                 (0:14:45); mypy 260 | Success: no
+                 issues found in 260 source files;
+                 lint-imports 2 kept 0 broken |
+                 Contracts: 2 kept, 0 broken.;
+                 universe 1 | 1 passed in 193.01s
+                 (0:03:13); ruff format 842 | 842
+                 files already formatted; counter N
+                 5 | N=5; config register sha256
+                 05e2293c8a4e9025a04d89aa38495f09d4ffeb6eea4a6cd88e733329a82489fa
+                 | same; contract version 10 and
+                 hooks unchanged | git diff --stat
+                 025bd0be..HEAD -- .cursor empty.
+  GATES:         Python 3.12 (.venv); .venv
+                 pytest.exe present. Profile refresh
+                 before the pre capture (PID 21912,
+                 2026-12-25T09:43:39+08:00, exit 0)
+                 and before the post capture (PID
+                 16916, 2026-12-25T10:32:05+08:00,
+                 exit 0). Launch checks before each
+                 capture: baseline file and exit
+                 file absent, live 0, porcelain 0
+                 (pre file held for the post
+                 capture). Detached runs, each exit
+                 0: prepush PID 16368
+                 (11:25:36), -n 4 PID 8144
+                 (11:57:36); times +08:00 on
+                 2026-12-25. prepush: ok (ruff
+                 check, ruff format, mypy,
+                 lint-imports, pytest). Universe
+                 (PYTHONHASHSEED 0) exit 0.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        pending. CI has not run.
+  CI WATCH:      pending.
+  DEVIATIONS:    1. baseline_pre-LOCK-1.json was held
+                 at %USERPROFILE%\feelies-probes\LOCK-1\hold
+                 during the post capture, because
+                 an untracked file makes the next
+                 capture dirty; restored after.
+                 SHA256 held and after the restore
+                 98C9E00E05D02AEB40B296495F3677305034FFAB5D08401CA625F1B46F4648C9.
+                 git.dirty false on both captures.
+                 No discarded capture.
+                 2. Long-run logs live under
+                 %USERPROFILE%\feelies-probes\LOCK-1,
+                 outside the repository.
+  STANDING:      contract version 10 (D-267).
+                 Unchanged this rung.
+  EVIDENCE:      %USERPROFILE%\feelies-probes\LOCK-1
+  N:             5, from tools/exec/config_counter.py
+                 (N=5). No 14E backtest
+                 configuration run this rung.
+  FINDINGS:      F-C24-1 wider: git to github.com port 443 also failed once in the operator's own shell (2026-12-24) while gh worked; cause unknown.
+                 F-LOCK1-1 (RECORD, destination B0-8): .github/workflows/ci.yml line 79 sets Python 3.13; contract line 35 and the local environment use 3.12.

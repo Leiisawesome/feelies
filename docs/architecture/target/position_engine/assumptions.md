@@ -1,3 +1,5 @@
+> Where docs/architecture/target/production/ differs from this sheet, production/ wins (D-310, REL-3).
+
 # Assumption register
 
 Append-only. Format per entry: ASSUMES / TOLERABLE BECAUSE / FALSIFIED BY / EXPIRES WHEN /

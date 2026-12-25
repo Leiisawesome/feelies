@@ -4004,6 +4004,188 @@ Mechanism: documentation, and a probe outside the repository; no code or
 configuration change.
 END D-309
 
+BEGIN D-310
+D-310 — Production architecture locked, version 1.4 (LOCK-1)
+
+Decided by the operator, 2026-12-24 (production review, chat 1).
+Evidence: the review R0 to R8 in docs/architecture/target/production/, read
+at 025bd0bec67821c005c07f0387c47467f2230808. Read, not run.
+1 The text to build from is
+  docs/architecture/target/production/feelies-production-book.md, version 1.4,
+  234 rules, sha256
+  0e0172e0aae4e9c3bd620db5326a5ae4b9c5382884115ea43b8c2ad065002766.
+  Aim: live trading at minimum size with few symbols, after a paper stage.
+2 A contract in the book changes only by a decision of the operator with a
+  reason, the rules touched and a new version (REL-2). Numbers follow NUM-1.
+  A step that cannot be built as written stops and reports.
+3 Where the book differs from an older design sheet, the book wins (REL-3).
+  Where the review R1 to R8 differs from the book, the book wins.
+4 The work continues as campaigns B0 to B7 (book, section 26). Campaign 15 is
+  not started; B3 takes its place.
+5 The review found 206 gaps, 74 of them SAFETY: production/findings.csv, one
+  row and one campaign each. A new finding joins the list with a campaign and
+  is not fixed on the way (BLD-2).
+6 PAPER stays off until B6 is closed (PAP-1). At this commit nothing in the
+  code prevents it from starting; the first code change of B0 does.
+Limits: nobody independent has read the final wording of repairs J1 to J10.
+What is assumed of IBKR is listed in section 28 of the book and is tested
+before B5.
+Supersedes: none.
+END D-310
+
+BEGIN D-311
+D-311 — Strategy results are no evidence for architecture
+
+Decided by the operator, 2026-12-23 (production review, chat 1; plan,
+sections 2 and 7).
+1 No P&L, IC, entry count or feasibility verdict of a strategy is evidence
+  for an architecture decision, nor a reason to change a contract (REL-2).
+2 The present alphas and recorded days serve to test the platform end to end.
+  Scripted strategies supply the traffic for proofs (SWI-4).
+3 Whether a strategy may trade is a separate question with its own rules
+  (book, section 24).
+Supersedes: none. D-17 is changed by D-312.
+END D-311
+
+BEGIN D-312
+D-312 — Earlier decisions that the production book changes
+
+Decided by the operator, 2026-12-23 and 2026-12-24 (production review, chat
+1). Evidence: book, section 27; R7, component 1.
+Each change takes effect when the named campaign builds it. Until then the
+code and the pinned results stand as they are.
+1 D-17 and evaluation.md section 4: the position engine is switched on by
+  scripted tests (SWI-1). Its exits are judged with each strategy (STR-12).
+  The bar of evaluation.md section 4 no longer gates the switch-on. B3, B7.
+2 D-78: prices are kept in units of 1/10,000 dollar; a finer price is
+  recorded and flagged and never stops anything (FIL-8). B1.
+3 D-106 and D-217: the engine no longer retries an exit. Engine 9 alone
+  retries (PLN-4). B2, B3.
+4 Amendment A-02 (backtest only): the engine may run in paper and live after
+  B6 is closed.
+5 One update per quote (contracts.md): the clock is a second input (ENG-5).
+  B1, B3.
+6 RT.KILL_SWITCH, "a killed platform holds its book"
+  (phase3_flow_gating.md): CLOSE ALL closes positions; only TAKE OVER leaves
+  them to a person (sections 17 and 18). B4, B6.
+7 D-309 item 6 (250 usable days): too few. See D-313.
+8 D-308, and D-309 items 3 and 5: see D-313.
+9 The promotion thresholds in the code (promotion/evidence.py) are replaced
+  by section 24. B7.
+10 G40, "no god orchestrator": reopened. It is measured by ownership, not by
+  imports (ARC-1, ARC-2). Closed when B4 shows that the kernel decides
+  nothing.
+11 Pinned reference results may move in B1 to B5, each time as a declared
+  break that is predicted first (BLD-3). Each move still needs its own
+  operator decision entry with the old and the new value. B6 may not move
+  them.
+12 The day's peak equity is no longer used: loss limits count from the start
+  of the day (LIM-3). Safety exits no longer outrank strategy exits: all exits
+  have one urgency (PLN-2). B2, B4.
+Supersedes: D-17, D-78, D-106 and D-217 as stated, each from its campaign on.
+END D-312
+
+BEGIN D-313
+D-313 — Correction of D-308 and D-309 (items 3, 5 and 6)
+
+Decided by the operator, 2026-12-24 (production review, chats 1 and 2).
+Evidence: F-R8-22 and F-R6-6 in production/; code read at 025bd0be. Read,
+not measured. No run was repeated. D-308 and D-309 stay as written.
+1 Cause of the missing signals of sig_inventory_revert_v1 (D-308, F-C23-4;
+  D-309 items 3 and 5). It is not established. Two candidates are known:
+  a the regime gate of the alpha, as D-309 item 3 says. It would be enough if
+    P(normal) never passed 0.65 at a decision; that value was assumed;
+  b two of its features can practically never become ready. platform.yaml
+    gives quote_replenish_asymmetry and quote_hazard_rate a window of 5
+    seconds and asks for a span of at least 5 seconds. The sensors drop every
+    quote older than 5 seconds, so a quote exactly 5 seconds old would be
+    needed (sensors/impl/quote_hazard_rate.py, update). A feature that is not
+    ready keeps the gate off and the signal back (signals/horizon_engine.py),
+    so this is enough by itself. No alert reports it.
+2 F-C23-4 stays closed. Its cause reads "not established" instead of "gated
+  off by spec". F-R8-22 carries the defect to B7.
+3 D-309 item 6 is wrong. At about 7 entries a day, an IC of 0.05, two-sided
+  5% and 80% power need about 3,143 independent entries, so about 450 days;
+  with the test that was used (one IC per day, standard deviation about 0.45
+  over days) about 640 days. With 250 days the power is about 42% with that
+  test. The number of days for the next test follows RDY-2 and STR-3.
+4 Unchanged: no alpha passed feasibility, campaign 14E closed without a
+  switch-on, counter N stays 5. This entry says nothing about whether any
+  strategy has an edge.
+Supersedes: D-309 item 6; the cause stated in D-309 items 3 and 5 for
+sig_inventory_revert_v1.
+END D-313
+
+BEGIN D-314
+D-314 — How the lock enters the repository; older findings
+
+Decided by the operator, 2026-12-24 (production review, chat 2).
+Evidence: census PR2-0 at 025bd0be, all values matched.
+1 Two steps. LOCK-1 brings the documents. LOCK-2 changes only the standing
+  contract, to version 11, because the contract changes only through its own
+  rung (contract version 10, lines 9-10).
+2 Both are recorded in phase14e_calibration.md and LEDGER_14E.md. The new plan
+  and ledger for B0 to B7 bind from the merge of LOCK-2.
+3 The test counts of T-29 (5706 passed, 44 skipped, 2 xfailed) are confirmed
+  by the pre capture of LOCK-1. A difference is a STOP.
+4 B0, step 1, reads 55 older findings in full and gives each a campaign or
+  closes it with a reason: the 48 open rows of P-14E_findings_register.csv and
+  the 7 unresolved review threads of PR #323, comments 4780549748,
+  4810927111, 4810927113, 4810927120, 4868120416, 4868120421 and 4903334304.
+  They are not part of the 206. B1 does not start before that.
+Supersedes: none.
+Pre-registered prediction (LOCK-1), against the pre capture:
+Changes: 37 files. New in production/ (22): the book, the handover model, the
+review plan, R1 to R7, the five pages of R8, its four instructions, SHA256SUMS
+over these 19, findings.csv and build-plan.md; LEDGER_PROD.md and two
+captures. Changed: decisions.md 4142 -> 4324 LF; phase14e_calibration.md 76 -> 78
+LF; nine older sheets, two lines each at the top; LEDGER_14E.md.
+Holds: every field of the baseline capture (full 5706 passed, 44 skipped,
+2 xfailed; determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97); prepush 5685
+passed, 5 skipped, 61 deselected, 1 xfailed; -n 4 5685 passed; mypy 260 source
+files; lint-imports 2 kept, 0 broken; universe 1 passed; ruff format 842 files;
+counter N 5; config register sha256
+05e2293c8a4e9025a04d89aa38495f09d4ffeb6eea4a6cd88e733329a82489fa; contract
+version 10 and hooks unchanged.
+Mechanism: documentation. The one Python file lies under docs/, where no check
+and no test reads it.
+END D-314
+
+BEGIN D-315
+D-315 — Claude may read a pinned source snapshot
+
+Decided by the operator, 2026-12-23 for the review; extended to campaigns B0
+to B7 on 2026-12-24 (production review, chat 2).
+1 The operator exports it with git archive from one named commit into
+  %USERPROFILE%\feelies-probes\. Its SHA-256 and the commit id stored in the
+  zip are checked before use.
+2 Claude only reads, searches, parses and hashes. Claude does not run platform
+  code from it and changes nothing in it. The executor does all edits, tests
+  and captures.
+3 Every statement from it names the commit, file and line. For a step the
+  executor prints the cited lines at the step's base before any commit. If
+  they differ, the repository wins.
+4 A snapshot holds no market data and no secrets. The closed window
+  2026-07-23 to 2026-10-30 stays unread.
+Supersedes: none. The playbook records it at its next version.
+END D-315
+
+BEGIN D-316
+D-316 — main changes after each campaign
+
+Decided by the operator, 2026-12-23 (R7, component 4, option A; REL-1).
+1 Steps are merged into arch/exec, as before. After each campaign the operator
+  merges arch/exec into main: full check run, all review threads answered,
+  tiers 1 to 3 of the tests green as far as they exist.
+2 PR #323 stays a draft until B0 closes. Then the operator merges it, and a
+  new standing draft PR from arch/exec to main opens, because the check runs
+  of arch/exec start through it.
+3 PAPER and LIVE run only from a tagged version on main. Going back means
+  running the tag before, never during a session with an open position.
+Supersedes: D-309 item 7, for PR #323 only, from the close of B0.
+END D-316
+
 ### D-66 pre-registered prediction
 
 ```

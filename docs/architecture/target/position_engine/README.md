@@ -1,3 +1,5 @@
+> Where docs/architecture/target/production/ differs from this sheet, production/ wins (D-310, REL-3).
+
 # Position engine — spec pack
 
 Status: SPEC, not built. Scope: BACKTEST ONLY. Paper and live are separate campaigns.

@@ -1,3 +1,5 @@
+> Where docs/architecture/target/production/ differs from this sheet, production/ wins (D-310, REL-3).
+
 # Contracts
 
 Final state of every contract, all renames applied. Each constraint carries its reason,
