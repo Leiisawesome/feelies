@@ -1,3 +1,5 @@
+> Where docs/architecture/target/production/ differs from this sheet, production/ wins (D-310, REL-3).
+
 **Basis.** Phase 3 has no repo access by design (P3: "Runs in a fresh Claude chat, not Cursor. Pure design."). Every current-state claim below is carried from Phase 0 / Phase 1 / Phase 2 at the label those documents assigned it; nothing is upgraded to `VERIFIED` here. New material is target-state specification, labelled `specified`.
 
 ---

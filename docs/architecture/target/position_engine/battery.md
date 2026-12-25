@@ -1,3 +1,5 @@
+> Where docs/architecture/target/production/ differs from this sheet, production/ wins (D-310, REL-3).
+
 # Battery
 
 The only fitness function this campaign permits. Eleven members, frozen before the build.
