@@ -4186,6 +4186,36 @@ Decided by the operator, 2026-12-23 (R7, component 4, option A; REL-1).
 Supersedes: D-309 item 7, for PR #323 only, from the close of B0.
 END D-316
 
+BEGIN D-317
+D-317 — Contract version 11 for campaigns B0 to B7 (LOCK-2)
+
+Decided by the operator, 2026-12-24 and 2026-12-25 (production review, chat 2).
+Evidence: version 10, sha256
+026636318903194e239d6649b0dfdac5c5e9e2db55d05e98e2ed41e91ba06162; the book;
+D-310 to D-316.
+1 .cursor/rules/exec-guardrail.mdc version 11 replaces version 10. It binds
+  from the merge of LOCK-2. Version 10 binds LOCK-2 itself.
+2 Kept unchanged: merge gates and guard of 1350 s, CI watch threshold 92.84,
+  long-run method, closed window, stamps, engine independence, the limit of 3
+  merged steps per chat.
+3 Added for the build: PAPER and LIVE stay off until B6 is closed; no strategy
+  result as a reason; no backtest of a day that is not cached; a broken version
+  for every safety rule; how a finding is closed; one merge at a time across
+  both tracks; pins move only in B1 to B5; new plan, ledger and gap list; main
+  changes only at the close of a campaign.
+4 Settled from the 14E ledger and decisions: F-C20-3 (moot, that plan is
+  closed), F-C21-1 (version in the body), F-T24c-2 (draft against commit),
+  F-T24s-1 (no amend; a second spec commit), F-T24w-2 (when the profile is
+  refreshed), and the addition to G3 from D-278.
+5 Taken over from practice: cited lines are printed before the spec commit
+  (D-315); ruff before each code commit; the pre capture is held outside during
+  the post capture; the hook sentinel after every update of the executor's app
+  (D-272); quoting and JSON rules for PowerShell 5.1.
+6 Counter N stays 5. A run of an alpha configuration that is not registered is
+  a STOP, because the counter reads LEDGER_14E.md only.
+Supersedes: contract version 10 (D-264, D-267).
+END D-317
+
 ### D-66 pre-registered prediction
 
 ```
