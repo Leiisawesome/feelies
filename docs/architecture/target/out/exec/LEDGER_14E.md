@@ -7653,3 +7653,152 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  job's 25 minute timeout, contract
                  204-205): false (1148 s, 756 s).
                  fired no.
+
+## LOCK-2 Standing contract version 11 (D-317)
+
+  VERDICT:       passed. Standing contract
+                 version 11 (D-317). Contract
+                 only.
+  DECISIONS:     D-317 (spec). Prediction
+                 committed in the spec commit
+                 before the pre capture and not
+                 amended.
+  E0:            none. No code change; contract
+                 115-116 measured as not
+                 applicable.
+  TREE:          BASE SHA
+                 735d20d5c05e6458adc001feb5cf420178b35aef
+                 (arch/exec); RESULT SHA
+                 19b6057f12668de618c100e26959b76e0128b265
+                 (before this ledger commit).
+                 git --no-pager diff --stat
+                 735d20d5c05e6458adc001feb5cf420178b35aef HEAD,
+                 before this ledger commit:
+                  .cursor/rules/exec-guardrail.mdc                   | 133 +++++++++++++++------
+                  .../target/out/exec/baseline_post-LOCK-2.json      | 117 ++++++++++++++++++
+                  .../target/out/exec/baseline_pre-LOCK-2.json       | 117 ++++++++++++++++++
+                  .../target/position_engine/decisions.md            |  30 +++++
+                  4 files changed, 361 insertions(+), 36 deletions(-)
+                 FILES: declared 5 (with the 2
+                 capture files and this ledger) |
+                 touched 4 before this commit, 5
+                 with this ledger.
+  SPEC:          9d582e42480347ce9ff5aeabef40e0ed6e70e82e
+                 (D-317; decisions.md LF 4354).
+                 BEGIN D-317 4189, END D-317
+                 4217, ### D-66 pre-registered
+                 prediction 4219. Plan row LOCK-2
+                 at 59. Line counts by LF count.
+  TEST:          none new.
+  IMPL:          23634372c5f817b879dfeb87ea5d790151818e8c.
+                 Standing contract version 11
+                 from the checked package,
+                 committed unchanged. APPLY
+                 change OK: 1 files; APPLY
+                 verify OK: 2 files; APPLY blobs
+                 OK: 2 files. exec-guardrail.mdc
+                 LF 312. No src/, tools/,
+                 configs, alphas, scripts, tests
+                 or hook edit.
+  BASE:          19b6057f12668de618c100e26959b76e0128b265.
+                 pre baseline_pre-LOCK-2.json on
+                 9d582e42480347ce9ff5aeabef40e0ed6e70e82e,
+                 captured_at
+                 2026-12-25T11:12:42.510183+00:00,
+                 git.dirty false, porcelain [],
+                 PID 11736, launched
+                 2026-12-25T19:12:42+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5706 passed, 0 failed, 44
+                 skipped, exit 0 (5706 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2297.11s (0:38:17));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 16.55s); parity 64 constants
+                 across 25 modules. SHA256
+                 FC06F895EAE0E62EF0F95032F0E4537725236F694705F9B71E2CB5C1E1C568EA.
+                 post baseline_post-LOCK-2.json on
+                 23634372c5f817b879dfeb87ea5d790151818e8c,
+                 captured_at
+                 2026-12-25T11:56:40.402171+00:00,
+                 git.dirty false, porcelain [],
+                 PID 17232, launched
+                 2026-12-25T19:56:39+08:00,
+                 exit 0, BASELINE GREEN.
+                 Full 5706 passed, 0 failed, 44
+                 skipped, exit 0 (5706 passed,
+                 44 skipped, 2 xfailed, 49 warnings
+                 in 2817.10s (0:46:57));
+                 determinism 148 passed, 0 failed,
+                 exit 0 (148 passed, 1 warning in
+                 11.44s); parity 64 constants
+                 across 25 modules. SHA256
+                 6A640CC486C9244E35AFCC32B24B0470DB00B8964060C0B557705A38961C13B2.
+                 compare parity-only pre-LOCK-2 ->
+                 post-LOCK-2, exit 0: constants
+                 64 -> 64, changed 0. VERDICT:
+                 parity HOLDS -- no constant moved.
+                 Changes, predicted | actual:
+                 decisions.md 4324 -> 4354 LF |
+                 4354; exec-guardrail.mdc 251 ->
+                 312 LF | 312; two captures |
+                 yes; LEDGER_14E.md | this
+                 entry. MATCH.
+                 Holds, predicted | actual, each
+                 MATCH: full 5706 passed, 44
+                 skipped, 2 xfailed | 5706, 44, 2;
+                 determinism 148 | 148; parity 64,
+                 changed 0 | 64, 0; fingerprint
+                 261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97
+                 | same, files 1; prepush 5685
+                 passed, 5 skipped, 61 deselected,
+                 1 xfailed | 5685 passed, 5 skipped,
+                 61 deselected, 1 xfailed, 49
+                 warnings in 1706.29s (0:28:26);
+                 -n 4 5685 | 5685 passed, 5 skipped,
+                 1 xfailed, 53 warnings in 978.48s
+                 (0:16:18); mypy 260 | Success: no
+                 issues found in 260 source files;
+                 lint-imports 2 kept 0 broken |
+                 Contracts: 2 kept, 0 broken.;
+                 universe 1 | 1 passed in 223.69s
+                 (0:03:43); ruff format 842 | 842
+                 files already formatted; counter N
+                 5 | N=5; config register sha256
+                 05e2293c8a4e9025a04d89aa38495f09d4ffeb6eea4a6cd88e733329a82489fa
+                 | same; hook files unchanged |
+                 git diff --stat
+                 735d20d5..HEAD -- .cursor only
+                 exec-guardrail.mdc.
+  GATES:         Python 3.12 (.venv); .venv
+                 pytest.exe present. Profile refresh
+                 before the pre capture (PID 12096,
+                 2026-12-25T19:10:27+08:00, exit 0)
+                 and before the post capture (PID
+                 21124, 2026-12-25T19:54:27+08:00,
+                 exit 0). Launch checks before each
+                 capture: baseline file and exit
+                 file absent, live 0, porcelain 0
+                 (pre file held for the post
+                 capture). Detached runs, each exit
+                 0: prepush PID 23724
+                 (20:48:20), -n 4 PID 10336
+                 (21:19:27); times +08:00 on
+                 2026-12-25. prepush: ok (ruff
+                 check, ruff format, mypy,
+                 lint-imports, pytest). Universe
+                 (PYTHONHASHSEED 0) exit 0.
+  CI:            pending. No dispatch this
+                 session.
+  MERGE:         pending.
+  BUGBOT:        pending. CI has not run.
+  CI WATCH:      pending.
+  DEVIATIONS:    none.
+  STANDING:      version 10 binds this rung,
+                 version 11 from its merge.
+  EVIDENCE:      %USERPROFILE%\feelies-probes\LOCK-2
+  N:             5, from tools/exec/config_counter.py
+                 (N=5). No 14E backtest
+                 configuration run this rung.
+  FINDINGS:      F-LOCK2-1 (RECORD): AGENTS.md line 13 still names the standing contract Phase-14; P2 printed that line with its two neighbours. Not edited this rung.
