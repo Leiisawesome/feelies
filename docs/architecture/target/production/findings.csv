@@ -205,3 +205,44 @@ F-R8-29,Portfolio strategies: a stock whose target becomes zero is never sold. N
 F-R8-30,"The realized edge is averaged over entries and exits, so it shows about half; a demotion ordered by command changes nothing that is saved",no,B7,OPEN,"feelies-production-review-R8-round2.md, Code: what is new"
 F-R8-31,The significance test treats overlapping returns as independent and counts a strong loss as significant too; promotion still accepts evidence filled in by hand,no,B7,OPEN,"feelies-production-review-R8-round2.md, Code: what is new"
 F-R8-32,"spread_z_30d looks back 6,000 quotes, not 30 days",no,B7,OPEN,"feelies-production-review-R8-round2.md, Code: what is new"
+F-C16-1,"The reject reason in exit forensics misses rejections that were issued for the order, not the signal (exit_attribution.py, _reject_reason).",no,B7,OPEN,older-findings.csv
+F-C16-12,Two tests in test_p40_rail.py fail when the temp folder is on another drive than the repository.,no,B0,OPEN,older-findings.csv
+F-C17-1,The hook guard reads across line ends and blocks harmless commands.,no,B0,OPEN,older-findings.csv
+F-C17-2,The hook guard blocks harmless reads that contain the word merge.,no,B0,OPEN,older-findings.csv
+F-D1-3,Order ids change when the number of stocks in a run changes.,no,B2,OPEN,older-findings.csv
+F-P13b,A test for two strategies on one stock is marked as expected to fail and waits for wiring that S2 refuses.,no,B4,OPEN,older-findings.csv
+F-P23a2-2,Order and broker messages carry the wrong clock in five known places; the broker adapter is one of them.,no,B5,OPEN,older-findings.csv
+F-P23b-c,"Order ids come from one running number, so any earlier event changes all later ids.",no,B2,OPEN,older-findings.csv
+F-P23b2-16,The broker adapter does not record when a fill report arrived; the field stays 0.,no,B5,OPEN,older-findings.csv
+F-P23b2-18,The delay of fill reports is off by default; switching it on moves pinned results.,no,B2,OPEN,older-findings.csv
+F-P23b3-2,In the simulator an aggressive order may use a quote from before it reached the market; a resting order may not.,no,B2,OPEN,older-findings.csv
+F-P23b3-4,A fill does not say whether it was maker or taker.,no,B1,OPEN,older-findings.csv
+F-P23c-f,"Signal quality is measured from the decision time, not from the time an order could act. That makes it look better than it is.",no,B7,OPEN,older-findings.csv
+F-P23c-l,"Portfolio strategies: when one leg is refused, the other legs are still sent; reducing legs skip the check.",yes,Later,OPEN,older-findings.csv
+F-P23d-f,"Many readers use running numbers that depend on event counts, not on content.",no,B2,OPEN,older-findings.csv
+F-P23d-g,Five places create order ids that do not depend on what caused the order.,no,B2,OPEN,older-findings.csv
+F-P23e-8,No minimum number of quotes for fitting the regime engine per stock.,no,B7,OPEN,older-findings.csv
+F-P23e-9,The setting per_symbol_calibration has no effect where it is set; the platform overrides it.,no,B7,OPEN,older-findings.csv
+F-P23g-2,The last decision time of a day needs a clear end-of-session event.,no,B1,OPEN,older-findings.csv
+F-P23g-9,"The exposure cap per strategy looks only at what is held, not at the new order. A first order of 2.4 to 2.9 times the cap passes.",yes,B4,OPEN,older-findings.csv
+F-P23g2-12,Copying feature state at every decision costs time in runs with many stocks.,no,B7,OPEN,older-findings.csv
+F-P24-10,Two strategies on one stock can create the same id for a forced exit; the second exit is dropped.,no,B3,OPEN,older-findings.csv
+F-P24-11,The code that creates portfolio orders exists twice.,no,Later,OPEN,older-findings.csv
+F-P52-1,Counts of refused orders overlap: one refusal can be counted under two reasons.,no,B7,OPEN,older-findings.csv
+F-P52-5,A comment in core/order_admission.py says nothing reads the token; that is no longer true.,no,B3,OPEN,older-findings.csv
+F-P59-2,The header of the broken test engines names an old count (B1 to B14).,no,B3,OPEN,older-findings.csv
+F-P95-3,A test of the comparison tool depends on an empty cache and is fragile.,no,B3,OPEN,older-findings.csv
+F-S1a,"The simulator's delays are guesses, not measured.",no,B2,OPEN,older-findings.csv
+F-S1b,"Aggressive fills become known at the first quote after they happen, up to 3.1 s late.",no,B2,OPEN,older-findings.csv
+F-T10-2,A text in the battery scenarios contradicts decision D-233.,no,B3,OPEN,older-findings.csv
+F-T13-1,A battery helper builds a position id from the wrong number; harmless today.,no,B3,OPEN,older-findings.csv
+PR323-4780549748,"The capture check reads only LEDGER.md, not the newer ledgers.",no,B0,OPEN,older-findings.csv
+PR323-4810927111,The hook guard misses a gh command with a flag between its two words.,no,B0,OPEN,older-findings.csv
+PR323-4810927113,The hook guard misses a command after an option it does not know.,no,B0,OPEN,older-findings.csv
+PR323-4810927120,The hook guard misses a push when the arguments come before the program name.,no,B0,OPEN,older-findings.csv
+PR323-4868120416,The power calculation divides by zero when all days are equal.,no,B7,OPEN,older-findings.csv
+PR323-4868120421,"A test with a single day always passes, because it sees no uncertainty.",no,B7,OPEN,older-findings.csv
+PR323-4903334304,An exit policy with NaN or infinity as target or ceiling loads; the error comes only when a position is open.,yes,B3,OPEN,older-findings.csv
+F-C24-1,"git can not always reach github.com on port 443, from the executor and once from the operator's own shell; cause unknown.",no,B0,OPEN,"LEDGER_14E.md, LOCK-1"
+F-LOCK1-1,The CI job uses Python 3.13 (.github/workflows/ci.yml line 79); the contract and the local environment use 3.12.,no,B0,OPEN,"LEDGER_14E.md, LOCK-1"
+F-LOCK2-1,AGENTS.md line 13 still calls the standing contract the one of phase 14.,no,B0,OPEN,"LEDGER_14E.md, LOCK-2"
