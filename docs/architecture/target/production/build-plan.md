@@ -1,6 +1,6 @@
 # Build plan, campaigns B0 to B7
 
-Status: B0 not started. Binds from the merge of LOCK-2 (D-317).
+Status: B0 open. Binds from the merge of LOCK-2 (D-317).
 Text to build from: feelies-production-book.md, version 1.4 (D-310). Gaps:
 findings.csv. Ledger: docs/architecture/target/out/exec/LEDGER_PROD.md.
 Decisions: docs/architecture/target/position_engine/decisions.md. Contract:
@@ -22,23 +22,24 @@ its first spec commit. Until then only content and exit are fixed.
 
 | Campaign | Content | Needs | Findings | SAFETY |
 |---|---|---|---|---|
-| B0 | groundwork; PAPER and the closed window blocked in code | LOCK-2 | 11 | 0 |
-| B1 | records, ledger, log, clock signal, calendar | B0 | 27 | 5 |
-| B2 | orders, simulator | B1 | 38 | 7 |
-| B3 | position engine, safety stop, end-of-day flatten | B1, B2 | 22 | 9 |
-| B4 | limits, ladder, rest of the kernel cut | B1 to B3 | 36 | 20 |
-| B5 | feed, broker, broker stop | B1 to B4, the recording | 31 | 23 |
+| B0 | groundwork; PAPER and the closed window blocked in code | LOCK-2 | 21 | 0 |
+| B1 | records, ledger, log, clock signal, calendar | B0 | 29 | 5 |
+| B2 | orders, simulator | B1 | 46 | 7 |
+| B3 | position engine, safety stop, end-of-day flatten | B1, B2 | 29 | 10 |
+| B4 | limits, ladder, rest of the kernel cut | B1 to B3 | 38 | 21 |
+| B5 | feed, broker, broker stop | B1 to B4, the recording | 33 | 23 |
 | B6 | session, restart, watchdog, alerts, CLOSE ONLY | B1 to B5 | 17 | 9 |
-| B7 | data, runs, strategy verdict | a: B1; b: B2; c: B3 and B4 | 21 | 0 |
-| Later | short selling; portfolio strategies | after the first live step | 3 | 1 |
-| Total | | | 206 | 74 |
+| B7 | data, runs, strategy verdict | a: B1; b: B2; c: B3 and B4 | 29 | 0 |
+| Later | short selling; portfolio strategies | after the first live step | 5 | 2 |
+| Total | | | 247 | 77 |
 
-The findings that B0-1 adds come on top; the table is brought up to date there.
+Brought up to date in B0-1: 206 findings of the review, 38 older ones and three
+tooling findings (D-318). Closed rows stay in the count.
 
 Exit of each campaign, besides no OPEN row of its own in findings.csv:
 
 - B0: every rule of the book has an id and a test, or the campaign that brings
-  it; the 206 findings and the 55 older ones are placed; main merged.
+  it; the 206 findings and the 67 older ones are placed (D-318); main merged.
 - B1: the ledger rebuilt from its saved entries equals the running one on every
   test day; one ledger left in the code; clock signal and calendar in use.
 - B2: venue cases 1 to 20 pass on the simulator; one place chooses orders, one
@@ -71,20 +72,19 @@ Fixed first steps and side work:
 
 | Rung | Stage | Lands | Gate | Parity |
 |---|---|---|---|---|
-| B0-1 | groundwork | open. The 55 older findings of D-314 item 4 read in full: each gets a campaign and a row in findings.csv, or is closed with a reason. Closes F-R3-22 and F-R6-6 by reference to D-312 and D-313. | operator | hold |
+| B0-1 | groundwork | open. The 67 older findings (D-318) read in full: each gets a campaign and a row in findings.csv, or is closed with a reason in older-findings.csv. Closes F-R3-22 and F-R6-6 by reference to D-312 and D-313. | operator | hold |
 | B0-2 | safety | open. PAPER refuses to start (PAP-1). | operator | hold |
 | B0-3 | safety | open. No download by itself; the closed window refused by the loader (RDY-6). Closes F-R8-21. | operator | hold |
-| B0-4 | tooling | open. The ledger tests cover LEDGER_PROD.md (PR #323, comment 4780549748). | operator | hold |
+| B0-4 | tooling | open. The ledger tests cover LEDGER_PROD.md. Closes PR323-4780549748. | operator | hold |
 | B0-5 | tooling | open. Rule table: each of the 234 rules with its test or campaign, checked by a test (TST-1). | operator | hold |
 | B0-6 | tooling | open. Honest test names. Closes F-R1-42, F-R6-3. | operator | hold |
 | B0-7 | tooling | open. Gate list: a gate that nothing enforces is shown as such; the default labels go. Closes F-R1-43, F-R6-2. | operator | hold |
-| B0-8 | tooling | open. Test tiers and their CI jobs (TST-4); time left in the check job; Python 3.13 in ci.yml line 79 against 3.12 in the contract. Closes F-R6-1, F-R6-5. | operator | hold |
+| B0-8 | tooling | open. Test tiers and their CI jobs (TST-4); time left in the check job; Python 3.13 in ci.yml line 79 against 3.12 in the contract; the two tests that need temp on the drive of the repository; AGENTS.md line 13. Closes F-R6-1, F-R6-5, F-C16-12, F-LOCK1-1, F-LOCK2-1. | operator | hold |
 | B0-9 | tooling | open. G40 reopened: a check that measures ownership and includes the kernel, expected to fail until B4. Closes F-R1-3, F-R1-45. | operator | hold |
-| B0-C | close | open. Rungs that B0-1 adds to B0 are done; list of the old remote branches for the operator; playbook 1.5; #323 merged into main; new standing PR. | operator | hold |
+| B0-10 | tooling | open. Hook guard: three ways a forbidden command gets through, two harmless commands blocked; proven through the live runner first (contract, Hooks). Closes PR323-4810927111, PR323-4810927113, PR323-4810927120, F-C17-1, F-C17-2. | operator | hold |
+| B0-C | close | open. Closes F-C24-1 with its cause or with a decision; list of the old remote branches for the operator; playbook 1.5; #323 merged into main; new standing PR. | operator | hold |
 
-B0-1 to B0-3 run in this order. B0-4 to B0-9 may change places. Rungs that B0-1
-adds (for example for the hook guard, comments 4810927111, 4810927113 and
-4810927120) are entered before B0-C.
+B0-1 to B0-3 run in this order. B0-4 to B0-10 may change places. B0-C is last.
 
 ## Rows in full
 
@@ -93,14 +93,15 @@ commit. FILES marked "at least" are not final.
 
 STEP:             B0-1 Older findings placed
 CLOSES:           F-R3-22, F-R6-6
-PROBLEM:          48 rows of P-14E_findings_register.csv are open and 7 review
-                  threads of PR #323 are unresolved. 31 of the 48 have no text in
-                  the tables of decisions.md; it must be looked up in the ledgers.
-FILES:            findings.csv; older-findings.csv (new: all 55, with text, source,
+PROBLEM:          60 rows of P-14E_findings_register.csv are open, not 48: the 12
+                  carried into campaign 14E were never closed (D-318). 7 review
+                  threads of PR #323 are unresolved. Together 67.
+FILES:            findings.csv; older-findings.csv (new: all 67, with text, source,
                   disposition, campaign or reason); decisions.md; build-plan.md;
                   LEDGER_PROD.md; two captures (7)
+OTHER TRACK:      none open (BLD-4)
 BLAST RADIUS:     local
-VALIDATED BY:     none, docs only; a script checks 55 ids, none missing or twice
+VALIDATED BY:     none, docs only; a script checks 67 ids, none missing or twice
 BASELINE IMPACT:  hold
 DELETES:          none
 NET DELTA:        no module, no public symbol
