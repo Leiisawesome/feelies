@@ -7802,3 +7802,71 @@ T-18 (D-260); T-16 and T-17 are recorded in LEDGER.md under contract version 8.
                  (N=5). No 14E backtest
                  configuration run this rung.
   FINDINGS:      F-LOCK2-1 (RECORD): AGENTS.md line 13 still names the standing contract Phase-14; P2 printed that line with its two neighbours. Not edited this rung.
+
+  NOTES:         stamp LOCK-2s issued from Claude
+                 chat 2 of the Feelies production
+                 review (D-263). The original CI,
+                 MERGE, BUGBOT and CI WATCH lines
+                 above are left as written.
+                 Contract version 11 binds from
+                 this merge (D-317). LEDGER_14E.md
+                 and phase14e_calibration.md are
+                 closed with this stamp; entries
+                 go on in LEDGER_PROD.md.
+                 Deviation, not named in the entry
+                 above: the first git read of
+                 preflight P1 was not saved; it was
+                 run again and saved in P1_git.txt.
+                 All other evidence of the EXEC
+                 session is direct output of the
+                 commands. No capture (contract
+                 version 11, lines 54-55). Merge
+                 evidence
+                 %USERPROFILE%\feelies-probes\LOCK-2-M\;
+                 stamp evidence
+                 %USERPROFILE%\feelies-probes\LOCK-2s\.
+                 F-LOCK2-1 gets the destination
+                 B0-8.
+  CI:            PR-head run 51798350579 at
+                 bcd3999d16f71c967da4bf07835ea546cfbf700f
+                 (check 634 s). Tests:
+                 5685 passed in 563.32 s.
+                 Determinism:
+                 148 passed in 6.05 s.
+                 Merge run 51870890681 at
+                 ee302b6c6c23a96e43d8a00882ad6a1340f058c8
+                 (check 856 s). Tests:
+                 5685 passed in 764.30 s.
+                 Determinism:
+                 148 passed in 8.67 s.
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 ee302b6c6c23a96e43d8a00882ad6a1340f058c8,
+                 parents
+                 735d20d5c05e6458adc001feb5cf420178b35aef
+                 then
+                 bcd3999d16f71c967da4bf07835ea546cfbf700f,
+                 tree
+                 f2e7dc312f7b15cc9f2914998ee0a33d12ccc8bd,
+                 ahead_by 5.
+                 PR #344 exec/LOCK-2 -> arch/exec,
+                 merged 2026-12-26T00:28:20Z. Gates
+                 G1-G5 PASS on head bcd3999d; G5
+                 read by GraphQL (totalCount 0).
+                 Merge run 51870890681 as in CI
+                 above. PR #323 open, draft, head
+                 ee302b6c; threads 9, unresolved 7.
+  BUGBOT:        Cursor Bugbot on bcd3999d
+                 completed success; reviews 0,
+                 review comments 0, issue comments 0.
+  CI WATCH:      PR-head (run 51798350579) 634
+                 s, ratio 563.32 / 6.05 =
+                 93.1107; merge-head (run
+                 51870890681) 856 s, ratio 764.30 /
+                 8.67 = 88.1546. Mean 90.5988. Mean
+                 above 92.84 (D-293): false; the
+                 PR-head ratio alone is above it.
+                 Any check duration above 1350 s
+                 (guard 1350 s, 90% of the check
+                 job's 25 minute timeout): false
+                 (634 s, 856 s). fired no.
