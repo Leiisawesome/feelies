@@ -1,3 +1,5 @@
+> Where docs/architecture/target/production/ differs from this sheet, production/ wins (D-310, REL-3).
+
 # Contracts
 
 Final state of every contract, all renames applied. Each constraint carries its reason,
@@ -197,8 +199,8 @@ Run config.
 `cell_id` = `symbol|strategy_id|birth_fill_sequence|side`, with `|birth_ordinal` appended
 only when that ordinal is at least 1. The formula is D-191: `birth_fill_sequence` is the
 birth fill's `fill_timestamp_ns`. `side`. `declared_archetype`. `entry_spread_ticks` :=
-s × (paying mark − valuation mark) at birth, in the contract's units, with s = +1 for LONG
-and −1 for SHORT: positive in a normal book, zero when locked, negative when crossed (D-194).
+s × (paying mark − valuation mark) on the first `MarkRailUpdate` for the symbol at or after the birth fill (D-215), 0 if a cell closes before any rail,
+in the contract's units, with s = +1 for LONG and −1 for SHORT: positive in a normal book, zero when locked, negative when crossed (D-194).
 `horizon_deadline_ns = min(birth_fill_ts + T, session_close_ns − cutoff_before_close_ns)`.
 D-191 does not change this deadline: `birth_fill_ts` is that same fill timestamp, and the ordinal is only an id suffix.
 *Reason:* a deadline you can nudge becomes a dial tuned until the backtest looks nice.
@@ -340,6 +342,8 @@ missed one shows up as a worse number and is bounded by the other exits.
   ceiling `C` only where the measured curve's sample runs out.
 - `round_trip_ticks = entry_spread_ticks + fee_round_trip_ticks` (declared config).
 - `X`, `R`, `C` are per-share ticks; every comparison multiplies by `size` (tick = 1 cent).
+- `X` and `C` are the block's ticks, or converted from its spread multiples by D-285
+  (§9 Spread-multiple levels); one unit per block.
 
 **Emits** a `GateDecision`: `fire | none | suppressed(reason, flag state)`, form, proposed
 price (`dwelled_exit_mark`, always), reference fired against (`X`, or peak + `R` with the
@@ -373,7 +377,8 @@ premium (expected return given up, bps per trade) must be declared.
 **Level.** `L` drawn once per cell from a flat distribution over the whole-tick band
 `[centre − B/2, centre + B/2]`, seeded by SHA-256 of `cell_id`; **recomputed** each event
 from `cell_id` and frozen run config, never stored, never re-drawn. The decision-path draw
-is the integer form in §9 (D-83). The band must lie inside
+is the integer form in §9 (D-83). `centre`, `B`, `lo` and `hi` are the block's ticks, or
+converted from its spread multiples by D-285 (§9 Spread-multiple levels). The band must lie inside
 `[lo, hi]` (checked at load, never clamped). *Reasons:* a fixed level lands on shared focal
 points and fills worse (congestion, any size) and becomes an inferable footprint (predation,
 at size); clamping rebuilds the focal point at the edge.
@@ -461,6 +466,12 @@ output).
 - **Give-back R** (D-83, D-101). `R = max(1, floor(k × entry_spread_ticks))`, with
   `k = Fraction(repr(giveback_spread_multiple))` (shortest round-trip decimal; exact; no float
   on the decision path).
+- **Spread-multiple levels (D-285, D-286).** A spread-form block converts each level from its
+  multiple `m` with `s` = the cell's frozen entry spread (`entry_spread_ticks`, D-215):
+  `ticks(m) = max(1, floor(m × s))` for centre, fixed target and ceiling;
+  `band_t = 2 × max(0, floor(b/2 × s))` for band multiple `b`. `m` is
+  `Fraction(repr(v))` for a float and `Fraction(v)` for an int; no float on the decision path
+  or in load checks. A tick-form block passes through unchanged.
 - **Deadline without session bounds.** When no session close resolves,
   `horizon_deadline_ns = birth_fill_ts + T`. (D-45)
 - **Exit reasons (closed set).** `ADVERSE`, `HORIZON`, `INVALIDATION`, `FAVORABLE`,

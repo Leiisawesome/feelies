@@ -1,3 +1,5 @@
+> Where docs/architecture/target/production/ differs from this sheet, production/ wins (D-310, REL-3).
+
 # Feed facts
 
 Measured, not assumed. Each entry states what was measured, on what, and what it changes.

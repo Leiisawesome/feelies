@@ -114,6 +114,12 @@ class PositionEngine:
 
     def _step(self, cell: Cell, rail: MarkRailUpdate) -> None:
         orient = _orientation(cell, rail)
+        if not cell.spread_fixed:
+            # D-215: the first rail at or after the birth fill, before its snapshot.
+            cell.spread = entry_spread_ticks(
+                orient.paying_mark_cents, orient.valuation_mark_cents, side=cell.side
+            )
+            cell.spread_fixed = True
         cell.note_rail(rail, orient)
         now = move_cents(cell.sign, orient.valuation_mark_cents, cell.open_qty, cell.entry_cost())
         worst = move_cents(
@@ -143,6 +149,7 @@ class PositionEngine:
         move_worst: int | None,
     ) -> tuple[Decision, Decision]:
         policy = cell.policy
+        centre, band, target, _ceiling = self._levels(cell)
         tokens = suppression_tokens(
             valuation_mark=orient.valuation_mark_cents,
             valuation_absent=orient.valuation_side_absent,
@@ -160,8 +167,8 @@ class PositionEngine:
             if name == "ADVERSE":
                 found[name] = evaluate_adverse(
                     cell_id=cell.cell_id,
-                    centre=policy.adverse.centre_ticks,
-                    band=policy.adverse.band_ticks,
+                    centre=centre,
+                    band=band,
                     blind_limit_ns=policy.adverse.blind_limit_ns,
                     move_worst=move_worst,
                     size=cell.open_qty,
@@ -173,7 +180,7 @@ class PositionEngine:
             elif name == "FAVORABLE":
                 found[name] = evaluate_favorable(
                     form=policy.favorable.form,
-                    target_ticks=policy.favorable.target_ticks,
+                    target_ticks=target,
                     giveback=policy.favorable.giveback_spread_multiple,
                     spread=cell.spread,
                     fee_ticks=policy.fee_round_trip_ticks,
@@ -185,6 +192,10 @@ class PositionEngine:
                     tokens=tokens,
                 )
         return found["ADVERSE"], found["FAVORABLE"]
+
+    def _levels(self, cell: Cell) -> tuple[int, int, int | None, int | None]:
+        """§9 Spread-multiple levels at the cell's frozen entry spread (D-285)."""
+        return spread_levels(cell.policy, cell.spread)
 
     def _resolve(
         self,
@@ -314,8 +325,6 @@ class PositionEngine:
             side = "LONG"
         rail = self._last_rail.get(event.symbol)
         orient = None if rail is None else _side_orient(side, rail)
-        paying = None if orient is None else orient.paying_mark_cents
-        valuation = None if orient is None else orient.valuation_mark_cents
         cell = Cell(
             cell_id=self._birth_id(event, side),
             symbol=event.symbol,
@@ -323,7 +332,7 @@ class PositionEngine:
             side=side,
             policy=policy,
             entry_order_id=event.order_id,
-            spread=entry_spread_ticks(paying, valuation, side=side),
+            spread=0,
             deadline_ns=self._deadline(event.fill_timestamp_ns, policy),
             price_cents=price,
             quantity=quantity,
@@ -398,9 +407,9 @@ class PositionEngine:
     def _emit_close(self, cell: Cell, timestamp_ns: int, correlation_id: str) -> None:
         policy = cell.policy
         round_trip = cell.spread + policy.fee_round_trip_ticks
-        target = policy.favorable.target_ticks
+        centre, band, target, _ceiling = self._levels(cell)
         disarmed = policy.favorable.form == "fixed" and target is not None and target <= round_trip
-        level = band_level(cell.cell_id, policy.adverse.centre_ticks, policy.adverse.band_ticks)
+        level = band_level(cell.cell_id, centre, band)
         self._open.pop(self._open_key(cell.strategy_id, cell.symbol), None)
         cell.state = "CLOSED"
         self._bus.publish(
@@ -598,6 +607,7 @@ class Cell:
         "lots",
         "open_qty",
         "spread",
+        "spread_fixed",
         "deadline_ns",
         "state",
         "best",
@@ -650,6 +660,7 @@ class Cell:
         self.lots: list[list[int]] = [[price_cents, quantity]]
         self.open_qty = quantity
         self.spread = spread
+        self.spread_fixed = False
         self.deadline_ns = deadline_ns
         self.state = "OPEN"
         self.best: PositionExtreme | None = None
@@ -799,6 +810,59 @@ def giveback_r(multiple: float, spread: int) -> int:
     if floored < 1:
         return 1
     return floored
+
+
+def exact_multiple(value: float) -> Fraction:
+    """§9 Spread-multiple levels. ``Fraction(repr(v))`` for a float, ``Fraction(v)`` for an int."""
+    if isinstance(value, int):
+        return Fraction(value)
+    return Fraction(repr(value))
+
+
+def _spread_ticks(value: float | None, spread: int) -> int | None:
+    if value is None:
+        return None
+    ratio = exact_multiple(value)
+    floored = (ratio.numerator * spread) // ratio.denominator
+    if floored < 1:
+        return 1
+    return floored
+
+
+def spread_levels(policy: ExitPolicy, spread: int) -> tuple[int, int, int | None, int | None]:
+    """§9 Spread-multiple levels (D-285, D-286). ``(centre, band, target, ceiling)`` in ticks.
+
+    Spread form when any level multiple is set: ``ticks(m) = max(1, floor(m × s))`` and
+    ``band_t = 2 × max(0, floor(b/2 × s))``. Tick form passes through unchanged.
+    """
+    adverse = policy.adverse
+    favorable = policy.favorable
+    multiples = (
+        adverse.centre_spread_multiple,
+        adverse.band_spread_multiple,
+        adverse.lo_spread_multiple,
+        adverse.hi_spread_multiple,
+        adverse.crossing_spread_multiple,
+        favorable.target_spread_multiple,
+        favorable.ceiling_spread_multiple,
+    )
+    if all(value is None for value in multiples):
+        return (
+            adverse.centre_ticks,
+            adverse.band_ticks,
+            favorable.target_ticks,
+            favorable.ceiling_ticks,
+        )
+    centre = _spread_ticks(adverse.centre_spread_multiple, spread)
+    ratio = exact_multiple(adverse.band_spread_multiple)
+    half = (ratio.numerator * spread) // (2 * ratio.denominator)
+    band = 2 * (half if half > 0 else 0)
+    return (
+        centre,
+        band,
+        _spread_ticks(favorable.target_spread_multiple, spread),
+        _spread_ticks(favorable.ceiling_spread_multiple, spread),
+    )
 
 
 def suppression_tokens(

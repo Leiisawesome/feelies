@@ -37,6 +37,8 @@ under `tests/position_engine`. Rail rows are P-22a1. Engine rows are P-22a2.
 | A non-whole-cent fill price raises (D-78) | §9:487–489 | engine.py:whole_cents | test_subcent_price_raises |
 | A move is None exactly when its mark is None (D-99) | §2:222–223 | engine.py:move_cents | test_none_marks_produce_none_moves |
 | Entry spread is the paying mark minus the valuation mark | §2:198–199 | engine.py:entry_spread_ticks | test_giveback_r_floors_at_one |
+| The entry spread is taken on the first rail at or after the birth fill and fixed before that snapshot; a None mark gives 0; a cell closed before any rail has 0 (D-215) | §2:199–201 | engine.py:PositionEngine._step | test_spread_frozen_on_first_rail_after_birth |
+| Spread-multiple levels: ticks(m) = max(1, floor(m × s)) for centre, target and ceiling; band_t = 2 × max(0, floor(b/2 × s)); m is Fraction(repr(v)), an int Fraction(v); tick form unchanged (D-285, D-286) | §9:467–472 | engine.py:spread_levels | test_spread_multiple_levels_from_contract_text |
 | Economics stay integer cents on the legs; the close carries no net (D-46, D-104) | §2:298–300; §9:462–467 | engine.py:Cell.entry_cost | test_same_order_extends_and_scale_in_is_refused |
 | order_id is cell_id, EXIT, attempt from 1; the side reduces the cell (D-98, D-106) | §2:286–291 | engine.py:PositionEngine._emit_requirement | test_n3_attempt_suffix |
 | A REJECTED live exit is re-emitted on the next usable rail event; reason and deciding event stay (D-106, D-62) | §2:157–161 | engine.py:PositionEngine._on_ack | test_g11_reemits_on_the_next_usable_rail_event |

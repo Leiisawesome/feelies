@@ -69,8 +69,8 @@ def _check_marker(mark: pytest.Mark) -> None:
     member = kwargs["member"]
     green_from = kwargs["green_from"]
     red_reason = kwargs["red_reason"]
-    if type(member) is not int or not 1 <= member <= 11:
-        raise pytest.UsageError(f"battery_member member must be an int 1..11, got {member!r}")
+    if type(member) is not int or not 1 <= member <= 16:
+        raise pytest.UsageError(f"battery_member member must be an int 1..16, got {member!r}")
     if green_from not in _STAGE_ORDER:
         raise pytest.UsageError(
             f"battery_member green_from must be one of A-E, got {green_from!r}"

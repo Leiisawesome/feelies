@@ -26,7 +26,7 @@ from feelies.core.events import (
     SignalDirection,
     SlicePositionUpdate,
 )
-from feelies.core.exit_policy import ExitPolicy
+from feelies.core.exit_policy import ExitPolicy, resolve_levels
 from feelies.core.identifiers import SequenceGenerator
 from feelies.core.trading_session import TradingSessionBounds
 from feelies.position.adverse_gate import AdverseDecision, drawn_level, evaluate_adverse
@@ -473,10 +473,11 @@ class PositionEngine:
         )
 
     def _adverse(self, policy: ExitPolicy, s: PositionSnapshot) -> AdverseDecision:
+        centre_t, band_t, _, _ = resolve_levels(policy, s.entry_spread_ticks)
         return evaluate_adverse(
             cell_id=s.cell_id,
-            centre=policy.adverse.centre_ticks,
-            band=policy.adverse.band_ticks,
+            centre=centre_t,
+            band=band_t,
             blind_limit_ns=policy.adverse.blind_limit_ns,
             size=s.size,
             move_worst=s.move_worst_cents,
@@ -487,12 +488,13 @@ class PositionEngine:
         )
 
     def _favorable(self, policy: ExitPolicy, s: PositionSnapshot) -> FavorableDecision:
+        _, _, target_t, ceiling_t = resolve_levels(policy, s.entry_spread_ticks)
         return evaluate_favorable(
             form=policy.favorable.form,
             size=s.size,
-            target_ticks=policy.favorable.target_ticks,
+            target_ticks=target_t,
             giveback_spread_multiple=policy.favorable.giveback_spread_multiple,
-            ceiling_ticks=policy.favorable.ceiling_ticks,
+            ceiling_ticks=ceiling_t,
             entry_spread_ticks=s.entry_spread_ticks,
             fee_round_trip_ticks=policy.fee_round_trip_ticks,
             move_now_cents=s.move_now_cents,
@@ -583,9 +585,9 @@ class PositionEngine:
         first_event_exit: bool = False,
     ) -> None:
         policy = self.policies[cell.strategy_id]
-        level = drawn_level(cell.cell_id, policy.adverse.centre_ticks, policy.adverse.band_ticks)
+        centre_t, band_t, target_ticks, _ = resolve_levels(policy, cell.entry_spread_ticks)
+        level = drawn_level(cell.cell_id, centre_t, band_t)
         round_trip = cell.entry_spread_ticks + policy.fee_round_trip_ticks
-        target_ticks = policy.favorable.target_ticks
         target_inside = (
             policy.favorable.form == "fixed"
             and target_ticks is not None

@@ -1,0 +1,5 @@
+# 14E legacy arm (D-274, D-280): shipped routing replaced by market orders only.
+extends: bt_sig_benign_midcap.yaml
+execution_mode: market
+position_manager_urgency_exec: false
+session_flatten_seconds_before_close: 60

@@ -2146,6 +2146,2108 @@ tests/docs 107; and every other field of the baseline capture.
 Mechanism: docs text only; no code path reads these entries.
 END D-257
 
+BEGIN D-258
+D-258 — main event cache primed; push CI on main restored (F-C16-3)
+
+Decided by the operator, 2026-11-26/27 (chat 16; authorised by running each step).
+Evidence: PR #249 merged to main at db472ce765ff0458414c65e791aac834c929dac0
+(2026-11-26T06:41:30Z; gates G1-G5 passed on head d26fd6ea). Push run 45769966144
+attempt 1 failed at "Check event cache" in check and parity oracle: the cache
+feelies-eventcache-APP-2026-03-25_26-v2 existed only under refs/heads/arch/exec and
+refs/pull/249/merge, and main cannot restore another branch's cache.
+Done: one workflow_dispatch of ci.yml on main with allow_fetch=true (run
+45919834948, success; reference battery (real) fetched APP 2026-03-25 and
+2026-03-26 and saved the cache under refs/heads/main, 15624741 bytes); then a rerun
+of the failed jobs of 45769966144 (attempt 2 success; check 964 s; parity oracle
+502 s; both locked APP baseline replays passed).
+Rule: main keeps the event cache in its own scope. A cache-key change needs one
+operator-authorised dispatch on main with allow_fetch=true.
+Findings: F-C16-3 opened and closed by this entry. F-T2-7 and F-T2-10 closed: PR
+#249 merged.
+END D-258
+
+BEGIN D-259
+D-259 — Campaign 14E data split (option C); F-C16-4
+
+Decided by the operator, 2026-11-27 (chat 16). Evidence: censuses C16-5 (cache
+inventory, 340 lines, SHA256
+23ED2F1BDDE46AE98FB3A1151D7E0857E88D9B9B0B03EE8B44F56581610D628B) and C16-6 (APP
+manifests, SHA256 B5A63DA461CF2C608236E31CECB87C8C0CC278E3CE293A3B328B24119117E1B9).
+- Universe: APP, CROX, DIOD, ENSG, MLI, OLN, PCTY, RMBS.
+- In-sample, calibration only: every cached day whose manifest has
+  ingestion_health HEALTHY and event_count > 0. The list is generated from the
+  manifests, never hand-picked.
+- Embargo: 2026-07-23 to 2026-07-31, never used.
+- Out-of-sample, evaluation only: every regular session from 2026-08-03 to
+  2026-10-30 on the exchange calendar; half days kept and tagged.
+- Read barrier: no out-of-sample day is fetched or read until the 14E plan fixes
+  delta, the alpha and configuration set, and the configuration counter N
+  (evaluation.md section 4). The fetch is its own per-run operator authorisation.
+  A fetched day that is not HEALTHY with event_count > 0 is a STOP.
+Reason: every cached day was fetched for earlier work and some were read with the
+engine on; all cached days therefore go in-sample, and the out-of-sample block is
+unseen, later in time and chosen by a date rule.
+Findings: F-C16-4 (APP 2026-03-21, a Saturday: empty placeholder, event_count 0,
+ingestion_health UNKNOWN, 20-byte data file) closed by the in-sample rule. The file
+stays in place.
+END D-259
+
+BEGIN D-260
+D-260 — Campaign 14E state files and branch
+
+Decided by the operator, 2026-11-27 (chat 16).
+- Integration branch: arch/exec. Protected branch: main.
+- Plan: docs/architecture/target/out/phase14e_calibration.md (new).
+- Ledger: docs/architecture/target/out/exec/LEDGER_14E.md (new), used from T-18.
+  Contract version 8 binds T-16 and T-17, so their ledger entries go in LEDGER.md;
+  their plan rows are in the 14E plan.
+- Decisions: this file, one D-id space.
+- Findings: a generated 14E register (T-18), not hand-kept.
+- Contract: .cursor/rules/exec-guardrail.mdc version 9 (T-17) replaces version 8.
+END D-260
+
+BEGIN D-261
+D-261 — Phase 14 cleanup executed (D-255 5a; F-C16-5)
+
+Decided by the operator, 2026-11-27 (chat 16); run by the operator.
+- Worktrees: 7 removed. The 5 with uncommitted changes were archived first as
+  patches under %USERPROFILE%\feelies-probes\cleanup-14e\ (p23g wt-cap 49138 B,
+  wt-g7 51040 B, wt-red 1905 B; p23g2-exec wt-patch 13168 B; wt-head's untracked
+  baseline_pre-P-23g2.json copied).
+- exec/P-99a: tag archive/exec-P-99a (tag object 5f20eb7c188c08b2f7552fd5602332af2865bd28,
+  commit 4846c15a7d448d887291ecd9fcf2d225c8e09514) pushed; the branch deleted.
+- exec/T-1-main: deleted locally and on origin (in main via PR #266).
+- Every exec/* branch merged into arch/exec deleted: 74 on origin, all local.
+- F-C16-5: the four submitted_order_journal-*.jsonl files moved from the event-cache
+  root to %USERPROFILE%\feelies-probes\cleanup-14e\F-C16-5\. Closed.
+Not touched: the operator's claude/* and refine-grok-* branches and stash@{0}.
+Left: 37 orphan folders under .git\worktrees that OneDrive holds read-only (F-C16-6).
+END D-261
+
+BEGIN D-262
+D-262 — Campaign 14E setup decisions; T-16
+
+Decided by the operator, 2026-11-27 (chat 16).
+- Freeze tag 14e-setup-base on arch/exec at T-16's merge commit.
+- Playbook master republished as v1.4 after T-17 (rules 103-129, gated MERGE G1-G5).
+- Cursor Hooks: watch until after T-18.
+- Cursor Bugbot auto-fix: off (operator's dashboard check, 2026-11-27).
+- Tooling review at setup, 2026-11-27: cursor.com/changelog has no entry after
+  2026-11-06; candidates unchanged from chat 15.
+Pre-registered prediction (T-16), against the pre capture:
+Changes: none in the baseline. Files: decisions.md (D-258 to D-262), the 14E plan
+(new), LEDGER_14E.md (new, header only), LEDGER.md (the T-16 entry), two new
+captures.
+Holds: full suite 5523 passed, 0 failed, 44 skipped, 2 xfailed; prepush 5503
+passed, 5 skipped, 60 deselected, 1 xfailed; -n 4 5503; determinism 148;
+parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 826 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; and every other field of the baseline capture.
+Mechanism: docs text only; no code path reads these entries.
+END D-262
+
+BEGIN D-263
+D-263 - Post-T-16 dispositions; repository moved out of OneDrive
+
+Decided by the operator, 2026-12-02 (chat 16).
+(a) 160da07dec5800d87a6a237897f9528a9d43b241 ("T-16: record delayed merge
+verification and freeze tag", direct to arch/exec, 2026-12-01) is accepted as
+T-16's merge stamp after review in chat 16: T-16 merged 7bc3d21a (PR #322); CI
+watch head 745 s ratio 83.67, merge leg run 46554704514 via PR #323 1026 s ratio
+83.37, mean 83.52, not fired; freeze tag 14e-setup-base (object e0bd85a0) at
+7bc3d21a.
+(b) PR #323 (draft, arch/exec -> main, "Campaign 14E integration") is the
+standing integration PR; merge runs on arch/exec are its pull_request runs.
+F-C16-8 closed.
+(c) F-C16-9 (RECORD): a ledger stamp was pushed to arch/exec from a session the
+chat did not issue. Rule: stamp commits are issued only from the Claude chat.
+(d) F-C16-10 closed: three files in the old checkout (pyproject.toml,
+src/feelies/kernel/orchestrator.py, uv.lock) held pre-phase-14 content not made
+by anyone in the loop; the diff was archived
+(%USERPROFILE%\feelies-probes\C16-7\local_dirt.diff, SHA256
+9B5438B3CAB972748BC66B6F7A15C7A839908082C62B6B96786AA481DB7030C3) and the files
+restored.
+(e) The repository moved to D:/dev/feelies: fresh clone of arch/exec at 160da07d;
+local-only refs restored from a bundle (SHA256
+D43771F1F409A21E8D83CFA2B90331C5ADFF2B9705A6F45E9D42D23B196FC99E), stash kept as
+branch archive/stash-codebase-optimization; environment Python 3.12.13, 50
+packages identical (name==version) to the old environment; determinism 148
+passed. The OneDrive copy is kept untouched until T-17 merges. F-C16-6 closed.
+END D-263
+
+BEGIN D-264
+D-264 - Contract version 9; nightly real battery; temp on the repository's drive
+
+Decided by the operator, 2026-12-02 (chat 16).
+- .cursor/rules/exec-guardrail.mdc version 9 replaces version 8 (D-255). It adds:
+  the repository root and integration PR (D-263); the environment build and check
+  (F-C16-11); temp on the repository's drive (F-C16-12); the out-of-sample read
+  barrier and generated in-sample lists (D-259); the main event-cache rule
+  (D-258); stamps from the chat only (D-263); the configuration counter N
+  (evaluation.md section 4); merge gates G1-G5 (Bugbot neutral is a fail); the
+  merge run via PR #323; PowerShell rules from chat 16. Thresholds, the rollover
+  limit and the never-list otherwise carry over. Written in ASCII.
+- F-C16-7 closed: the nightly dispatcher on main runs ci.yml on arch/exec without
+  allow_fetch; its reference battery (real) reads cached sessions only. This is a
+  standing CI authorisation; it authorises no data fetch.
+- F-C16-11 closed by the Environment section.
+- F-C16-12 (OPEN): tests/conformance/test_p40_rail.py builds a path with
+  os.path.relpath from pytest's temp directory to configs/bt_app.yaml, which
+  raises when they are on different drives (test_t2_negative_slippage_ticks,
+  test_t2_negative_dwell_ns). Mitigated by TMP and TEMP set to D:\dev\tmp for
+  every run (probe: 2 failed without, 2 passed with). The test fix is a later
+  code rung.
+- Deviation: the first issue of T-17 (SPEC 4d4aa2df, local only, deleted) took a
+  pre capture that was BASELINE RED (5521 passed, 2 failed: F-C16-12), SHA256
+  E8E1F07124349FA0F472868C0EB1E02A39DA99E3CCD508F6F2818E07B5B40EFE, archived in
+  %USERPROFILE%\feelies-probes\T-17\runs. This entry was amended before the second
+  issue ran.
+Pre-registered prediction (T-17), against the pre capture:
+Changes: none in the baseline. Files: decisions.md (D-263, D-264), the contract
+(version 9), the 14E plan (two Open lines removed; F-C16-12 carried), LEDGER.md
+(the T-17 entry), two new captures.
+Holds: full suite 5523 passed, 0 failed, 44 skipped, 2 xfailed; prepush 5503
+passed, 5 skipped, 60 deselected, 1 xfailed; -n 4 5503; determinism 148;
+parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 826 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; and every other field of the baseline capture.
+Mechanism: docs text only; no code path reads these files (P3). Every run sets
+TMP and TEMP to D:\dev\tmp.
+END D-264
+
+BEGIN D-265
+D-265 - Chat 17 confirming census: STATE corrections and exec branch cleanup
+
+Decided by the operator, 2026-12-03 (chat 17).
+- The chat-17 handoff said no exec/* branches remained. The census found
+  remote exec/T-16 at f0e9600f7f97f1c5e30c07108fdb8d43be05e980, remote
+  exec/T-17 at 2c049e9411892e9319197483f7b5de26631f31d4, and a local
+  exec/T-17; the D:/dev/feelies clone not fetched after the T-17 merge
+  (local arch/exec 160da07dec5800d87a6a237897f9528a9d43b241, checkout on
+  exec/T-17); and Cursor's workspace on the OneDrive checkout.
+- Evidence: census C17-A and C17-B (merge-base --is-ancestor f0e9600f and
+  2c049e94 into 9445f7ff both exit 0; merge tree equals step tree); GitHub
+  compare 9445f7ff...f0e9600f behind, ahead_by 0, behind_by 7;
+  9445f7ff...2c049e94 behind, ahead_by 0, behind_by 1.
+- Answer (a): delete all three. Done by the operator 2026-12-03: git branch
+  -d exec/T-17 exit 0; git push origin --delete exec/T-16 exec/T-17 exit 0;
+  fetch --prune exit 0; ls-remote refs/heads/exec/* no lines; local and
+  remote exec/* counts 0 and 0. Clone fast-forwarded 160da07d..9445f7ff
+  (ff-only, exit 0, porcelain 0). Cursor sessions open on D:\dev\feelies
+  only. Deleting the OneDrive checkout stays an open operator decision.
+- The T-17 stamp 01e9351c24a73944d3ad512171778a2a02439a49 was issued from
+  the chat (contract line 47); its PR #323 run 47021886418 succeeded.
+- Supersedes: none.
+END D-265
+
+BEGIN D-266
+D-266 - 14E findings register: method and dispositions
+
+Decided by the operator, 2026-12-03 (chat 17).
+- Method: P-14E_make_register.ps1 reads, at ref
+  01e9351c24a73944d3ad512171778a2a02439a49 via git show, the P-99c register
+  CSV (297 ids, D-255) and the sources after it: LEDGER.md from line 38973
+  to the end, and decisions.md from "BEGIN D-256" (line 2069) to the line
+  before "### D-66". It applies an explicit change list; each entry names a
+  file:line at that ref and a phrase the script checks is on that line (or
+  the next). It asserts that the ids scanned in those ranges equal the
+  change list's scanned ids, so no new id goes unlisted. Output: the full
+  register, every id with its P-99c and 14E disposition (option 2a),
+  written to %USERPROFILE%\feelies-probes\T-18\ and copied into
+  docs/architecture/target/out/exec/ with hashes recorded.
+- Changes: F-P96-3, F-P99b-4 BACKLOG -> CLOSED (D-256). F-T2-7, F-T2-10
+  OPERATOR-POLICY -> CLOSED (PR #249 merged to main). New: F-C16-1 and
+  F-C16-12 CARRIED-14E; F-C16-2 ACCEPTED; F-C16-9 RECORD; F-C16-3..8,
+  F-C16-10, F-C16-11 CLOSED.
+- F-P23b-c (HIGH) BACKLOG -> CARRIED-14E (option 1a). D-191 keys cell_id
+  and derived exit order ids only; F-P23b-c (LEDGER.md 31474-31477) is
+  entry order_id from the global sequence and a drain RNG seeded by it,
+  which D-191 does not address. Whether the code still does so is
+  unverified. A stage-1 code census settles it before any multi-symbol
+  result, since order ids from a global sequence would make a symbol's
+  fills depend on universe width.
+- Plan row 36 corrected: F-C16-6 and F-C16-7 closed at T-17 (LEDGER.md
+  39991-39992). The 14E carried set is the 10 P-99c CARRIED-14E ids plus
+  F-C16-1, F-C16-12 and F-P23b-c.
+Pre-registered prediction (T-18), against the pre capture:
+Changes: register counts CARRIED-14E 13, CARRIED-PAPER-LIVE 18,
+OPERATOR-POLICY 4, BACKLOG 23, ACCEPTED 21, CLOSED 68, RECORD 162, total 309.
+Scanned post-P-99c id set at 01e9351c = 16 ids, equal to the change list
+minus F-P23b-c. Files: the 8 above.
+Holds: full suite 5523 passed, 0 failed, 44 skipped, 2 xfailed; prepush 5503
+passed, 5 skipped, 60 deselected, 1 xfailed; -n 4 5503; determinism 148;
+parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 826 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; and every other field of the baseline capture.
+Mechanism: docs and a PowerShell script outside src/ and tests/; no code path
+or test reads them. Every run sets TMP and TEMP to D:\dev\tmp.
+END D-266
+
+BEGIN D-267
+D-267 - Project hooks guard; contract version 10
+Decided by the operator, 2026-12-04 (chat 17).
+- Probe H-P1 (D:\dev\hooks-probe, outside the repository; Cursor 3.32.25,
+  Windows): the hook fired on every command; a deny blocked
+  "echo HOOKPROBE-DENY"; a crashing hook blocked "echo HOOKPROBE-CRASH"
+  (failClosed); allowed commands ran. "ask" is not used.
+- Probe H-P3: the live runner is Windows PowerShell 5.1.26100.9444 and
+  delivers the payload as one pipeline object in $input (ExpectingInput
+  True, items 1, payload begins "{").
+- Decision (1a, 2a, 3a): a project hook denies, in Cursor sessions, every
+  git push, gh workflow run, gh run rerun, gh pr merge and gh pr ready.
+  The operator pushes step branches and stamps, opens draft PRs, runs any
+  authorised CI dispatch, and runs gh pr ready and gh pr merge after a
+  merge session reports G1-G5 PASS.
+- Limits: the hook sees only the command line it is given; a command
+  inside a script file (the long-run method) is not inspected. The
+  never-list binds by itself; the hook is a second layer. A hook block is
+  a STOP. An empty payload or command fails closed. The hook files change
+  only through their own rung, and a hook is proven through the live
+  runner, with the exact file to be committed, before its change commit.
+- Deviation, first issue (2026-12-04): SPEC
+  7ccbd5548b0be7cb3b32de4aba5c08aa57571dce, TEST
+  a17fe57df9817b76a1a456e0772655c647f9acb4, CHANGE
+  9341aa3d3775826b5cca4d5fbdcb9e7903bce8b3, local only; post capture RED
+  (5545 passed, 1 failed: test_bom), SHA256
+  DA8D2B5CE73B0B2E696152ECD869D55036F59F79B781915FC7A5E719AFEA1CCD; pre
+  capture SHA256
+  269FD90F719ADF6FCA91629DDFAA905C0C82BDE68B5492AD8268C0F210A47553; both
+  in %USERPROFILE%\feelies-probes\T-19\first-issue. Cause: stdin decoded
+  by the console code page (936 in the capture's hidden console). Tag
+  archive/exec-T-19a (object 1a66726f882252a1f0773a974d25a0a18d9b4a05).
+- Deviation, second issue (2026-12-04): SPEC
+  22ae46a57956acdedfe39361c76377b25ff1aa1d, TEST
+  c0fee3a57deb7eb6dfd714b1018fb81c62b623d7, CHANGE
+  359be7275ee1a31dc379172caf80f93c02e3b4b2, BASE
+  22a4be4b9cc86cc68fc9a46dd6aab813b2cef176, LEDGER
+  c45bf295d4fe2d02fa570a2e1f2398ad6ee79e44, local only; captures GREEN,
+  but probe H-P2 showed the guard failed open under the live runner: it
+  read stdin bytes (none sent), lost $input inside Invoke-Expression, and
+  allowed an empty command (log lines "bytes=0|bom=no|allow|" with no
+  command; git push and gh pr ready ran). Tag archive/exec-T-19b (object
+  287da72a63ddeed4fcdb82fed38bb25514bbf5d1).
+- Verification: 25 cases in tests/scripts/test_exec_guard.py delivered as
+  a pipeline object under every installed PowerShell and in a hidden
+  console; the exact guard proven through the live runner (probe H-P4)
+  before hooks.json is written; after the merge, a read-only session in a
+  fresh Cursor window shows a denied sentinel blocked before the stamp.
+- Contract version 10: Hooks section; push, PR and merge moved to the
+  operator; dispatch by the operator; playbook v1.4 reference.
+- Supersedes: none.
+Pre-registered prediction (T-19), against the pre capture:
+Changes: full suite 5523 -> 5548 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5528 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5528; ruff format 826 -> 827 files; contract version 9 -> 10.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; universe 1 passed (PYTHONHASHSEED 0); tests/docs 107; every other
+field of the baseline capture.
+Mechanism: a test file and a PowerShell hook outside src/; no production
+code path reads them. Every run sets TMP and TEMP to D:\dev\tmp.
+END D-267
+
+BEGIN D-268
+D-268 - T-19 Bugbot findings fixed in the rung
+Decided by the operator, 2026-12-04 (chat 17).
+- PR #326 merge gate T-19-M: G2 FAIL (Bugbot neutral, 2 findings), G3 FAIL
+  (cursor[bot] review), G5 FAIL (2 unresolved threads); G1 and G4 PASS
+  (run 47336968227, check 749 s, Tests 5528 passed, ratio 81.89).
+- B1 (High, thread 4800016243): quoted and wrapped forms bypassed the
+  start-anchored matcher; contract line 230's cmd /c advice makes the
+  wrapper form likely. Fix: match on the command with quotes and
+  backticks removed, anywhere in the string. Cost: a command whose text
+  contains the denied words in a message is denied (safe direction).
+- B2 (Medium, thread 4800016272): a logging error threw before the output
+  and failClosed blocked allowed commands. Fix: output first; logging in
+  try/catch that cannot change the decision.
+- Disposition: both fixed in T-19 (fixing commit named in the ledger and
+  on each thread); the candidate guard proven through the live runner
+  (probe H-P5) before it replaces .cursor/hooks/guard.ps1. Limits stay as
+  D-267: the hook sees only the command line; the never-list binds by
+  itself.
+- Supersedes: none.
+Pre-registered prediction (T-19 fix), against baseline_pre-T-19.json:
+Changes: full suite 5523 -> 5553 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5533 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5533; guard cases 25 -> 30.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; contract version 10 unchanged; hooks.json unchanged; every
+other field of the baseline capture.
+Mechanism: test and hook files outside src/; no production code path reads
+them.
+END D-268
+
+BEGIN D-269
+D-269 - T-19 guard reads quoting (Bugbot head finding fixed in the rung)
+Decided by the operator, 2026-12-05 (chat 17).
+- PR #326 re-gate T-19-M2 at 20a672cc: G2 FAIL (Bugbot neutral, 1
+  finding), G3 FAIL (cursor[bot] review 6191512823, comment 4801745809
+  on the head); G1, G4, G5 PASS (run 47362650129, check 774 s, Tests 5533
+  passed, ratio 84.26).
+- B3 (High, comment 4801745809): a quoted -C or -c value with whitespace
+  split once quotes were stripped, and the push check missed. Fix: the
+  guard tokenizes with quoting (quoted runs stay one token; separators
+  ; | & ( ) split; backtick escapes; quoted tokens with whitespace are
+  re-tokenized to depth 3) and checks git and gh subcommands by token,
+  skipping options and their separate arguments.
+- Scope: forms an honest command line uses (quotes, wrappers, paths,
+  options) are covered. Deliberate evasion (aliases, variables, iex,
+  encoded or runtime-built commands) is out of scope; D-267's limits
+  stand.
+- Disposition: fixed in T-19 (fixing commit named in the ledger and on
+  the thread); candidate proven through the live runner (probe H-P6)
+  before it replaces .cursor/hooks/guard.ps1.
+- Supersedes: none.
+Pre-registered prediction (T-19 fix 2), against baseline_pre-T-19.json:
+Changes: full suite 5523 -> 5558 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5538 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5538; guard cases 30 -> 35.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; contract version 10 unchanged; hooks.json unchanged; every
+other field of the baseline capture.
+Mechanism: test and hook files outside src/; no production code path reads
+them.
+END D-269
+
+BEGIN D-270
+D-270 - T-19 guard: line continuation, comma lists, equivalent commands
+Decided by the operator, 2026-12-05 (chat 17).
+- PR #326 re-gate T-19-M3 at 31e6cfdd: G2 FAIL (Bugbot neutral, 2
+  findings), G3 FAIL (cursor[bot] review 6200351780, comments 4808939231
+  and 4808939236 on the head), G5 FAIL (2 unresolved threads); G1, G4
+  PASS (run 47475684661, check 779 s, Tests 5538 passed, ratio 83.98).
+- B4 (High, 4808939231): a backtick line continuation stayed inside the
+  next token (a regression from D-269; D-268's stripping had turned it
+  into whitespace). B5 (High, 4808939236): comma argument lists stayed one
+  token; the contract's own long-run method uses Start-Process
+  -ArgumentList lists. Fix: commas split tokens outside quotes; a
+  backtick before a line break is whitespace.
+- Equivalent forms closed in the same rung: git send-pack, git subtree
+  push, git.cmd/git.bat, and gh api calls that merge, dispatch, rerun or
+  mark ready (path markers /merge, /dispatches, /rerun; GraphQL
+  mergePullRequest, markPullRequestReadyForReview,
+  enablePullRequestAutoMerge). Contract version 10 Hooks gains one bullet
+  naming them.
+- Scope unchanged from D-269: deliberate evasion (aliases, variables, iex,
+  encoded or runtime-built commands) is out of scope.
+- Disposition: fixed in T-19 (fixing commit named in the ledger and on
+  both threads); candidate proven through the live runner (probe H-P7)
+  before it replaces .cursor/hooks/guard.ps1.
+- Supersedes: none.
+Pre-registered prediction (T-19 fix 3), against baseline_pre-T-19.json:
+Changes: full suite 5523 -> 5570 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5550 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5550; guard cases 35 -> 47; contract version 10 text gains one Hooks
+bullet (version stays 10).
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; hooks.json unchanged; every other field of the baseline
+capture.
+Mechanism: test, hook and contract files outside src/; no production code
+path reads them.
+END D-270
+
+BEGIN D-271
+D-271 - T-19 guard: two comma readings, subtree push, merge paths
+Decided by the operator, 2026-12-05 (chat 17), option b (fix in the rung)
+over accepting the findings with a one-time gate exception.
+- PR #326 re-gate T-19-M4 at a1b10e90: G2 FAIL (Bugbot neutral, 3
+  findings), G3 FAIL (cursor[bot] review 6201455113, comments 4809835734,
+  4809835738, 4809835746 on the head), G5 FAIL (3 unresolved threads);
+  G1, G4 PASS (run 47494771310, check 1083 s, Tests 5550 passed; Tests
+  974.51 s / Determinism 11.33 s; the gate report's printed ratio 37.5
+  was a count ratio, not the seconds ratio).
+- B6 (4809835734): subtree option arguments were read as the subcommand.
+  Fix: subtree is denied when a later token in the same segment is push.
+- B7 (4809835738): a comma inside a -c or -C value shifted tokens. Fix:
+  two readings (commas split / commas literal); a deny in either wins.
+  Cost: a command that reads as a push in only one reading is denied
+  (safe direction).
+- B8 (4809835746): "/merge/", "/merge?..." and "/merges" escaped an
+  ends-with check. Fix: contains "/merge". Reads such as
+  --jq .mergeable_state stay allowed.
+- Scope unchanged from D-269/D-270: deliberate evasion is out of scope.
+- Disposition: fixed in T-19 (fixing commit named in the ledger and on
+  all three threads); candidate proven through the live runner (probe
+  H-P8) before it replaces .cursor/hooks/guard.ps1.
+- Supersedes: none.
+Pre-registered prediction (T-19 fix 4), against baseline_pre-T-19.json:
+Changes: full suite 5523 -> 5579 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5503 -> 5559 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5503 -> 5559; guard cases 47 -> 56.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept 0
+broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; contract (version 10, sha256
+ac2e7d004e122595909dee3f731e51a9774646cb9684a32cb53e461ffd0761cd) and
+hooks.json unchanged; every other field of the baseline capture.
+Mechanism: test and hook files outside src/; no production code path reads
+them.
+END D-271
+
+BEGIN D-272
+D-272 — Chat 18 confirming census; PR #326 gate exception; sentinel; ladder
+
+Decided by the operator: the PR #326 exception in chat 17 (2026-12-05); the
+rest in chat 18 (2026-12-05 to 2026-12-06). Evidence: census C18-0 and its
+Q9 regroup, all MATCH at 6f94f7d5dd38f158115d12a396b24702e7429fc3; operator
+reads: git ls-remote exit 0 (arch/exec 6f94f7d5, main db472ce7, no exec/*),
+PR #323 draft at head 6f94f7d5, run 47521172187 on 6f94f7d5 completed
+success with reference battery (real) skipped.
+- PR #326 at head 7f610e80 only: G2 (Bugbot neutral) and G3 (bot review on
+  the head) accepted. F-C17-1 (subtree scan crosses newline statements,
+  comment 4810783747) and F-C17-2 (merge substring denies ordinary API
+  reads, comment 4810783761) are BACKLOG: over-blocking only, destination a
+  later guard rung. Deviation: both threads were resolved after the merge,
+  so G5 was not met at merge time. One-time; not a precedent.
+- Hook sentinel: the D-267 verification ran in a fresh read-only session as
+  the single command git push hooks-sentinel-none HEAD, blocked with
+  "Blocked by the 14E guard (D-267): git push"; HEAD and status unchanged.
+  It is the only exception to campaign rule 141 (denied command text never
+  on a Cursor command line).
+- Census note: the handoff's main value is the remote ref; there is no local
+  main branch. Local branches archive/stash-codebase-optimization,
+  claude/reverent-perlman-c3e3bf and refine-grok-repl-no-zip-parity-v2 are
+  recorded, not deleted (operator decision pending).
+- Ladder: rows T-20 to T-29 in phase14e_calibration.md, approved by the
+  operator in chat 18 (stage-1 design: D-273 to D-276).
+Pre-registered prediction (T-20), against the pre capture:
+Changes: none in the baseline capture. decisions.md 2747 -> 2899 lines;
+phase14e_calibration.md 54 -> 64 lines.
+Holds: full suite 5579 passed, 0 failed, 44 skipped, 2 xfailed; prepush
+5559 passed, 5 skipped, 60 deselected, 1 xfailed; -n 4 5559 passed;
+determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; ruff format 827 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; contract (version 10, sha256
+ac2e7d004e122595909dee3f731e51a9774646cb9684a32cb53e461ffd0761cd), guard.ps1
+and hooks.json unchanged; every other field of the baseline capture.
+Mechanism: docs text only; no code path reads these entries or plan rows.
+END D-272
+
+BEGIN D-273
+D-273 — Switch-on bar item 1: the delta rule
+
+Decided by the operator, 2026-12-06 (chat 18; points 1-4 as recommended).
+Evidence: evaluation.md:164-166 at 6f94f7d5; D-259.
+- Unit: basis points of entry notional per episode. Both arms share entries
+  and size, so the conversion is exact.
+- Interval: item 1 reads the lower bound of the two-sided 95% CI.
+- Rule: delta = 0.10 x the in-sample median entry half-spread in bps,
+  computed per alpha from that alpha's in-sample entries after the alpha and
+  configuration set is fixed (D-274) and before any out-of-sample read, then
+  frozen in the plan.
+- Power gate: in-sample, with day-clustered standard errors and the expected
+  out-of-sample episode count (in-sample episode rate x out-of-sample
+  session count), an engine equal to legacy passes item 1 with probability
+  at least 0.80. Failure is a STOP for an operator decision; delta is never
+  widened.
+Reason: item 1 is a non-inferiority margin. A cost-anchored margin stays
+positive and stable whatever legacy's edge is; widening delta to pass would
+change the bar (evaluation.md:173).
+END D-273
+
+BEGIN D-274
+D-274 — Campaign 14E alpha and configuration set
+
+Decided by the operator, 2026-12-06 (chat 18; items 1-11 as stated).
+Evidence: censuses C18-2 to C18-11 at 6f94f7d5.
+1 Alphas: sig_benign_midcap_v1, sig_kyle_drift_v1, sig_inventory_revert_v1,
+  sig_hawkes_burst_v1. Excluded: paper_smoke_v1 (smoke, no mechanism claim),
+  sig_contra_fixture_v1 (instrument, no edge claim), sig_moc_imbalance_v1
+  (closing-auction entries against the engine's close cutoff; exogenous
+  prior), pro_burst_revert_v1 and pro_kyle_benign_v1 (PORTFOLIO,
+  decommissioned), sig_position_fixture_v1 (no decay to calibrate; stays
+  the position-oracle pin).
+2 Feasibility gate, in-sample: IC at the alpha's horizon_seconds positive
+  with a day-clustered 95% CI excluding zero, and at least 100 entries. A
+  failing alpha is dropped and recorded before any out-of-sample read; none
+  passing is a STOP.
+3 One configuration per alpha. Calibration is a deterministic measurement,
+  never a sweep; a recalibration counts again in N (D-275).
+4 Verdict per alpha; delta and the power gate are per alpha (D-273).
+5 exit_policy archetype: informed_flow_following for sig_benign_midcap_v1,
+  sig_kyle_drift_v1 and sig_hawkes_burst_v1; liquidity_provision with
+  favorable form fixed for sig_inventory_revert_v1.
+6 Legacy arm: the shipped spec with the platform stop and trail settings
+  (platform.yaml:80-82). Engine arm: the shipped spec minus hazard_exit and
+  safety_exit_policy, plus the calibrated exit_policy, with platform stops
+  and trails 0 (alphas/SCHEMA.md L6). sig_hawkes_burst_v1's legacy arm keeps
+  its hazard_exit. Generalises D-253 (c); its drift test changes with it.
+7 A configuration is the alpha spec plus its shipped config's overrides and
+  gates (configs/bt_sig_*.yaml), except item 9-10.
+8 Universe: the eight D-259 symbols, one symbol per backtest run, pooled per
+  alpha.
+9-10 Routing in both arms: execution_mode market and
+  position_manager_urgency_exec false. Every 14E run checks its order log;
+  any non-MARKET order is a STOP. Declared exception to item 7: entries are
+  taker, so the edge-cost gate admits fewer entries than the shipped
+  passive_limit setup; the tested entry set is not production's.
+11 Cost parity: exit cost classes come from STOP_EXIT_REASONS in
+  src/feelies/execution/_fill_helpers.py (stop, hazard and engine adverse
+  exits pay the stop surcharge; signal, session-flat and favorable exits do
+  not). Assumption, falsified by any exit reason in a 14E run that cannot be
+  placed in one of these two classes; that is a STOP.
+Code evidence: orchestrator.py:2043-2048, 4635, 4670-4671, 5874-5888;
+execution/position_manager.py:110-111, 143, 165-166, 172, 296;
+market_fill.py:18, 149-161, 256-258; position/engine.py:42.
+END D-274
+
+BEGIN D-275
+D-275 — Configuration counter N
+
+Decided by the operator, 2026-12-06 (chat 18; rules 1-7 as recommended).
+Evidence: evaluation.md:161; exec-guardrail.mdc:128-131; D-259.
+1 Identity: a configuration is the hash of every chosen input (alpha spec,
+  config, overrides, routing settings, calibrated exit_policy values);
+  symbol and date are excluded. A rerun with the same hash adds 0.
+2 Scope: every distinct configuration hash run on 14E data, both arms,
+  in-sample and out-of-sample, including alphas the feasibility gate drops.
+3 One campaign-wide N enters every alpha's deflated Sharpe.
+4 N0: every distinct engine-on configuration hash recorded in LEDGER.md
+  before 14E is counted as a starting offset, generated by a command (T-22).
+5 A configuration rerun after a code change that alters its results
+  (parity or attribution diff) counts as a new configuration.
+6 N is frozen at the read barrier. Only configurations registered before
+  the first out-of-sample read are eligible for the switch-on bar; later
+  ones are counted in N and never pass it. A failed alpha needs a new
+  out-of-sample window by a new decision.
+7 N is generated by a command over the ledger's config-hash lines and
+  written to a register file; the plan's N equals that output in every rung.
+END D-275
+
+BEGIN D-276
+D-276 — F-P23b-c disposition (stage-1 code census)
+
+Decided by the operator, 2026-12-06 (chat 18). Evidence: censuses C18-12 and
+C18-13 at 6f94f7d5.
+- Drain RNG half: closed. passive_limit_router.py:874-877 seeds the fill
+  draw from symbol, vendor sequence number, exchange timestamp, side and
+  limit price; order_id is not an input (:869-871). 14E routes market
+  (D-274), so the passive router is not built (bootstrap.py:1053, 1080).
+- Entry order_id half: entry ids still derive from the global sequence
+  (orchestrator.py:2235-2236). They do not affect the 14E bar: P-95 matches
+  episodes across arms by (symbol, strategy_id, entry Signal identity)
+  (exit_attribution.py:610-611; evaluation.md:103); order_id joins fills
+  within one arm only; the tool refuses when the arms' Signal streams differ
+  (evaluation.md:135-136, D-249 G1).
+- Disposition: F-P23b-c CARRIED-14E -> CARRIED-PAPER-LIVE, effective at the
+  next register regeneration (T-21).
+END D-276
+
+BEGIN D-277
+D-277 — Counter N: configuration identity and the N0 seed (amends D-275)
+
+Decided by the operator, 2026-12-06 (chat 18). Evidence: censuses C18-16
+and C18-17 at 0ec63c8746f55e03eb5e8f618c3fe3213a5e7f34.
+- Identity (D-275 rule 1, made concrete): SHA-256 of
+  PlatformConfig.snapshot(ts_ns=0).data without RUN_KEYS, serialised as
+  snapshot() serialises (json.dumps, sort_keys=True, default=str). RUN_KEYS:
+  symbols, ssr_active_symbols, moc_session_date, rth_session_date,
+  early_close_dates, market_holiday_dates, session_open_ns,
+  event_calendar_path, disk_cache_ingestion_health_rows. Alpha specs enter
+  through their manifest hashes (platform_config.py:793-798). A change to
+  RUN_KEYS is its own declared change with a test.
+- N0 (replaces D-275 rule 4): the identity of
+  configs/bt_position_arbitrary_not_calibrated.yaml, the only engine-on
+  configuration run on a cached day before 14E: one commit (54e6a3a1), the
+  fixture alpha unchanged since P-21a (8d63fe88), the position oracle
+  pinned once (P-99b) with no recorded break. It seeds the counter's set,
+  so N0 = 1 and a 14E configuration with the same identity adds 0.
+- Ledger: every 14E rung lists each configuration it runs on 14E data as
+  "  CONFIG:        <identity> <alpha_id> <arm> <sample>". N is the size of
+  {oracle identity} plus every CONFIG identity in LEDGER_14E.md, generated
+  by tools/exec/config_counter.py, which also writes
+  docs/architecture/target/out/exec/P-14E_config_register.csv.
+Supersedes: D-275 rule 4.
+Pre-registered prediction (T-22), against the pre capture:
+Changes: full suite 5579 -> 5587 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5559 -> 5567 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5559 -> 5567 passed; ruff format 827 -> 829 files; Counter N 1.
+Holds: determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; universe 1 passed (PYTHONHASHSEED 0); tests/docs 107; contract
+and hooks unchanged; every other field of the baseline capture.
+Mechanism: a tool under tools/exec and a test under tests/conformance; no
+src/ file changes, and no production code path imports either.
+END D-277
+
+BEGIN D-278
+D-278 — T-22 Bugbot finding: run-health field in identity; identity point; G3
+
+Decided by the operator, 2026-12-07 (chat 18). Evidence: PR #329 Bugbot
+thread on tools/exec/config_counter.py:12-25 (High, at 8e5cd73a);
+censuses C18-18 and C18-19 at 8e5cd73aa58e9c3a71630599f6dfe6dacfcdef18.
+- Finding: ingest_terminal_symbol_health is set per run
+  (backtest_runner.py:501) and was missing from RUN_KEYS. Fixed in the rung:
+  RUN_KEYS gains it (10 keys).
+- Identity point (amends D-277): identity is computed on the configuration
+  as loaded (YAML plus declared 14E overrides), before any harness or
+  bootstrap step changes it (backtest_cli.py:88-108, backtest_runner.py:200
+  and 481-502, bootstrap.py:901, dependency_graph.py:385); never on the
+  snapshot bootstrap takes (bootstrap.py:737).
+- CHOICE_KEYS, fields a harness step derives from chosen inputs and that
+  stay in identity: cost_stress_multiplier, backtest_fill_latency_ns,
+  market_data_latency_ns (inv12_stress.py:41-52), sensor_specs
+  (dependency_graph.py:385). A source-scan test requires every field
+  passed to a config replace in src/feelies to be in RUN_KEYS or
+  CHOICE_KEYS.
+- G3: a review by cursor[bot] is accepted when each of its findings is
+  fixed in the rung and its thread is resolved naming the fixing commit.
+  A later contract rung writes this into G3.
+Pre-registered prediction (T-22 fix 1), against post-T-22:
+Changes: full suite 5587 -> 5588 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5567 -> 5568 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5567 -> 5568 passed; oracle identity changes (one key fewer in the hashed
+data), so the register file changes; Counter N 1.
+Holds: ruff format 828 files (prepush scope src/ tests/ scripts/; no new
+file); determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; universe 1 passed (PYTHONHASHSEED 0); tests/docs 107; contract
+and hooks unchanged; every other field of the baseline capture.
+Mechanism: tool and test changes under tools/exec and tests/conformance;
+no src/ file changes.
+END D-278
+
+BEGIN D-279
+D-279 — Chat-19 handoff corrections; campaign rules 146-148
+
+Decided by the operator, 2026-12-08 (chat 19). Evidence: censuses C19-0,
+C19-1, C19-2 at 9e78462db185e6491aba61d017de044f181b83e7.
+- Tags: refs/tags/14e-setup-base (e0bd85a0) and refs/tags/archive/exec-P-99a
+  (5f20eb7c) exist on origin and equal the local tags; only
+  archive/exec-T-19a and archive/exec-T-19b are local-only. The chat-18
+  handoff called all four local-only.
+- Plan row T-22 corrected: N0 is the oracle configuration identity (D-277),
+  not a count from LEDGER.md; the test file holds 9 tests (D-278).
+- Campaign rules: 146 a handoff calls a ref local-only only from a quoted
+  ls-remote line showing it absent; 147 under Windows PowerShell 5.1 no
+  argument to a native command contains a double-quote character; 148 every
+  shell call in a prompt defines the helpers it uses.
+END D-279
+
+BEGIN D-280
+D-280 — T-23 14E arm runner: design, exit-reason classes, F-T22-c
+
+Decided by the operator, 2026-12-08 (chat 19). Evidence: censuses C19-1,
+C19-2, C19-3 at 9e78462db185e6491aba61d017de044f181b83e7.
+1 Runner: scripts/p14e_arm_runner.py, a new script following
+  scripts/p95_attribution_report.py (disk cache only,
+  _run_backtest_phases_2_7, a bus recorder through the platform factory).
+  One alpha, one arm, one symbol, one sample per run. run_backtest_api is
+  not used, so the runner has no network path.
+2 Identity first: the runner loads the configuration with
+  tools/exec/config_counter.load_config and computes identity() before any
+  harness step (D-278), then runs.
+3 Order type: every OrderRequest in a run must be OrderType.MARKET; any
+  other is a STOP (D-274 items 9-10).
+4 Exit-reason classes, on OrderRequest.reason (read by market_fill.py:256):
+  surcharge class = STOP_EXIT_REASONS imported from
+  feelies.execution._fill_helpers; no-surcharge class = the empty reason
+  (signal-path orders, events.py:480, exit_attribution.py:444-454),
+  SESSION_FLAT (risk/stop_exit.py:78), FAVORABLE_EXCURSION
+  (position/engine.py:42). Any other reason is a STOP (D-274 item 11).
+  FORCE_FLATTEN orders are in the surcharge class and reported by count.
+5 CONFIG line: every run that reaches the backtest writes
+  "  CONFIG:        <identity> <alpha_id> <arm> <sample>" to its output,
+  STOP or not (D-275 rule 2). Run outputs go outside the repository. T-23
+  writes no CONFIG line to LEDGER_14E.md, so Counter N stays 1.
+6 Legacy arm: configs/bt_14e_legacy_benign_midcap.yaml,
+  bt_14e_legacy_kyle_drift.yaml, bt_14e_legacy_inventory_revert.yaml,
+  bt_14e_legacy_hawkes_burst.yaml, each extending its configs/bt_sig_*.yaml
+  and setting only execution_mode market and position_manager_urgency_exec
+  false. Drift test: each loaded legacy configuration differs from its
+  loaded shipped configuration in exactly those two fields. The D-253 tests
+  stay unchanged (the P-99a legacy arm still exists); the new test is the
+  generalisation D-274 item 6 names.
+7 Engine arm: the runner holds the spec transform (shipped spec minus
+  hazard_exit and safety_exit_policy, plus exit_policy) and the L6 platform
+  overrides (stop_loss_pct, stop_loss_per_share, trail_activate_pct,
+  trail_activate_per_share, all 0), tested on constructed exit_policy
+  values. Committed engine-arm files arrive at T-26.
+8 F-T22-c: load_config resolves relative alpha_specs against the repository
+  root; identity() refuses an alpha spec whose manifest hash is empty. The
+  snapshot carries spec names and hashes only (platform_config.py:793-803),
+  so no identity changes.
+9 Real-path test: the oracle configuration on APP 2026-03-26 through the
+  runner, skipped on a cache miss as the APP baseline test is. Its identity
+  is N0, so it adds 0. Expected: a STOP on a non-MARKET order (INFERRED:
+  the oracle inherits the platform execution_mode; T-23 P4 prints it).
+Findings: F-C19-1 (RECORD) two frozensets are named STOP_EXIT_REASONS:
+execution/_fill_helpers.py:11 is the cost set, risk/stop_exit.py:79 is the
+routing set. F-C19-2 (BACKLOG) the bus recorder is duplicated in
+scripts/p95_attribution_report.py and scripts/p14e_arm_runner.py.
+Pre-registered prediction (T-23), against the pre capture:
+Changes: full-suite passed plus skipped rises by exactly 10 (2 in
+tests/conformance/test_config_counter.py, 8 in
+tests/scripts/test_p14e_arm_runner.py, no parametrisation); the split
+between passed and skipped follows the real-path test's cache gate and is
+stated at S2; prepush, -n 4 and CI Tests rise by the subset prepush selects,
+stated at S2; ruff format 828 -> 830 files (prepush scope src/ tests/
+scripts/).
+Holds: 0 failed; 2 xfailed (full); determinism 148; parity 64 constants,
+changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; universe 1 passed (PYTHONHASHSEED 0); tests/docs 107; Counter N 1;
+config register sha256
+85608daeee933566b941dbd2cb53c63185510796eebc35fedb4c25bee639655e; contract
+and hooks unchanged; every other field of the baseline capture.
+Mechanism: new files outside src/ and a tool change under tools/exec; no
+src/ file changes.
+END D-280
+
+BEGIN D-281
+D-281 — T-24 split; how the switch-on bar is computed (T-24a)
+
+Decided by the operator, 2026-12-09 (chat 19; decisions 1-6 as recommended).
+Evidence: censuses C19-4 and C19-5 at e559728c649c83bde4387c945e997fd692da3f72.
+Fixes the computation of evaluation.md section 4 items 1-4; changes no
+threshold (evaluation.md:173).
+1 Split: T-24a statistics and bar evaluator; T-24b calibrators. T-25 runs
+  both arms in-sample (legacy, then the calibrated engine arm), because the
+  power gate needs in-sample paired differences (D-273); D-275 rule 2 counts
+  every one.
+2 Observation: one matched episode pair (P-95 matching, exit_attribution
+  attribute), value = engine net minus legacy net in bps of entry notional
+  (D-273). LEGACY_ONLY and ENGINE_ONLY enter with net 0 for the absent arm;
+  ENTRY_CHANGED enters with both nets; any UNEXPLAINED pair is a STOP.
+  Cluster = New York calendar date of the entry signal, across symbols.
+3 Item 1: mean with a two-sided 95% CI from the cluster-robust (CR1)
+  standard error and Student t with G-1 degrees of freedom (G = days); pass
+  when the lower bound is above -delta.
+4 Item 2: CVaR5 per arm = mean of the worst ceil(0.05 n) episode nets;
+  statistic = engine CVaR5 minus legacy CVaR5; paired day-block bootstrap,
+  10000 draws, seed 1400, two-sided 95% percentile CI; pass when the lower
+  bound is above 0.
+5 Item 3: feelies.research.dsr.deflated_sharpe on the daily paired-difference
+  series (sum per day), n_obs = days, n_trials = the frozen N, skewness and
+  non-excess kurtosis from that series, trial_sharpe_variance = max(1/(n_obs-1),
+  the variance of the in-sample daily paired-difference Sharpes across the
+  registered engine configurations, frozen at T-26); no annualisation; pass
+  when PSR >= 0.95.
+6 Item 4: strata = volatility terciles of realised volatility at entry (cut
+  points from in-sample entries, frozen at T-26) x tick-constraint (entry
+  spread 1 tick, or more than 1); per stratum a one-sided cluster-t test of
+  mean < 0; Holm at 0.05 across tested strata; a stratum with fewer than 30
+  pairs or 5 days is reported, not tested; pass when none is rejected.
+7 CPCV (evaluation.md:159): a reported diagnostic, not a pass item.
+  Out-of-sample days in 6 contiguous groups, every 2-group test set (15);
+  the first day of each test group that follows a non-test group is
+  embargoed; no purge is needed because every position is flat by the
+  session close; report the item-1 statistic per split.
+8 Delta (D-273): 0.10 x the median entry half-spread in bps over the
+  alpha's in-sample legacy entries.
+9 Power (D-273): power = Phi(delta / SE_oos - t), t = Student t 0.975
+  quantile with (expected out-of-sample days - 1) degrees of freedom,
+  SE_oos = SE_in x sqrt(n_in / n_oos), SE_in the item-1 CR1 standard error
+  of the in-sample pairs, n_oos = in-sample pairs per session x
+  out-of-sample sessions; pass at >= 0.80, else a STOP for an operator
+  decision.
+10 Feasibility (D-274 item 2): Spearman IC per day (forward_ic.spearman_ic,
+  days with at least 3 entries) of signal value against forward return at
+  horizon_seconds; mean across days with a Student t 95% interval
+  (D - 1 degrees of freedom); pass when the lower bound is above 0 and the
+  alpha has at least 100 entries.
+11 Code: tools/exec/p14e_stats.py, standard library plus feelies.research
+  (dsr, forward_ic) and feelies.forensics.exit_attribution types; no src/
+  change. The Student t quantile is computed from the regularised
+  incomplete beta function by bisection.
+Pre-registered prediction (T-24a), against the pre capture:
+Changes: full suite 5598 -> 5612 passed (14 new tests in
+tests/conformance/test_p14e_stats.py, no parametrisation, no markers);
+prepush, -n 4 and CI Tests rise by the subset prepush selects, stated at
+S2; ruff format 830 -> 831 files (prepush scope src/ tests/ scripts/).
+Holds: 0 failed; 44 skipped; 2 xfailed (full); determinism 148; parity 64
+constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; universe 1 passed (PYTHONHASHSEED 0); tests/docs 107; Counter N 1;
+config register sha256
+85608daeee933566b941dbd2cb53c63185510796eebc35fedb4c25bee639655e; contract
+and hooks unchanged; every other field of the baseline capture.
+Mechanism: a new tool under tools/exec and its tests; no src/ file changes.
+END D-281
+
+BEGIN D-282
+D-282 — T-24a Bugbot findings: item-3 scale and flat series (fix 1)
+
+Decided by the operator, 2026-12-10 (chat 19). Evidence: PR #331 Bugbot
+threads 4852595259 (High) and 4852595273 (Medium) on
+tools/exec/p14e_stats.py at 72da8b3b; census C19-6.
+- Scale (amends D-281 item 5): the item-3 Sharpe and moments use the
+  platform convention, population standard deviation (divisor n), through
+  feelies.research.dsr.build_dsr_evidence_from_returns (cpcv.sharpe_ratio
+  and dsr.standardised_moments) with trials_count = the frozen N and
+  trial_sharpe_variance from the D-281 floor rule; PSR = 1 - dsr_p_value.
+  _population_moments is removed.
+- Flat series: when the daily paired-difference series has zero
+  population standard deviation, item 3 reports PSR as undefined (NaN)
+  and fails; an undefined Sharpe is no evidence for the engine.
+- Tests: test_item3_floor computes its expected Sharpe with
+  statistics.pstdev (declared change); new tests
+  test_item3_population_scale and test_item3_flat_series.
+- G3 (D-278 reading): each finding is fixed in this rung and its thread
+  is resolved with a reply naming the fixing commit.
+Pre-registered prediction (T-24a fix 1), against post-T-24a:
+Changes: full suite 5612 -> 5614 passed (0 failed, 44 skipped, 2 xfailed);
+prepush 5592 -> 5594 passed (5 skipped, 60 deselected, 1 xfailed); -n 4
+5592 -> 5594 passed.
+Holds: ruff format 831 files (no new file); determinism 148; parity 64
+constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; universe 1 passed (PYTHONHASHSEED 0); tests/docs 107; Counter N 1;
+contract and hooks unchanged; every other field of the baseline capture.
+Mechanism: tool and test changes under tools/exec and tests/conformance;
+no src/ file changes.
+END D-282
+
+BEGIN D-283
+D-283 — CI watch re-anchored after the T-24a fire (T-24w)
+
+Decided by the operator, 2026-12-11 (chat 20, option A). Evidence: T-24a
+ledger CI WATCH (mean 88.05065477568938, above 86.66); censuses C20-1,
+C20-2 and C20-3; gh reads authorised for C20-2 only.
+- Tooling census (D-209 and D-256 method). The committed P-99c2 run set
+  re-derives to D-256 exactly. A re-extract of D-256's window holds 28
+  runs: its first 25 rows equal the committed rows byte for byte (CR bytes
+  removed); the other 3 were created after D-256's extract. Sigma is
+  stable: 0.0211, 0.0218, 0.0221. Geometric-mean ratio by Tests passed
+  count: 5503 82.80 (12 runs), 5559 85.42 (9), 5578 86.18 (3), 5594 86.95
+  (3). The cost follows the tests added from T-18 to T-24a (+91), with no
+  single step. It is test apparatus, not the production path, and is
+  accepted.
+- Run set: tools/exec/ci_watch_extract.ps1 -CreatedFrom 2026-11-14
+  -CreatedTo 2026-12-11 -Attempt latest (C20-2 extract B): 65 runs listed,
+  64 eligible (45766857424 excluded: check job cancelled). Committed as
+  docs/architecture/target/out/exec/ci_watch_runs_T-24w.csv with CR bytes
+  removed. SHA256 as extracted (CRLF)
+  2E81833386D1DF11DFE2583F755D5B9D1B987568605509AC010C6866085D1599; as
+  committed (LF) in the T-24w ledger entry.
+- Derive (tools/exec/ci_watch.py derive; window 12, z 3, per_check 2):
+  reference 82.87 -> 85.89, sigma 0.0211 -> 0.0221, threshold 86.66 ->
+  90.01, runs 64, groups 16. Contract lines 204 and 206 carry 90.01 in
+  place of 86.66, and line 207 cites D-283. The 1350 s guard, the check
+  job timeout and contract version 10 are unchanged. Supersedes D-256's
+  reference, sigma and threshold; D-209's method, rules and z stand.
+- F-C20-1, closed by this entry: D-256's recorded SHA256 A75DE756... is of
+  the extract as written (CRLF); the committed P-99c2 CSV is LF, SHA256
+  908DB79CC848AD4F26699889ECF04D5717664B7DCB97EE4298EC8F3FFCD49F27. A run
+  set's D-entry records both hashes from now on.
+- D-209's falsifier (sigma outside 0.025 to 0.057 on a fresh set of 50 or
+  more runs) is met: 0.0221 on 64 runs. The noise is lower than D-209
+  measured, which makes the trigger more sensitive, not less.
+  ASSUMES: log-ratio noise within one workload (Tests passed count) is
+  sigma 0.0221.
+  TOLERABLE BECAUSE: a false fire costs one census, and the timeout guard
+  protects the hard cap on its own.
+  FALSIFIED BY: two fires in a row whose census finds no cost change; or
+  sigma re-derived on 50 or more runs outside 0.015 to 0.030.
+  EXPIRES WHEN: the determinism workload or the check runner changes, or
+  the watch fires again.
+  BLAST RADIUS: merge pacing only; no code path reads the threshold.
+Pre-registered prediction (T-24w), against post-T-24a-fix:
+Changes: contract lines 204, 206 and 207 as above (contract 251 lines,
+unchanged); one new CSV; plan row T-24w; this entry.
+Holds: full suite 5614 passed, 0 failed, 44 skipped, 2 xfailed; prepush
+5594 passed, 5 skipped, 60 deselected, 1 xfailed; -n 4 5594; determinism
+148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641; total_sloc
+51019; n_cycles 1; alphaleak 0; mypy 260 source files; lint-imports 2 kept
+0 broken; ruff format 831 files; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; battery synthetic 117 passed, 11 deselected; battery real
+14 passed, 5646 deselected; Counter N 1; hooks unchanged; every other
+field of the baseline capture.
+Mechanism: a committed CSV, a D-entry and contract text; no code path
+reads any of them.
+END D-283
+
+BEGIN D-284
+D-284 — Event-cache re-stamp of the S-09 schema-hash change (T-24c)
+
+Decided by the operator, 2026-12-11 (chat 20; 1 d1, 2 yes, 3 yes).
+Evidence: censuses C20-7, C20-8 and C20-9 (probe, read-only).
+- Finding (F-C20-7): 152 of the 168 cached manifests dated before
+  2026-07-23 carry event_schema_hash
+  sha256:8ff53428a52107dcaa808fec2be1a4377df8562ec5f2c6d79052bdf1909909a7;
+  the current hash is
+  sha256:18e8861f5ff92ff6e8a779e4ddd6b1c0ab04a453bf6fcd08e16e5ce55e2cc2fa.
+  DiskEventCache.load rejects them, so only 2026-03-25 and 2026-03-26 load.
+- Cause: S-09 (759ae409, 2026-08-19) added Event.schema_version (default
+  1). The hash rebuilt without schema_version equals the old hash. Every
+  line of the 152 days deserializes with today's serializer; 9313281
+  events, 0 failures, 0 value mismatches, 0 removed keys; the only added
+  key is schema_version, value 1 on every event; every checksum and
+  event_count matches (C20-9).
+- Repair (d1): tools/exec/cache_restamp.py re-stamps manifests only. A
+  manifest is re-stamped when its date is before 2026-07-23 (decided from
+  the file name, before any read) and its hash equals the hash rebuilt
+  without schema_version. Its event_schema_hash becomes the current hash
+  and two keys are added: restamped_from (the old hash) and
+  restamp_decision (D-284). Data files are not written. Every candidate
+  day is verified first (checksum, event_count, the C20-9 round-trip);
+  any failure refuses the whole run before any write. Each manifest is
+  backed up outside the cache with a sha256 index before it is written;
+  after the write every day must load through DiskEventCache.load and
+  return the verified events. A restore mode puts the backups back.
+- Run: once, by Cursor, in T-24c after its tests and checks pass, behind
+  a platform-wide gate. Exception to contract lines 59-60 (do not touch
+  ~/.feelies/cache) for this run only; manifests only.
+- APP 2026-03-21 (ingestion_health UNKNOWN, event_count 0) is re-stamped
+  like the others and stays excluded by D-259.
+- Sequence (amends the ladder): T-24c, then T-24s (adverse level and
+  fixed target in entry-spread multiples), then T-24b, then T-25.
+Pre-registered prediction (T-24c), against post-T-24w:
+Changes: full suite 5614 -> 5623 passed (9 new tests in
+tests/conformance/test_cache_restamp.py, no markers); prepush and -n 4
+5594 -> 5603; ruff format 831 -> 832 files; battery real deselected
+5646 -> 5655; plan rows T-24c and T-24s; this entry. After the cache
+write: the 152 manifests carry the current hash; no data file changes.
+Holds: 0 failed; 44 skipped; 2 xfailed (full); determinism 148; parity 64
+constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files 1;
+total_files 260; n_modules 209; n_edges 718; public_symbols 641;
+total_sloc 51019; n_cycles 1; alphaleak 0; mypy 260 source files;
+lint-imports 2 kept 0 broken; universe 1 passed (PYTHONHASHSEED 0);
+tests/docs 107; battery synthetic 117 passed, 11 deselected; Counter N 1;
+contract and hooks unchanged; and the full-suite counts above hold again
+in a capture taken after the cache write.
+Mechanism: a new tool under tools/exec and its tests; a manifest-only
+write outside the repository; no src/ change.
+END D-284
+
+BEGIN D-285
+D-285 — Spread-multiple levels (T-24s)
+
+Decided by the operator (approval A, chat 20; D1 a and D3 yes, chat 21).
+Notation: s = the cell's frozen entry spread (D-215; engine _Cell /
+snapshot entry_spread_ticks). m = a configured spread multiple.
+- D1 Units. A block is in tick form or spread form, never both.
+  Spread-form keys: adverse.centre_spread_multiple,
+  band_spread_multiple, lo_spread_multiple, hi_spread_multiple,
+  crossing_spread_multiple; favorable.target_spread_multiple,
+  ceiling_spread_multiple. Any spread-form key present = spread form.
+  In spread form every tick-form level key (centre_ticks, band_ticks,
+  lo_ticks, hi_ticks, crossing_ticks, target_ticks, ceiling_ticks) must
+  be absent, and in tick form every spread-form key must be absent.
+  fee_round_trip_ticks, giveback_spread_multiple, premium_bps and the
+  time fields are unit-free and unchanged.
+- D2 Exact values. A multiple converts as Fraction(repr(v)) for a float
+  and Fraction(v) for an int (D-101). bool is rejected. No float on the
+  decision path or in the validator's comparisons.
+- D3 Schema (core/exit_policy.py). AdversePolicy: centre_ticks,
+  band_ticks, lo_ticks, hi_ticks become int | None = None, and the class
+  gains centre_spread_multiple, band_spread_multiple, lo_spread_multiple,
+  hi_spread_multiple, crossing_spread_multiple: float | None = None.
+  blind_limit_ns stays positional-safe. FavorablePolicy gains
+  target_spread_multiple and ceiling_spread_multiple: float | None = None.
+  resolve_levels(policy: ExitPolicy, entry_spread_ticks: int)
+  -> tuple[int, int, int | None, int | None] returns (centre_t, band_t,
+  target_t, ceiling_t):
+  - tick form: (centre_ticks, band_ticks, target_ticks, ceiling_ticks)
+    unchanged; centre_ticks or band_ticks None raises ValueError.
+  - spread form: ticks(m) = max(1, floor(m × s)) for centre, target,
+    ceiling (None stays None); band_t = 2 × max(0, floor(b/2 × s)).
+- D5 Validator (_check_exit_policy). Unit rule first: mixed units, or
+  neither centre_ticks nor centre_spread_multiple = L8 failure. Tick
+  form: every existing check byte-identical in behaviour. Spread form,
+  all comparisons in Fraction:
+  L8 centre, lo, hi multiples > 0; band multiple >= 0 (no evenness);
+  all must be present.
+  L1 form fixed requires target_spread_multiple > 1.
+  L2 c - b/2 >= lo and c + b/2 <= hi, and lo > 1.
+  L3 ARBITRARY_NOT_CALIBRATED rejects crossing_spread_multiple and
+  premium_bps; a calibrated curve_ref requires crossing_spread_multiple;
+  c < crossing requires premium_bps.
+  L4-L7 unchanged. Error messages keep the existing 'EXIT_POLICY Ln —'
+  prefix.
+- D6 Engine (three sites only). _adverse, _favorable and _publish_closed
+  call resolve_levels(policy, s) and pass centre_t, band_t, target_t,
+  ceiling_t where they now pass the policy's tick fields. s is
+  snapshot.entry_spread_ticks in _adverse and _favorable and
+  cell.entry_spread_ticks in _publish_closed. round_trip, fixed_disarmed
+  and every flag keep their formulas, fed the resolved values.
+  adverse_gate.py and favorable_gate.py are not edited.
+ASSUMES: the frozen entry spread is the right scale for a cell's
+excursion within an alpha. Tolerable because the C20-7 medians run 3 to
+51 ticks. Falsified by T-24b's crossing in multiples differing by more
+than the band between entry-spread terciles within one alpha. Expires at
+T-24b. Blast radius: every calibrated level.
+Pre-registered prediction (T-24s), against post-T-24c:
+Changes: full 5623 -> 5636 passed (+13, the 13 tests of
+  test_t24s_spread_levels.py), 0 failed, 44 skipped, 2 xfailed;
+  prepush 5603 -> 5616 passed, 5 skipped, 60 deselected, 1 xfailed;
+  -n 4 5603 -> 5616; battery real 14 passed, deselected 5655 -> 5668;
+  public_symbols 641 -> 642 (resolve_levels); ruff format 832 -> 833;
+  total_sloc 51019 -> higher (direction only).
+Holds: determinism 148; parity 64, changed 0; fingerprint
+  261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files
+  1; total_files 260; n_modules 209; n_edges 718; n_cycles 1; alphaleak 0;
+  mypy 260; lint-imports 2 kept 0 broken; universe 1; tests/docs 107;
+  battery synthetic 117 passed, 11 deselected; config register sha256
+  85608daeee933566b941dbd2cb53c63185510796eebc35fedb4c25bee639655e;
+  Counter N: 1.
+Mechanism: tick form passes through resolve_levels as the identity, so
+  every existing run, fixture and battery member computes the same
+  levels; sig_position_fixture_v1.alpha.yaml is untouched, so the config
+  checksum (alpha spec bytes) holds; no event or record field changes;
+  the new module-level name is one function in an existing module, and
+  the validator imports only the standard library.
+END D-285
+
+BEGIN D-286
+D-286 — The s = 0 rule for spread-multiple levels (T-24s)
+
+Decided by the operator (D2 a, chat 21).
+- ticks(m) = max(1, floor(m × s)) mirrors R (D-83): a spread-form
+  centre, target or ceiling is never below 1 tick, including at s = 0.
+- band_t = 2 × max(0, floor(b/2 × s)): the band is even and never
+  negative.
+- INFERRED that s is 0 or >= 1 (rail usability, contracts 487-501; D-82;
+  engine _spread), to be verified by T-24r member (v).
+END D-286
+
+BEGIN D-287
+D-287 — Executor switch to Grok Build (T-24s)
+
+Decided by the operator (chat 20: deliberate).
+Evidence: T-24c cache-write CONTINUE, ledger and T-24cs stamp sessions
+under Grok Build (trailer F-T24c-4); C21-0 guard.log grew 8 allow lines
+for the census's own commands and the rule file's body was auto-loaded
+without its frontmatter (F-C21-1); C21-P deny probe in D:\dev\hooks-probe
+with hooks.json and guard.ps1 equal to the repo pins: git push BLOCKED,
+log line deny:git push at 2026-12-13T11:29:02.1162843+08:00, Grok Build
+Desktop 3.34.14; old probe files kept in
+D:\dev\hooks-probe\_prev_2026-12-05 (guard.ps1 8794, hooks.json 154).
+Tooling review 2026-12-13: sources cursor.com/changelog (to Dec 7) and
+grok.com/product/build/changelog (to Dec 10, Desktop 3.34); Bugbot check
+name unchanged (Cursor Bugbot); candidates: Customize > Hooks load-error
+list watch (not found in the Agent Window layout), /context rules list
+watch, sandbox and worktrees reject for EXEC, multiplayer agents reject.
+END D-287
+
+BEGIN D-288
+D-288 — Campaign rules 149-152 (chats 20-21)
+
+Decided by the operator (chat 20; rule 152 chat 21), verbatim:
+149 In operator commands, expected values go on their own line, never on
+    the command line.
+150 D-ids are assigned in spec-commit order; ids named before a rung's
+    spec commit are provisional.
+151 A finding about commit metadata reads every commit of the rung first.
+152 A prompt that places text in a doc names the place by a heading
+    printed in a census, never by a rule's assumed scope (C21 T-24s P4f).
+END D-288
+
+BEGIN D-289
+D-289 — T-24r battery for spread-multiple levels (T-24r)
+
+Decided by the operator (D6: member 16 has two nodes, synthetic and
+real; D7: two broken engines for member 15). Stage-A rule (plan row
+P-39; contract lines 231-233).
+- Members (R5), each green_from E, red_reason ^NONVACUOUS, assertion
+  order baseline, PRECONDITION, NONVACUOUS, property (D-107), property
+  messages starting 'M<N>:':
+  m12 test_m12_band_inside_lo_hi: spread-form variant c 2.5, b 1, lo 1.1,
+  hi 3, target 3.5, form fixed, fee 0, on make_tape(spread_cents=s0) for
+  s0 in 1, 2, 3, 5, 8; every drawn level lies in [ticks(lo), ticks(hi)]
+  and in [centre_t - band_t/2, centre_t + band_t/2] at its close's
+  entry_spread_ticks.
+  m13 test_m13_s_zero_gives_one_tick: through the FEELIES_ENGINE seam, a
+  spread-form cell closed by finalize before any rail has
+  entry_spread_ticks 0, drawn_level_ticks 1, closed_on_stale_data True.
+  m14 test_m14_tick_form_identity: tick form centre 11, band 4, lo 7,
+  hi 15 on make_tape(spread_cents=2): drawn_level_ticks equals the
+  contract's band draw at centre 11, band 4.
+  m15 test_m15_spread_frozen_first_rail: on a tape alternating 1- and
+  3-cent spreads, entry_spread_ticks is the first rail at or after the
+  birth fill (D-194 sign), and every ADVERSE decision of a cell carries
+  its close's drawn level.
+  m16 test_m16_spread_nonnegative_syn (m12's tapes) and
+  test_m16_spread_nonnegative_real (battery_real, APP session):
+  entry_spread_ticks >= 0 on every close.
+- Broken engines (R6), reference subclasses in mutants.py: B26 ceil
+  conversion (m12, shard A); B27 max(1, .) dropped (m13, shard B); B28
+  tick-form values as multiples (m14, shard A); B29 s re-read from the
+  latest rail (m15, shard B); B30 s from the rail before the birth fill
+  (m15, shard A); B31 D-194 orientation flipped (m16 syn, shard B). The
+  registry pin in test_kill_runner.py becomes B1..B31.
+- conftest.py member range 1..16; scenarios.fixture_variant accepts the
+  six spread-form level keys and then drops every tick-form level key.
+PREDICTION
+Changes: full 5636 -> 5644 passed (+8: m12 1, m13 1, m14 1, m15 1, m16 2
+  incl. 1 battery_real, reference unit 2), 0 failed, 44 skipped,
+  2 xfailed; prepush 5616 -> 5623 passed, 5 skipped, 60 -> 61 deselected,
+  1 xfailed; -n 4 5616 -> 5623; battery synthetic 117 -> 124 passed,
+  11 -> 12 deselected; battery real 14 -> 15 passed, 5668 -> 5675
+  deselected; ruff format 833 -> 838; kill runner: B1-B31 all KILLED,
+  each new mutant by its named member; control 0 failures on each shard;
+  reference engine on the real battery (stage E, FEELIES_ENGINE and
+  FEELIES_RAIL = reference, FEELIES_REQUIRE_BASELINE_CACHE=1,
+  -m battery_real) 15 passed.
+Holds: determinism 148; parity 64, changed 0; fingerprint
+  261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files
+  1; total_files 260; n_modules 209; n_edges 718; public_symbols 642;
+  total_sloc 51221; n_cycles 1; alphaleak 0; mypy 260; lint-imports 2
+  kept 0 broken; universe 1; tests/docs 107; config register sha256
+  85608daeee933566b941dbd2cb53c63185510796eebc35fedb4c25bee639655e;
+  Counter N: 1; engine.py sha256 a06138d5...3c74.
+Mechanism: src is untouched, so every production figure holds; the
+  members pass on production because T-24s implements D-285, D-286 and
+  D-215; the reference matches only after R1 and R2; each defect R6
+  plants moves exactly the quantity its member asserts.
+END D-289
+
+BEGIN D-290
+D-290 — Reference entry spread to D-215 (T-24r)
+
+Decided by the operator (D5).
+- R1. The reference's entry spread is s × (paying − valuation) of the
+  cell side's orientation on the first MarkRailUpdate for the symbol at
+  or after the birth fill (the rail of the cell's first snapshot), fixed
+  before that snapshot is built; a None mark there gives 0; a cell
+  closed before any rail has 0. Not the rail before the fill.
+- R2. The reference converts spread-multiple levels from the contracts
+  §9 text in its own helper (ticks(m) = max(1, floor(m × s)); band_t =
+  2 × max(0, floor(b/2 × s)); m = Fraction(repr(v)), int Fraction(v));
+  tick form unchanged. It does not call core/exit_policy.resolve_levels.
+- Closes F-C21-3 (the reference took the entry spread from the rail
+  before the fill, against D-215) and F-C21-4 (contracts §2 said 'at
+  birth'; amended to D-215 in this rung).
+Evidence: decisions.md 792-800 (D-215); reference engine.py _birth
+  315-326 and trace.md row 39, read at
+  a70f1d03a4816889c27c75b005e2c92c8acfaf21.
+END D-290
+
+BEGIN D-291
+D-291 — T-24r m12 and m16 tape design
+
+Decided by the operator (chat 21).
+- m12 runs two variants on make_tape n 12,300: (a) spread_cents 1,
+  c 2.5, b 0, lo 1.1, hi 2.5: band 0, so a rounded-up centre (3) exceeds
+  ticks(hi) (2) on every cell; (b) spread_cents 3, c 2.5, b 1, lo 1.1,
+  hi 3: centre_t 7, band_t 2, L in [6, 8] inside [3, 9]. Both: target
+  3.5, form fixed, fee 0. NONVACUOUS: >= 5 closes per run and
+  band_t >= 2 on (b).
+- m16-syn asserts on m12's two runs.
+- Supersedes D-289's m12 tape set (spread 1, 2, 3, 5, 8) and its
+  >= 20-close minimum. PREDICTION in D-289 unchanged.
+Evidence: T-24r C2, five synthetic nodes 85.72 s at n 60,300 x 5 tapes
+  (S3_durations.txt sha256 D301C77D...7C); CI check 1124 s of the 1350 s
+  guard and merge ratio 90.61 at T-24s.
+END D-291
+
+BEGIN D-292
+D-292 — T-24r Bugbot finding: m15 helper ignores closes before the first rail (fix 1)
+
+Decided by the operator (chat 21). Evidence: PR #335 Bugbot review
+6326457485, comment 4909730182 (Medium, bug id
+8e36f517-ffec-49c9-a68f-d55ab5372062) at 6c57c991, on
+test_battery_m15_spread_freeze.py 38-60 and 82-93.
+- Finding: valid; Claude's R5 omitted D-215's closed-before-any-rail
+  clause.
+- Fix F1: _first_rail_spread(records, fill_sequence, side, cell_id):
+  after locating the fill's ordinal as now, scan rows in order with
+  bus_ordinal > that ordinal; a PositionClosed row whose body cell_id
+  == cell_id before any SYN MarkRailUpdate returns 0 (D-215: a cell
+  closed before any rail has 0); otherwise the first SYN rail's
+  oriented spread as now. The caller passes the close's cell_id. No
+  other change to the file's logic.
+- Fix F2: new node test_m15_first_rail_spread_stops_at_close in the
+  same file: a Records from three hand-made rows in bus order (an entry
+  fill via slice_updates/slice_ordinals at ordinal 1; a Record
+  type_name PositionClosed with body cell_id X at ordinal 2; a Record
+  type_name MarkRailUpdate for SYN with long paying 10003, valuation
+  10000 at ordinal 3); asserts _first_rail_spread(..., cell_id=X) == 0
+  and, with the close row removed, == 3. Messages start 'M15:'.
+- G3 by the D-278 reading.
+Pre-registered prediction (T-24r fix 1):
+Against post-T-24r. Changes: full 5644 -> 5645 passed (0 failed, 44
+skipped, 2 xfailed); prepush 5623 -> 5624 (5 skipped, 61 deselected, 1
+xfailed); -n 4 5623 -> 5624; battery synthetic 124 -> 125 passed, 12
+deselected; battery real 15 passed, 5675 -> 5676 deselected.
+Holds: determinism 148; parity 64, changed 0; fingerprint 261f203f...ba97,
+files 1; total_files 260; n_modules 209; n_edges 718; public_symbols 642;
+total_sloc 51221; n_cycles 1; alphaleak 0; mypy 260; lint-imports 2 kept
+0 broken; ruff format 838; universe 1; tests/docs 107; config register
+85608dae...655e; Counter N 1; engine.py A06138D5...3C74; reference real
+battery 15 passed; kill runner B1-B31 all KILLED (B29, B30 by
+test_m15_spread_frozen_first_rail); controls 0 failures.
+Mechanism: no cell on m15's tape closes before its first rail, so F1
+leaves the m15 property's verdict unchanged on that tape; F2 is the only
+new node, unmarked battery_real, in a test_battery_m* file.
+END D-292
+
+BEGIN D-293
+D-293 — CI watch re-anchored after the T-24r fire (T-24x)
+
+Decided by the operator, 2026-12-15 (chat 21, option A; option C
+recorded as a tooling candidate). Evidence: T-24r ledger CI WATCH (mean
+90.436085745379, above 90.01); census C21-6.
+- Tooling census (D-209, D-256, D-283 method). D-283 expired (its
+  EXPIRES WHEN: the watch fires again). Extract
+  tools/exec/ci_watch_extract.ps1 -CreatedFrom 2026-12-10 -CreatedTo
+  2026-12-14 -Attempt latest: 15 listed, 15 eligible; 3 already in the
+  T-24w set, 12 new (48755970049 .. 49293934168). Geometric-mean ratio
+  by Tests passed count: 5594 87.32 (6), 5603 88.36 (3), 5616 88.54 (3),
+  5623 87.42 (1), 5624 90.43 (2). The cost follows the tests added since
+  T-24w (+30: T-24c, T-24s, T-24r battery members), which run in Tests
+  and not in Determinism; production code changed only at T-24s
+  (resolve_levels), which both workloads exercise. The 5624 group is
+  within about one standard error of 5616. Accepted as test apparatus.
+- Run set: T-24w set (64 runs) plus the 12 new rows, 76 runs, committed
+  as ci_watch_runs_T-24x.csv; SHA256 (LF)
+  34DC6BD5DC9AEBF4468959DE61E8DB57442268C0410308C12F03102BF8563B45; the
+  raw extract (CRLF) SHA256
+  021AE3F79673D7D21EACF987A9655E41DDD00849DEE230C9539CE31E12C832E4.
+- Derive (ci_watch.py derive; window 12, z 3, per_check 2): reference
+  85.89 -> 88.50, sigma 0.0221 -> 0.0225, threshold 90.01 -> 92.84, runs
+  76, groups 20. Contract lines 204 and 206 carry 92.84, line 207 cites
+  D-293. Guard 1350 s, timeout and contract version unchanged.
+  Supersedes D-283's reference, sigma and threshold; D-209's method,
+  rules and z stand.
+- ASSUMES: log-ratio noise within one workload is sigma 0.0225.
+  TOLERABLE BECAUSE: a false fire costs one census; the timeout guard
+  protects the hard cap on its own. FALSIFIED BY: two fires in a row
+  whose census finds no cost change; or sigma re-derived on 50 or more
+  runs outside 0.015 to 0.030. EXPIRES WHEN: the determinism workload or
+  the check runner changes, or the watch fires again. BLAST RADIUS:
+  merge pacing only; no code path reads the threshold.
+- Ratchet noted: re-anchoring on each fire catches jumps, not slow
+  creep. Candidate (option C): a watch that models the ratio against the
+  Tests passed count; a later tooling rung, by operator decision.
+- F-C21-5 closed by X3 (plan row T-24r wording).
+Pre-registered prediction (T-24x):
+Against post-T-24r-fix (baseline_post-T-24r-fix.json).
+Changes: contract lines 204, 206, 207 as X2 (contract 251 LF; its sha256
+changes); one new CSV (77 LF); plan rows T-24x (new) and T-24r (wording);
+this entry.
+Holds: full 5645 passed, 0 failed, 44 skipped, 2 xfailed; prepush 5624
+passed, 5 skipped, 61 deselected, 1 xfailed; -n 4 5624; determinism 148;
+parity 64, changed 0; fingerprint 261f203f...ba97, files 1; total_files
+260; n_modules 209; n_edges 718; public_symbols 642; total_sloc 51221;
+n_cycles 1; alphaleak 0; mypy 260; lint-imports 2 kept 0 broken; ruff
+format 838; universe 1; tests/docs 107; battery synthetic 125 passed, 12
+deselected; battery real 15 passed, 5676 deselected; config register
+85608dae...655e; Counter N 1; hooks.json and guard.ps1 unchanged;
+engine.py A06138D5...3C74; every other field of the baseline capture.
+Mechanism: a committed CSV, a D-entry, plan text and contract text; no
+code path reads any of them.
+END D-293
+
+BEGIN D-294
+D-294 — Horizon and adverse calibrators (T-24b)
+
+Decided by the operator, 2026-12-16 (chat 20 B and C; chat 22 decisions
+1, 2, 4). Evidence: censuses C22-1, C22-2 at ec110d69. Code:
+tools/exec/p14e_calibrate.py. In-sample legacy entries only.
+- H1 Forward return: start mid = last VALID quote at or before the fill's
+  release quote; end mid = last VALID quote with exchange time <= fill
+  time + h; side-signed, bps of the start mid. An entry counts at h only
+  if fill time + h < session close - cutoff. n per h is reported.
+- H2 Grid 10 15 20 30 45 60 90 120 180 240 300 420 600 900 s. m(h) with
+  the day-clustered SE of p14e_stats.cluster_mean. h* = argmax, ties to
+  the shorter. T = smallest h with m(h) >= m(h*) - SE(h*).
+- H3 STOP: h* = 900 (PEAK_AT_END); m(h*) <= 0 (NOT_POSITIVE). T on
+  alternate days (sorted, even and odd index) is reported; more than 2
+  grid steps apart = an operator decision for that alpha.
+- A1 Path: the first rail is the first quote after the fill's release
+  quote; s = entry spread there (D-215). Marks move only on VALID quotes.
+  Deadline = min(fill time + T, close - cutoff); the deadline quote is the
+  first with exchange time at or after it. Excluded and counted:
+  ZERO_SPREAD (s = 0), NO_DEADLINE_QUOTE, NO_FILL.
+- A2 Touch of x spreads: first quote before the deadline quote whose
+  worst-side loss is >= max(1, floor(x s)) ticks per share (D-285
+  conversion; grid 1.25 to 20.00, step 0.25).
+- A3 Continuation c(x): net proceeds of exiting at the deadline quote
+  minus net proceeds of stopping at the touch, bps of entry notional.
+- A4 Pricing: append_market_fill_acks at the entry's size, the run's cost
+  settings, the router's timing: arrival = decision quote exchange time +
+  market-data latency + order latency; the quote at arrival, else the one
+  before it. The stop carries ADVERSE_EXCURSION, the deadline exit
+  HORIZON. A rejected order (locked, crossed, zero depth, resting-tick
+  timeout) is retried at the next VALID quote after the rejection and
+  counted. This replaces chat 20's statement that exit cost cancels.
+- A5 hi = deepest x with >= 30 touching entries on >= 5 days. crossing =
+  smallest x <= hi with mean c(x) <= 0. Interval: 80% percentile, day-block
+  bootstrap, 1000 draws, seed 1401; a draw with no crossing counts as
+  hi + 0.25.
+- A6 band = interval width rounded up to 0.5, at least 1.0; lo = 1.5;
+  centre = max(crossing, lo + band/2), a move recorded.
+- A7 STOP: NO_SUPPORT; CROSSING_ABOVE_HI; BAND_ABOVE_HI (centre + band/2
+  > hi).
+- A8 premium_bps = mean over entries of the average, over the entry's
+  integer levels in the engine's band, of the continuation at that level
+  (0 if untouched). Entries whose lowest level is <= s are counted.
+- A9 Report only, never used to choose: crossing with no stop surcharge
+  and no depth depletion, and with both latencies doubled; a move beyond
+  the band is flagged.
+ASSUMES: the first rail after the release quote is the engine's first
+rail. Tolerable because T-24b runs on constructed data only. Falsified by
+a T-24d engine run whose PositionClosed.entry_spread_ticks differs.
+Expires at T-24d. Blast radius: s, so every level.
+END D-294
+
+BEGIN D-295
+D-295 — Spread-scaling test (amends D-285's falsifier)
+
+Decided by the operator, 2026-12-16 (chat 22 decision 3), before any
+calibration run.
+- Entries are split into terciles of s (p14e_stats.tercile_cuts). Each
+  tercile's crossing uses its own support rule (D-294 A5). A tercile with
+  no supported x is not testable and is reported.
+- Spread scaling is rejected when, for a testable pair, the crossings
+  differ by more than the pooled band and the day-block bootstrap interval
+  of the difference (1000 draws, seed 1402, the same days in both
+  terciles, two-sided level 1 - 0.05/3) excludes 0.
+- All crossings are reported. A rejection is an operator decision.
+Reason: each tercile's crossing is noisier than the pooled one; the
+original rule rejected about 55% of the time in a normal simulation in
+which scaling held. Cost: small true differences can go undetected.
+END D-295
+
+BEGIN D-296
+D-296 — Favorable target calibrator, liquidity provision only (T-24b)
+
+Decided by the operator, 2026-12-16 (chat 22 decisions 6 to 8).
+- Distance = net gain in entry spreads, grid 0.25 to 20.00, step 0.25.
+  Touch: first VALID quote before the deadline quote with gain >=
+  max(1, floor(x s)) ticks per share and time since the previous quote
+  <= the quiet limit.
+- Continuation = exit at the deadline minus take profit at the touch,
+  priced by D-294 A4; the take carries FAVORABLE_EXCURSION.
+- Support as D-294 A5. target = smallest x with mean continuation <= 0;
+  80% interval, seed 1403.
+- Reported: share of entries the engine disarms (fixed_disarmed); share of
+  target touches later than a touch of the adverse centre.
+- STOP, never clamp: NO_SUPPORT; NO_CROSSING; TARGET_INSIDE (target <= 1);
+  DISARMED (more than 10% of entries).
+ASSUMES: target and stop can be measured separately. Tolerable because
+the later-than-centre share is reported. Falsified by a share above 20%.
+Expires at T-26. Blast radius: one alpha's target.
+END D-296
+
+BEGIN D-297
+D-297 — Policy assembly, curve files, T-25 order, rung T-24d
+
+Decided by the operator, 2026-12-16 (chat 22 decisions 5, 9 to 12).
+- Order: T, adverse, target; once each.
+- favorable.form is fixed for all four alphas. The three informed-flow
+  alphas declare target_spread_multiple 100, meant never to fire
+  (evaluation.md section 1 (d)). In T-25 each FAVORABLE exit there is
+  reported; more than 1% of entries is a STOP.
+- fee_round_trip_ticks = ceiling of the median round-trip fee per share in
+  ticks, at least 1. Fixed for all: cutoff 300 s, blind limit 30 s, quiet
+  limit 5 s. More than 1% of engine entries exiting BLIND is a STOP. No
+  ceiling is declared (D-244).
+- Each calibration writes one canonical JSON curve file (sorted keys,
+  UTF-8, one final newline). curve_ref = p14e_<alpha_id>_<first 12 hex of
+  the file's SHA-256>. The file does not contain its own name. T-26 tests
+  file, hash and values against the spec.
+- T-25: legacy arm for the four alphas, feasibility gate, then calibration
+  and the engine arm for the alphas that pass.
+- T-24d (new, after T-24b, before T-25): the arm runner classes HORIZON
+  and INVALIDATION as no-surcharge (contracts section 5; corrects D-280
+  item 4); saves the calibrator's entries; builds the pricing settings
+  from the config with a drift test; re-prices every legacy exit against
+  its recorded fill (a mismatch is a STOP); one real engine exit runs
+  through the runner; the D-294 ASSUMES is checked.
+END D-297
+
+BEGIN D-298
+D-298 — Chat-22 findings, rule 153, and the T-24b prediction
+
+- F-C22-1 (T-24d): p14e_arm_runner.py's reason classes omit HORIZON and
+  INVALIDATION; an engine arm with such an exit reports STOP.
+- F-C22-2 (operator decision after T-25 feasibility): fixed_disarmed and
+  the trailing arm require a gain above entry spread + fees, but the gain
+  is already net of the spread (INFERRED: the spread counts twice).
+- F-C22-3 (RECORD, alpha research): sig_inventory_revert_v1's hypothesis
+  and its signal comment give opposite meanings to positive asymmetry.
+- F-T24r-5 closed: the operator did not confirm the instruction.
+- Rule 153 (chat 21): a fail-first expectation is worked out node by node,
+  from what each node's inputs exercise.
+Pre-registered prediction (T-24b), against baseline_post-T-24x.json:
+Changes: full 5645 -> 5669 passed (+24, the 24 tests of
+  tests/conformance/test_p14e_calibrate.py, no parametrisation, no
+  markers); prepush 5624 -> 5648 passed; -n 4 and CI Tests 5624 -> 5648;
+  battery real deselected 5676 -> 5700; ruff format 838 -> 839.
+Holds: 0 failed, 44 skipped, 2 xfailed (full); prepush 5 skipped, 61
+  deselected, 1 xfailed; determinism 148; parity 64, changed 0;
+  fingerprint
+  261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files
+  1; total_files 260; n_modules 209; n_edges 718; public_symbols 642;
+  total_sloc 51221; n_cycles 1; alphaleak 0; mypy 260; lint-imports 2 kept
+  0 broken; universe 1; tests/docs 107; battery synthetic 125 passed, 12
+  deselected; battery real 15 passed; Counter N 1; config register,
+  contract and hooks unchanged.
+Mechanism: one new tool under tools/exec and one new test file; no src/
+  file changes and no production path imports the tool.
+END D-298
+
+BEGIN D-299
+D-299 — Arm runner: saved runs, checks, day rules (T-24d)
+
+Decided by the operator, 2026-12-17 (chat 22 decisions 13, 15 to 17 and 19
+to 22). Evidence: census C22-3 at b8ad0d90. Code: tools/exec/p14e_runs.py,
+scripts/p14e_arm_runner.py.
+- R1 Each run saves its signals, orders, acks, risk verdicts, trace rows
+  and position closes as tagged JSON, reads the file back and compares. Any
+  difference is a STOP. Traces are on (D-252).
+- R2 Pricing settings are read from the live router and saved with the run.
+  This replaces D-297's drift test.
+- R3 Every filled exit, both arms, is re-priced by D-294 A4 from its
+  triggering quote. Any price, size or fee difference, or a retry, is a
+  STOP. No allowance for the resting limit is needed: an exit sent before
+  the router saw its quote counts one quote more, which can only turn a
+  fill into a reject, never change a fill.
+- R4 Entry = the fills of the order that opens a flat position. Its release
+  quote is the last quote published before the fill. The tape is the quotes
+  published on the bus; halted or blocked quotes are saved as skipped.
+- R5 Engine arm: PositionClosed.entry_spread_ticks must equal the spread the
+  calibrator computes (the D-294 ASSUMES). A difference is a STOP.
+- R6 Exits: HORIZON and INVALIDATION join the no-surcharge class (contracts
+  section 5; corrects D-280 item 4).
+- R7 session_flatten_seconds_before_close is 60 in the four legacy configs
+  and so in the engine arms built from them. A position open at the end of
+  a run is a STOP. The legacy drift test (D-280 item 6) covers this third
+  field. D-281 item 7 needs it: at 0 the flatten fires at 16:00 and the
+  replay ends before 16:00.
+- R8 Stop and session-flat orders carry no strategy_id. When a saved run is
+  loaded for comparison they get the run's alpha id; the saved events are
+  not changed. Valid because a run has one alpha.
+- R9 A run is one day. In-sample and out-of-sample days must be HEALTHY with
+  events and inside their D-259 range; checked before the cache is read. A
+  half-day (2025-11-28, 2025-12-24) is refused. If the generated day list
+  holds one, the 13:00 close comes back to the operator before T-25.
+- R10 The run's session date is set by apply_backtest_session_dates_from_cli
+  after the identity is computed. A resolved date other than the run's day
+  is a STOP.
+- R11 A run with no fill is a valid run with no trades, when the macro state
+  is READY and the kill switch is off. The harness reports it as exit 2.
+- R12 The day list is generated from the manifests: the D-259 symbols,
+  HEALTHY, event_count > 0, before 2026-07-23. A later manifest is not
+  opened.
+END D-299
+
+BEGIN D-300
+D-300 — Signal value for the feasibility gate (completes D-281 item 10)
+
+Decided by the operator, 2026-12-17 (chat 22 decision 14), before any 14E
+run.
+- Signal value = direction (+1 LONG, -1 SHORT) x strength of the entry's
+  signal, linked by D-252.
+- Forward return = the market's mid return in bps, not side-signed, by
+  D-294 H1 at the alpha's horizon_seconds. An entry D-294 H1 does not count
+  at that horizon is left out and counted.
+ASSUMES: strength orders signals well enough for a rank IC. Tolerable
+because direction carries most of the test; two alphas cap strength at 1,
+so strong signals tie. Falsified by an alpha whose entries all have one
+strength: report it as a direction test. Expires at the T-25 feasibility
+report. Blast radius: one alpha's feasibility verdict.
+END D-300
+
+BEGIN D-301
+D-301 — Chat-22 findings (2) and the T-24d prediction
+
+- F-C22-4 (fixed in T-24d, R10): the arm runner never set the session date;
+  bounds took 2026-03-26 from the calendar file name. Every session-hours
+  check re-resolves by quote date, so no entry was blocked.
+- F-C22-5 (fixed in T-24d, R8): exit_attribution groups fills by the
+  order's strategy_id, so a legacy stop exit raised AttributionError.
+- F-C22-6 (fixed in T-24d, R7): the session flatten could not fire inside
+  an RTH replay, so legacy positions stayed open at the close, unmarked.
+- F-C22-7 (RECORD): for an engine exit the calibrator's resting count is one
+  quote lower than the router's; it matters only when exactly
+  passive_max_resting_ticks - 1 quotes arrive before the order does.
+- F-C22-8 (fixed in T-24d, R11): a day with no fill made the runner fail.
+- F-T24b-2 closed by a direct test of sensitivity_pricings.
+Pre-registered prediction (T-24d), against baseline_post-T-24b.json:
+Changes: full 5669 -> 5685 passed (+16: 13 in
+  tests/conformance/test_p14e_runs.py, 2 in
+  tests/scripts/test_p14e_arm_runner.py, 1 in
+  tests/conformance/test_p14e_calibrate.py; no parametrisation, no
+  markers); prepush 5648 -> 5664 passed; -n 4 and CI Tests 5648 -> 5664;
+  battery real deselected 5700 -> 5716; ruff format 839 -> 840.
+Holds: 0 failed, 44 skipped, 2 xfailed (full); prepush 5 skipped, 61
+  deselected, 1 xfailed; determinism 148; parity 64, changed 0;
+  fingerprint
+  261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files
+  1; total_files 260; n_modules 209; n_edges 718; public_symbols 642;
+  total_sloc 51221; n_cycles 1; alphaleak 0; mypy 260; lint-imports 2 kept
+  0 broken; universe 1; tests/docs 107; battery synthetic 125 passed, 12
+  deselected; battery real 15 passed; Counter N 1; config register,
+  contract and hooks unchanged.
+Mechanism: tools, a script, tests and four 14E backtest configs that no
+  test or run executes; no src/ file changes.
+END D-301
+
+BEGIN D-302
+D-302 — In-sample run set and the previous-day fetch (T-24f)
+
+Decided by the operator, 2026-12-18 (chat 22 decisions 23 to 29).
+Evidence: censuses C22-4 (with its R continuation) and C22-5 at f30f6f3e.
+Code: tools/exec/p14e_fetch.py, tools/exec/p14e_runs.py.
+- F1 Without a cached previous session the regime model stays uncalibrated
+  and every entry gate of the four 14E alphas fails closed
+  (orchestrator.py:907-913; regime_gate.py:357). Only 33 of the 167
+  in-sample symbol-days, on 9 dates, can trade.
+- F2 Run set: an in-sample day is run only if its previous trading day
+  (prior_trading_date) is cached, HEALTHY, with events. The list is
+  generated by p14e_runs runnable; every other day is listed with its
+  reason and not run.
+- F3 Fetch: for each in-sample day whose previous day is not cached, that
+  previous day, unless it is a weekend, a half-day (D-299 R9), an NYSE
+  holiday (2025-11-27, 2025-12-25, 2026-01-01, 2026-01-19, 2026-02-16,
+  2026-04-03, 2026-05-25, 2026-06-19, 2026-07-03) or on or after
+  2026-07-23. Expected 116 symbol-days on 21 dates; any other count is a
+  STOP before a network call.
+- F4 Authorisation: one fetch run in T-24f by the executor, under the
+  prompt line 'OPERATOR: in-sample previous-day fetch - AUTHORISED
+  (D-302)'. It is the exception to contract lines 58-63 for that run
+  only. tools/exec/p14e_fetch.py calls ingest_data once per symbol-day;
+  MASSIVE_API_KEY comes from the environment and is never printed. No
+  out-of-sample day is fetched or read (D-259).
+- F5 Safety: a listed symbol-day already cached is refused. Every cache
+  file is hashed before and after; any change to an existing file, a new
+  file outside the list, or a fetched day not HEALTHY with events is a
+  STOP. Rollback deletes exactly the files the run created, listed with
+  their sha256, and only on the operator's word.
+- F6 Fetched days join the in-sample list (D-259). Expected after the
+  fetch: 283 cached symbol-days; 175 runnable on 36 dates.
+- F7 F-C22-9 (RECORD): prior_trading_date skips weekends, not holidays
+  (cache_replay.py:57-73). No src fix in 14E. In-sample 2025-12-01,
+  2025-12-26 and 2026-01-20 stay unrunnable; out of sample 2026-08-03
+  (previous day 2026-07-31, embargoed, never fetched) and 2026-09-08
+  trade nothing in either arm. Closes F-T24d-2's 2026-07-31 question.
+ASSUMES: a fetched day is the same data a fetch in November 2026 would have
+given. Tolerable because every day must come back HEALTHY with events and
+the existing files are unchanged. Falsified by a STOP in F5. Expires at the
+T-24f stamp. Blast radius: the in-sample calibration days.
+END D-302
+
+BEGIN D-303
+D-303 — The T-24f prediction
+
+Pre-registered prediction (T-24f), against baseline_post-T-24d.json:
+Changes: full 5685 -> 5693 passed (+8: 7 in
+  tests/conformance/test_p14e_fetch.py, 1 in
+  tests/conformance/test_p14e_runs.py; no parametrisation, no markers);
+  prepush 5664 -> 5672 passed; -n 4 and CI Tests 5664 -> 5672; battery
+  real deselected 5716 -> 5724; ruff format 840 -> 841.
+Holds: 0 failed, 44 skipped, 2 xfailed (full); prepush 5 skipped, 61
+  deselected, 1 xfailed; determinism 148; parity 64, changed 0;
+  fingerprint
+  261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files
+  1; total_files 260; n_modules 209; n_edges 718; public_symbols 642;
+  total_sloc 51221; n_cycles 1; alphaleak 0; mypy 260; lint-imports 2 kept
+  0 broken; universe 1; tests/docs 107; battery synthetic 125 passed, 12
+  deselected; battery real 15 passed; Counter N 1; config register,
+  contract and hooks unchanged.
+Mechanism: two tools and tests, no src/ change; the cache grows outside the
+  repository and no committed test reads the new days.
+END D-303
+
+BEGIN D-304
+D-304 — Executor commit trailer
+
+Decided by the operator, 2026-12-19 (chat 23). Evidence: census C23-0 Q1.
+- Grok Build appends the trailer 'Co-authored-by: Grok Build
+  <cursoragent@cursor.com>' to commits it writes. The trailer is accepted;
+  every other part of a commit message is exactly as the prompt gives it.
+  This covers f30f6f3e and 9cbb32d7; no ledger correction.
+- The contract is unchanged. Removing the trailer needs a probe of a tool
+  setting and a decision that supersedes this one.
+END D-304
+
+BEGIN D-305
+D-305 — T-25 rung shape and the driver (T-25a)
+
+Decided by the operator, 2026-12-19 (chat 23 decisions: shape A, driver
+1a-5a). Evidence: censuses C23-1 to C23-3 at 9cbb32d7. Code:
+tools/exec/p14e_t25.py.
+- Shape: T-25a driver on constructed data; T-25b legacy arm and
+  feasibility, stopping for the operator's decision (F-C22-2); T-25c
+  calibration, engine arm and power. Raw runs stay under feelies-probes;
+  committed results go to docs/architecture/target/out/exec/p14e/ from
+  T-25b.
+- plan: reads a runnable csv (p14e_runs runnable), configs, an arm and a
+  runs root that must resolve outside the repository. Writes the run list
+  csv (alpha_id, arm, config, identity, symbol, day, out) for runnable rows
+  only, sorted by alpha_id, symbol, day; out =
+  <runs root>/<alpha_id>/<arm>/<symbol>/<day>; identity from
+  config_counter.identity. Prints ROWS, rows per alpha, the identities and
+  the list's SHA256.
+- run: one subprocess per row, sys.executable scripts/p14e_arm_runner.py
+  with the row's arguments, sample in-sample. A row whose result.json has
+  status CLEAN and the row's identity is skipped. A row folder that exists
+  without result.json is a STOP before any launch. The first non-zero exit
+  writes the status file and ends the command with that code. At the end
+  it writes config_lines.txt: the distinct config_line.txt lines in list
+  order. Prints DONE, SKIPPED, NO_TRADE (trades 0) and STOPPED.
+- feasibility: per alpha, the saved legacy runs and their tapes;
+  p14e_runs.feasibility_rows at the spec's horizon_seconds with the
+  calibrator's cutoff (CUTOFF_SECONDS); p14e_stats.feasibility; the count
+  left out; the number of distinct strengths (one = reported as a direction
+  test, D-300); delta (D-281 item 8) from the half-spread in bps of the mid
+  at each entry's last VALID quote at or before its release quote. Writes a
+  rows csv per alpha and feasibility.json (sorted keys, one final newline).
+- calibrate: one alpha, its legacy entries and tapes: horizon, adverse
+  with the A9 variants, spread scaling, target for liquidity_provision only
+  (archetypes from D-274), fee_ticks, assemble_policy; writes the curve file
+  <out dir>/<curve_ref>.json, the exit_policy json and, by write_engine_arm,
+  the engine config under the runs root. A calibrator STOP token or a raise
+  writes the result and exits 3 (F-T24b-1).
+- power: pairs legacy and engine runs (exit_attribution.attribute,
+  p14e_stats.pairs), the item-1 cluster standard error, delta from
+  feasibility.json, power_gate with a required --oos-sessions whose value
+  T-25c's design sets.
+END D-305
+
+BEGIN D-306
+D-306 — Chat-23 finding and the T-25a prediction
+
+- F-C23-1 (fixed in T-25a): config_counter.py:44 matched headings with
+  ^## (T-\d+)\b, so a lettered heading (T-24a to T-24f, T-25a to T-25c)
+  never matched and its CONFIG lines were filed under the last unlettered
+  heading (## T-23). The pattern accepts one optional lower-case letter
+  after the number. N was not affected.
+Pre-registered prediction (T-25a), against baseline_post-T-24f.json:
+Changes: full 5693 -> 5706 passed (+13: 12 in
+  tests/conformance/test_p14e_t25.py, 1 in
+  tests/conformance/test_config_counter.py; no parametrisation, no
+  markers); prepush 5672 -> 5685 passed; -n 4 and CI Tests 5672 -> 5685;
+  battery real deselected 5724 -> 5737; ruff format 841 -> 842.
+Holds: 0 failed, 44 skipped, 2 xfailed (full); prepush 5 skipped, 61
+  deselected, 1 xfailed; determinism 148; parity 64, changed 0;
+  fingerprint
+  261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files
+  1; mypy 260; lint-imports 2 kept 0 broken; universe 1; tests/docs 107;
+  battery synthetic 125 passed, 12 deselected; battery real 15 passed;
+  Counter N 1; config register, contract and hooks unchanged; every other
+  field of the baseline capture.
+Mechanism: one new tool under tools/exec, a one-line pattern change in
+  another, and tests; no src/ file changes; no 14E data is read.
+END D-306
+
+BEGIN D-307
+D-307 — T-25b legacy arm: run plan, pilot, the N commit, prediction
+
+Decided by the operator, 2026-12-19 (chat 23: 1a, 2a, 3a, 4a and (a)).
+Evidence: census C23-5 at 26ff5295; D-305.
+- Lists: one run list per alpha (plan once per legacy config); runs root
+  %USERPROFILE%\feelies-probes\C23-6\T-25b\arms; the lists run one at a
+  time, detached (contract 137-151).
+- Pilot: the first row of each list as one detached run before the rest;
+  time per run, bytes per run folder and free disk reported; the
+  operator's go before the four lists. A projected 700 runs above half the
+  free space of the runs drive is a STOP. Pilot rows are skipped on resume
+  and counted like any run.
+- Gate: boundary. Stops after the pilot and after the feasibility report,
+  for the operator's decision (F-C22-2) before the ledger.
+- Committed results: docs/architecture/target/out/exec/p14e/feasibility.json
+  and one <alpha>.feasibility_rows.csv per alpha. Run lists and raw runs
+  stay under feelies-probes; each list's sha256 goes in the ledger.
+- The N commit: the ledger commit carries the four CONFIG lines, the
+  register written by config_counter.py --write, the plan line Counter N
+  1 -> 5, and test_committed_ledger_n's pin 1 -> 5. Inside that commit the
+  pin fails first (quoted), then passes. Both captures precede the
+  ## T-25b heading (contract 135); the post capture predates N's move. It
+  is checked after the commit by test_config_counter.py and the prepush
+  gate; CI on the PR head is the full-suite check.
+Pre-registered prediction (T-25b), against baseline_post-T-25a.json:
+Changes (ledger commit only): Counter N 1 -> 5 (four legacy in-sample
+  identities, one per alpha, all distinct); the register gains four rows
+  and its sha256 changes; plan Counter N line 5; the pin 5. No test count
+  changes.
+Holds: full 5706 passed, 0 failed, 44 skipped, 2 xfailed; prepush 5685
+  passed, 5 skipped, 61 deselected, 1 xfailed; -n 4 and CI Tests 5685;
+  determinism 148; parity 64, changed 0; fingerprint
+  261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97, files
+  1; mypy 260; lint-imports 2 kept 0 broken; universe 1; tests/docs 107;
+  battery synthetic 125 passed, 12 deselected; battery real 15 passed,
+  5737 deselected; ruff format 842; contract and hooks unchanged; no src/
+  change; every other field of the baseline capture.
+Not predicted: the feasibility verdicts, judged by D-281 item 10 and
+  D-300.
+Mechanism: arm-runner runs on cached in-sample days write outside the
+  repository; the committed results are data files; the N commit moves the
+  counter and its three checks together.
+END D-307
+
+BEGIN D-308
+D-308 — T-25b amendment: results not produced; feasibility verdicts
+
+Decided by the operator, 2026-12-20 (chat 23: D1a, D2a). Evidence: T-25b
+evidence C23-6\T-25b (lists, summary.txt, diag.txt); census C23-7.
+- The feasibility command aborted (F-C23-2), so the five p14e result files
+  were not produced and leave FILES (12 -> 7). Verdicts are recorded in the
+  ledger from generated output: summary.txt, diag.txt and
+  sig_benign_midcap_v1's printed feasibility line.
+- Verdicts (D-281 item 10, D-300; in-sample legacy arm, 175 symbol-days):
+  sig_benign_midcap_v1 fails: 195 entries, mean daily IC 0.0941, 95% lower
+  bound -0.0883.
+  sig_hawkes_burst_v1 fails: 0 entries; its 12 directional signals were all
+  below the edge-cost gate.
+  sig_inventory_revert_v1 fails: 0 signals and 0 entries. Its sensors are
+  registered and its features built (C23-7 Q6-Q8). INFERRED: its spec
+  defaults need |asym_z| above about 4.43 in a normal regime to clear its
+  5.5 bps cost floor; not measured (F-C23-4).
+  sig_kyle_drift_v1 fails: 3 entries.
+- No alpha passes; T-25c has no input. The campaign's next step is an
+  operator decision (F-C22-2 and the campaign direction), outside T-25b.
+- F-C23-2 (RECORD, tooling): p14e_t25.py:288 lets the ValueError of
+  p14e_stats.feasibility (fewer than 2 days with at least 3 entries) abort
+  the report, leaving earlier alphas' rows csv behind.
+- F-C23-3 (RECORD): run writes config_lines.txt beside the list, so lists
+  sharing a folder overwrite it.
+- F-C23-4 (RECORD): sig_inventory_revert_v1 emitted no signal in 175 runs;
+  cause INFERRED as its threshold; sensor values were not recorded.
+- D-307's prediction is unchanged.
+END D-308
+
+BEGIN D-309
+D-309 — Campaign 14E closes without a switch-on (T-29)
+
+Decided by the operator, 2026-12-21 (chat 24; option A; items 1-8 as
+recommended).
+Evidence: censuses C24-0, C24-1 and C24-2 at
+588378a7d4e07e21915a289be421e5501073c4da; D-308; T-25b evidence
+%USERPROFILE%\feelies-probes\C23-6\T-25b\.
+1 Verdict: 14E closes without a switch-on. No alpha passed feasibility
+  (D-308). Campaign 15 does not start (evaluation.md:173). No bar, gate,
+  threshold or prediction was changed.
+2 sig_benign_midcap_v1: the D-281 item 10 test used 26 days, about 7
+  entries per day (180 of 195 entries). It could not detect a true IC below
+  about 0.18 (the half-width t x SE). The dispersion of its daily ICs equals
+  the dispersion with no signal and the same day sizes. The result is
+  evidence neither for nor against edge.
+3 sig_hawkes_burst_v1, sig_inventory_revert_v1 and sig_kyle_drift_v1 are
+  inert by spec on this data: 12, 0 and 7 directional signals in 175
+  symbol-days. sig_inventory_revert_v1's regime gate requires dominant
+  normal and P(normal) > 0.65 as literals (its alpha.yaml line 173);
+  configs/bt_multialpha.yaml lines 79-82 state a mean P(normal) of about
+  0.31 on this data (ASSUMED, not measured in 14E).
+4 Regeneration: the item-2 figures are computed in T-29 by a probe script
+  outside the repository, over
+  C23-6\T-25b\discarded\sig_benign_midcap_v1.feasibility_rows.csv (SHA-256
+  EBAB2FFB580398191A5DF30B4CFE036547A1A8756B1D69419C27C10FBC994803), with
+  tools.exec.p14e_stats.feasibility and
+  feelies.research.forward_ic.spearman_ic, plus a no-signal null of 2000
+  draws, seed 1400.
+5 Findings: F-C23-4 closed, cause gated off by spec (item 3). F-C22-3
+  carried to alpha research, with alpha.yaml line 13. F-C22-2 moot (engine
+  arm not run). F-C23-2 and F-C23-3 recorded and closed with the driver, not
+  fixed. F-C22-9, F-T24d-2, F-T24d-3 and F-T24f-1 closed as not reached
+  (T-27 not run). F-C24-1 open: the executor shell cannot reach
+  github.com port 443 (census C24-0 Q2).
+6 For any successor campaign: at about 7 entries per usable day, a true IC
+  of 0.05 at 80% power needs on the order of 250 or more usable days. Its
+  feasibility rule is fixed before its data is read.
+7 Unchanged: the out-of-sample window stays unread (contract lines 61-64);
+  contract v10 and the hooks bind until a successor rung; PR #323 stays
+  draft; counter N stays 5; the config register is unchanged.
+8 Plan rows T-25c, T-26, T-27 and T-28: not run (D-309). T-29: this rung.
+Pre-registered prediction (T-29), against the pre capture:
+Changes: decisions.md gains this entry; plan rows 53-57 change text only
+(76 LF unchanged); the ledger gains the T-29 entry.
+Holds: every field of the baseline capture (full 5706 passed, 44 skipped,
+2 xfailed; determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97);
+prepush 5685 passed, 5 skipped, 61 deselected, 1 xfailed; -n 4 5685
+passed; mypy 260 source files; lint-imports 2 kept, 0 broken; universe 1
+passed; ruff format 842 files; counter N 5; config register sha256
+05e2293c8a4e9025a04d89aa38495f09d4ffeb6eea4a6cd88e733329a82489fa;
+contract and hooks unchanged.
+Probe (item 4), against the rows file: mean 0.09406490944952482 and lo
+-0.08830331620544739, exactly as in the T-25b feasibility log; days_used
+26; entries 195; entries on used days 180; entries per used day min 3,
+median 7, max 12; SE 0.0885; t 2.0595; half-width 0.1824 (4 dp); passed
+False. APP only: days_used 23, mean 0.0571. Without APP: days_used 10,
+mean -0.1048 (4 dp). Null SE 0.0886 within +/- 0.005.
+Mechanism: documentation, and a probe outside the repository; no code or
+configuration change.
+END D-309
+
+BEGIN D-310
+D-310 — Production architecture locked, version 1.4 (LOCK-1)
+
+Decided by the operator, 2026-12-24 (production review, chat 1).
+Evidence: the review R0 to R8 in docs/architecture/target/production/, read
+at 025bd0bec67821c005c07f0387c47467f2230808. Read, not run.
+1 The text to build from is
+  docs/architecture/target/production/feelies-production-book.md, version 1.4,
+  234 rules, sha256
+  0e0172e0aae4e9c3bd620db5326a5ae4b9c5382884115ea43b8c2ad065002766.
+  Aim: live trading at minimum size with few symbols, after a paper stage.
+2 A contract in the book changes only by a decision of the operator with a
+  reason, the rules touched and a new version (REL-2). Numbers follow NUM-1.
+  A step that cannot be built as written stops and reports.
+3 Where the book differs from an older design sheet, the book wins (REL-3).
+  Where the review R1 to R8 differs from the book, the book wins.
+4 The work continues as campaigns B0 to B7 (book, section 26). Campaign 15 is
+  not started; B3 takes its place.
+5 The review found 206 gaps, 74 of them SAFETY: production/findings.csv, one
+  row and one campaign each. A new finding joins the list with a campaign and
+  is not fixed on the way (BLD-2).
+6 PAPER stays off until B6 is closed (PAP-1). At this commit nothing in the
+  code prevents it from starting; the first code change of B0 does.
+Limits: nobody independent has read the final wording of repairs J1 to J10.
+What is assumed of IBKR is listed in section 28 of the book and is tested
+before B5.
+Supersedes: none.
+END D-310
+
+BEGIN D-311
+D-311 — Strategy results are no evidence for architecture
+
+Decided by the operator, 2026-12-23 (production review, chat 1; plan,
+sections 2 and 7).
+1 No P&L, IC, entry count or feasibility verdict of a strategy is evidence
+  for an architecture decision, nor a reason to change a contract (REL-2).
+2 The present alphas and recorded days serve to test the platform end to end.
+  Scripted strategies supply the traffic for proofs (SWI-4).
+3 Whether a strategy may trade is a separate question with its own rules
+  (book, section 24).
+Supersedes: none. D-17 is changed by D-312.
+END D-311
+
+BEGIN D-312
+D-312 — Earlier decisions that the production book changes
+
+Decided by the operator, 2026-12-23 and 2026-12-24 (production review, chat
+1). Evidence: book, section 27; R7, component 1.
+Each change takes effect when the named campaign builds it. Until then the
+code and the pinned results stand as they are.
+1 D-17 and evaluation.md section 4: the position engine is switched on by
+  scripted tests (SWI-1). Its exits are judged with each strategy (STR-12).
+  The bar of evaluation.md section 4 no longer gates the switch-on. B3, B7.
+2 D-78: prices are kept in units of 1/10,000 dollar; a finer price is
+  recorded and flagged and never stops anything (FIL-8). B1.
+3 D-106 and D-217: the engine no longer retries an exit. Engine 9 alone
+  retries (PLN-4). B2, B3.
+4 Amendment A-02 (backtest only): the engine may run in paper and live after
+  B6 is closed.
+5 One update per quote (contracts.md): the clock is a second input (ENG-5).
+  B1, B3.
+6 RT.KILL_SWITCH, "a killed platform holds its book"
+  (phase3_flow_gating.md): CLOSE ALL closes positions; only TAKE OVER leaves
+  them to a person (sections 17 and 18). B4, B6.
+7 D-309 item 6 (250 usable days): too few. See D-313.
+8 D-308, and D-309 items 3 and 5: see D-313.
+9 The promotion thresholds in the code (promotion/evidence.py) are replaced
+  by section 24. B7.
+10 G40, "no god orchestrator": reopened. It is measured by ownership, not by
+  imports (ARC-1, ARC-2). Closed when B4 shows that the kernel decides
+  nothing.
+11 Pinned reference results may move in B1 to B5, each time as a declared
+  break that is predicted first (BLD-3). Each move still needs its own
+  operator decision entry with the old and the new value. B6 may not move
+  them.
+12 The day's peak equity is no longer used: loss limits count from the start
+  of the day (LIM-3). Safety exits no longer outrank strategy exits: all exits
+  have one urgency (PLN-2). B2, B4.
+Supersedes: D-17, D-78, D-106 and D-217 as stated, each from its campaign on.
+END D-312
+
+BEGIN D-313
+D-313 — Correction of D-308 and D-309 (items 3, 5 and 6)
+
+Decided by the operator, 2026-12-24 (production review, chats 1 and 2).
+Evidence: F-R8-22 and F-R6-6 in production/; code read at 025bd0be. Read,
+not measured. No run was repeated. D-308 and D-309 stay as written.
+1 Cause of the missing signals of sig_inventory_revert_v1 (D-308, F-C23-4;
+  D-309 items 3 and 5). It is not established. Two candidates are known:
+  a the regime gate of the alpha, as D-309 item 3 says. It would be enough if
+    P(normal) never passed 0.65 at a decision; that value was assumed;
+  b two of its features can practically never become ready. platform.yaml
+    gives quote_replenish_asymmetry and quote_hazard_rate a window of 5
+    seconds and asks for a span of at least 5 seconds. The sensors drop every
+    quote older than 5 seconds, so a quote exactly 5 seconds old would be
+    needed (sensors/impl/quote_hazard_rate.py, update). A feature that is not
+    ready keeps the gate off and the signal back (signals/horizon_engine.py),
+    so this is enough by itself. No alert reports it.
+2 F-C23-4 stays closed. Its cause reads "not established" instead of "gated
+  off by spec". F-R8-22 carries the defect to B7.
+3 D-309 item 6 is wrong. At about 7 entries a day, an IC of 0.05, two-sided
+  5% and 80% power need about 3,143 independent entries, so about 450 days;
+  with the test that was used (one IC per day, standard deviation about 0.45
+  over days) about 640 days. With 250 days the power is about 42% with that
+  test. The number of days for the next test follows RDY-2 and STR-3.
+4 Unchanged: no alpha passed feasibility, campaign 14E closed without a
+  switch-on, counter N stays 5. This entry says nothing about whether any
+  strategy has an edge.
+Supersedes: D-309 item 6; the cause stated in D-309 items 3 and 5 for
+sig_inventory_revert_v1.
+END D-313
+
+BEGIN D-314
+D-314 — How the lock enters the repository; older findings
+
+Decided by the operator, 2026-12-24 (production review, chat 2).
+Evidence: census PR2-0 at 025bd0be, all values matched.
+1 Two steps. LOCK-1 brings the documents. LOCK-2 changes only the standing
+  contract, to version 11, because the contract changes only through its own
+  rung (contract version 10, lines 9-10).
+2 Both are recorded in phase14e_calibration.md and LEDGER_14E.md. The new plan
+  and ledger for B0 to B7 bind from the merge of LOCK-2.
+3 The test counts of T-29 (5706 passed, 44 skipped, 2 xfailed) are confirmed
+  by the pre capture of LOCK-1. A difference is a STOP.
+4 B0, step 1, reads 55 older findings in full and gives each a campaign or
+  closes it with a reason: the 48 open rows of P-14E_findings_register.csv and
+  the 7 unresolved review threads of PR #323, comments 4780549748,
+  4810927111, 4810927113, 4810927120, 4868120416, 4868120421 and 4903334304.
+  They are not part of the 206. B1 does not start before that.
+Supersedes: none.
+Pre-registered prediction (LOCK-1), against the pre capture:
+Changes: 37 files. New in production/ (22): the book, the handover model, the
+review plan, R1 to R7, the five pages of R8, its four instructions, SHA256SUMS
+over these 19, findings.csv and build-plan.md; LEDGER_PROD.md and two
+captures. Changed: decisions.md 4142 -> 4324 LF; phase14e_calibration.md 76 -> 78
+LF; nine older sheets, two lines each at the top; LEDGER_14E.md.
+Holds: every field of the baseline capture (full 5706 passed, 44 skipped,
+2 xfailed; determinism 148; parity 64 constants, changed 0; fingerprint
+261f203f547c04adc3faeca4132fc3f5057deed3bcb223ff7304677e39e1ba97); prepush 5685
+passed, 5 skipped, 61 deselected, 1 xfailed; -n 4 5685 passed; mypy 260 source
+files; lint-imports 2 kept, 0 broken; universe 1 passed; ruff format 842 files;
+counter N 5; config register sha256
+05e2293c8a4e9025a04d89aa38495f09d4ffeb6eea4a6cd88e733329a82489fa; contract
+version 10 and hooks unchanged.
+Mechanism: documentation. The one Python file lies under docs/, where no check
+and no test reads it.
+END D-314
+
+BEGIN D-315
+D-315 — Claude may read a pinned source snapshot
+
+Decided by the operator, 2026-12-23 for the review; extended to campaigns B0
+to B7 on 2026-12-24 (production review, chat 2).
+1 The operator exports it with git archive from one named commit into
+  %USERPROFILE%\feelies-probes\. Its SHA-256 and the commit id stored in the
+  zip are checked before use.
+2 Claude only reads, searches, parses and hashes. Claude does not run platform
+  code from it and changes nothing in it. The executor does all edits, tests
+  and captures.
+3 Every statement from it names the commit, file and line. For a step the
+  executor prints the cited lines at the step's base before any commit. If
+  they differ, the repository wins.
+4 A snapshot holds no market data and no secrets. The closed window
+  2026-07-23 to 2026-10-30 stays unread.
+Supersedes: none. The playbook records it at its next version.
+END D-315
+
+BEGIN D-316
+D-316 — main changes after each campaign
+
+Decided by the operator, 2026-12-23 (R7, component 4, option A; REL-1).
+1 Steps are merged into arch/exec, as before. After each campaign the operator
+  merges arch/exec into main: full check run, all review threads answered,
+  tiers 1 to 3 of the tests green as far as they exist.
+2 PR #323 stays a draft until B0 closes. Then the operator merges it, and a
+  new standing draft PR from arch/exec to main opens, because the check runs
+  of arch/exec start through it.
+3 PAPER and LIVE run only from a tagged version on main. Going back means
+  running the tag before, never during a session with an open position.
+Supersedes: D-309 item 7, for PR #323 only, from the close of B0.
+END D-316
+
+BEGIN D-317
+D-317 — Contract version 11 for campaigns B0 to B7 (LOCK-2)
+
+Decided by the operator, 2026-12-24 and 2026-12-25 (production review, chat 2).
+Evidence: version 10, sha256
+026636318903194e239d6649b0dfdac5c5e9e2db55d05e98e2ed41e91ba06162; the book;
+D-310 to D-316.
+1 .cursor/rules/exec-guardrail.mdc version 11 replaces version 10. It binds
+  from the merge of LOCK-2. Version 10 binds LOCK-2 itself.
+2 Kept unchanged: merge gates and guard of 1350 s, CI watch threshold 92.84,
+  long-run method, closed window, stamps, engine independence, the limit of 3
+  merged steps per chat.
+3 Added for the build: PAPER and LIVE stay off until B6 is closed; no strategy
+  result as a reason; no backtest of a day that is not cached; a broken version
+  for every safety rule; how a finding is closed; one merge at a time across
+  both tracks; pins move only in B1 to B5; new plan, ledger and gap list; main
+  changes only at the close of a campaign.
+4 Settled from the 14E ledger and decisions: F-C20-3 (moot, that plan is
+  closed), F-C21-1 (version in the body), F-T24c-2 (draft against commit),
+  F-T24s-1 (no amend; a second spec commit), F-T24w-2 (when the profile is
+  refreshed), and the addition to G3 from D-278.
+5 Taken over from practice: cited lines are printed before the spec commit
+  (D-315); ruff before each code commit; the pre capture is held outside during
+  the post capture; the hook sentinel after every update of the executor's app
+  (D-272); quoting and JSON rules for PowerShell 5.1.
+6 Counter N stays 5. A run of an alpha configuration that is not registered is
+  a STOP, because the counter reads LEDGER_14E.md only.
+Supersedes: contract version 10 (D-264, D-267).
+END D-317
+
+BEGIN D-318
+D-318 — The older findings: 67, not 55; where each one goes (B0-1)
+
+Decided by the operator, 2026-12-26 (production review, chat 2; option A, and
+the list).
+Evidence: P-14E_findings_register.csv; D-309; the ledgers; the source at
+025bd0bec67821c005c07f0387c47467f2230808, read and not run.
+1 Correction. Page R7 of the review says that the 12 entries carried into
+  campaign 14E were closed by D-309 item 5. D-309 names none of them, and
+  LEDGER_14E.md names none. So 60 rows of the register are open, not 48:
+  BACKLOG 25, CARRIED-PAPER-LIVE 19, OPERATOR-POLICY 4 and CARRIED-14E 12. With
+  the 7 review threads of PR #323 that makes 67. This holds wherever D-314 item
+  4, page R7 or section 26 of the book says 48 or 55. The frozen pages stay as
+  they are.
+2 Each of the 67 has one line in production/older-findings.csv: 38 are placed
+  in a campaign and have a row in findings.csv; 29 are closed there with a
+  reason. That file is the last state of the register. The register itself
+  stays as generated.
+3 Two rows of the register were closed before and never updated: F-P39-1 by
+  D-208, F-P51-1 by D-227.
+4 New SAFETY rows: F-P23g-9 (B4), PR323-4903334304 (B3) and F-P23c-l (Later;
+  ARC-7 refuses portfolio strategies in paper and live).
+5 Three tooling findings of recent rungs get a row in B0: F-C24-1, F-LOCK1-1
+  and F-LOCK2-1. findings.csv then has 247 rows, 77 of them SAFETY.
+6 B0 gets the rung B0-10 for the hook guard. The operator alone runs push and
+  merge, before and after it.
+7 The threads on GitHub are answered and resolved when their row is closed, at
+  the latest at the close of B0 (D-316).
+Supersedes: D-314 item 4 for the number and the list of findings. B1 still does
+not start before all of them are placed.
+END D-318
+
 ### D-66 pre-registered prediction
 
 ```

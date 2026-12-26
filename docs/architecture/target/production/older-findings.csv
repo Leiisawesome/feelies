@@ -1,0 +1,68 @@
+id,text,source,state_before,disposition,campaign,safety,rule_or_reason
+F-C16-1,"The reject reason in exit forensics misses rejections that were issued for the order, not the signal (exit_attribution.py, _reject_reason).",D-257; LEDGER.md 39427,CARRIED-14E,PLACED,B7,no,RUN-5 needs the reason for every refusal
+F-C16-12,Two tests in test_p40_rail.py fail when the temp folder is on another drive than the repository.,D-264; LEDGER.md 40002,CARRIED-14E,PLACED,B0,no,"Test repair, B0-8"
+F-C17-1,The hook guard reads across line ends and blocks harmless commands.,D-272,BACKLOG,PLACED,B0,no,"Guard step, B0-10"
+F-C17-2,The hook guard blocks harmless reads that contain the word merge.,D-272,BACKLOG,PLACED,B0,no,"Guard step, B0-10"
+F-D1-3,Order ids change when the number of stocks in a run changes.,"decisions.md, findings table",BACKLOG,PLACED,B2,no,ORD-10
+F-P13,Research results from before the causal calibration (P-13) must be run again before they are used.,"decisions.md, findings table",CARRIED-14E,CLOSED,,,"No result from that time is used; every verdict needs a new sheet and new days (STR-1, RDY-2)"
+F-P13b,A test for two strategies on one stock is marked as expected to fail and waits for wiring that S2 refuses.,"decisions.md, findings table",CARRIED-PAPER-LIVE,PLACED,B4,no,ARC-6 refuses that setup at build; the test is replaced then
+F-P22a2f,The simulator rejects a market order on a crossed or locked quote.,"decisions.md, findings table",BACKLOG,CLOSED,,,Same as F-R2-24 (B2)
+F-P22a2h,The nightly CI run did not cover arch/exec.,LEDGER.md 31166,CARRIED-PAPER-LIVE,CLOSED,,,"Solved: the nightly dispatcher on main runs it (D-125, D-264)"
+F-P23a2-2,Order and broker messages carry the wrong clock in five known places; the broker adapter is one of them.,LEDGER.md 33149,CARRIED-PAPER-LIVE,PLACED,B5,no,"DAT-5, FIL-1; the portfolio places are refused by ARC-7"
+F-P23a2-9,19 test fixtures published fills before the clock reached them.,LEDGER.md 33184,CARRIED-PAPER-LIVE,CLOSED,,,Solved in the same step: the fixture clocks were moved (LEDGER.md 33184)
+F-P23b-c,"Order ids come from one running number, so any earlier event changes all later ids.","decisions.md, findings table",CARRIED-PAPER-LIVE,PLACED,B2,no,ORD-10. The random fills no longer depend on it (D-276)
+F-P23b2-16,The broker adapter does not record when a fill report arrived; the field stays 0.,LEDGER.md 32651,CARRIED-PAPER-LIVE,PLACED,B5,no,"FIL-1, ORD-2"
+F-P23b2-17,Risk checks ignore working orders and fills that are not reported yet.,LEDGER.md 32656,CARRIED-PAPER-LIVE,CLOSED,,,Same as F-R5-1 (B4)
+F-P23b2-18,The delay of fill reports is off by default; switching it on moves pinned results.,LEDGER.md 32660,OPERATOR-POLICY,PLACED,B2,no,Policy is decided by SIM-5; the move is a declared break
+F-P23b3-2,In the simulator an aggressive order may use a quote from before it reached the market; a resting order may not.,LEDGER.md 32964,CARRIED-PAPER-LIVE,PLACED,B2,no,SIM-2
+F-P23b3-4,A fill does not say whether it was maker or taker.,LEDGER.md 32969,BACKLOG,PLACED,B1,no,FIL-1
+F-P23c-c,A timer that exists only in backtest differs from the one used live.,"decisions.md, findings table",CARRIED-PAPER-LIVE,CLOSED,,,Settled by DAT-4 and ENG-5: one clock signal in every mode (B1)
+F-P23c-f,"Signal quality is measured from the decision time, not from the time an order could act. That makes it look better than it is.","decisions.md, findings table",CARRIED-14E,PLACED,B7,no,"RUN-5, STR-4"
+F-P23c-g,No current data set with several stocks produces orders.,"decisions.md, findings table",CARRIED-14E,CLOSED,,,Same need as F-R6-13; the sample comes by RDY-1 and RDY-2 (B7)
+F-P23c-i,The live idle signal comes every second and could drive a timer.,"decisions.md, findings table",CARRIED-PAPER-LIVE,CLOSED,,,Settled by DAT-4 (B1)
+F-P23c-l,"Portfolio strategies: when one leg is refused, the other legs are still sent; reducing legs skip the check.","decisions.md, findings table",CARRIED-14E,PLACED,Later,yes,ARC-7 refuses portfolio strategies in paper and live
+F-P23c-m,Measured delays from signal to order: 1 to 6 seconds.,"decisions.md, findings table",CARRIED-14E,CLOSED,,,"A measurement, no defect; PLN-11 now sets the limit of 5 seconds"
+F-P23d-f,"Many readers use running numbers that depend on event counts, not on content.",LEDGER.md 31523,BACKLOG,PLACED,B2,no,"ORD-10, LOG-4"
+F-P23d-g,Five places create order ids that do not depend on what caused the order.,LEDGER.md 31529,BACKLOG,PLACED,B2,no,ORD-10
+F-P23e-4,One test fails after every source change until the profile is refreshed.,"decisions.md, findings table",BACKLOG,CLOSED,,,"Handled by the contract, version 11, section Commands"
+F-P23e-7,Paper and live never calibrate the regime engine.,"decisions.md, findings table",CARRIED-PAPER-LIVE,CLOSED,,,Same as F-R1-40 and F-R4-21 (B6)
+F-P23e-8,No minimum number of quotes for fitting the regime engine per stock.,"decisions.md, findings table",CARRIED-14E,PLACED,B7,no,"SES-6, BLD-5"
+F-P23e-9,The setting per_symbol_calibration has no effect where it is set; the platform overrides it.,"decisions.md, findings table",CARRIED-14E,PLACED,B7,no,SIM-9 asks that a setting without effect is refused
+F-P23f-2,In paper the decision times count from the start of the program.,"decisions.md, findings table",CARRIED-PAPER-LIVE,CLOSED,,,Same as F-R1-36 and F-R4-20 (B6)
+F-P23f-9,One day's result changes a lot when the decision times shift by seconds.,"decisions.md, findings table",CARRIED-14E,CLOSED,,,Same as F-R6-17; STR-4 averages over ten shifts (B7)
+F-P23g-13,"Exposure cap, same item as F-P23g-9.","decisions.md, findings table",OPERATOR-POLICY,CLOSED,,,Same as F-P23g-9
+F-P23g-14,A trade could use up a decision time without producing a signal.,"decisions.md, findings table",BACKLOG,CLOSED,,,Solved in the code (orchestrator.py 4040-4044)
+F-P23g-2,The last decision time of a day needs a clear end-of-session event.,"decisions.md, findings table",OPERATOR-POLICY,PLACED,B1,no,"DAT-4, SES-5, SES-7"
+F-P23g-9,"The exposure cap per strategy looks only at what is held, not at the new order. A first order of 2.4 to 2.9 times the cap passes.","decisions.md, findings table",OPERATOR-POLICY,PLACED,B4,yes,"LIM-1, LIM-11"
+F-P23g2-12,Copying feature state at every decision costs time in runs with many stocks.,LEDGER.md 32472,BACKLOG,PLACED,B7,no,RUN-2
+F-P24-10,Two strategies on one stock can create the same id for a forced exit; the second exit is dropped.,LEDGER.md 33462,CARRIED-PAPER-LIVE,PLACED,B3,no,EXI-2: the old exit authors are removed in B3
+F-P24-11,The code that creates portfolio orders exists twice.,LEDGER.md 33467,CARRIED-PAPER-LIVE,PLACED,Later,no,ARC-7
+F-P39-1,The test hook did not check stage tags.,LEDGER.md 33955,BACKLOG,CLOSED,,,Solved by D-208 (step P-39c); the register was not updated
+F-P51-1,The fate of 13 refused entries was not traced.,LEDGER.md 35629,BACKLOG,CLOSED,,,Solved by D-227: none became an order; the register was not updated
+F-P52-1,Counts of refused orders overlap: one refusal can be counted under two reasons.,LEDGER.md 35951,BACKLOG,PLACED,B7,no,RUN-5
+F-P52-4,Assumption about one battery member until stage E is proven.,LEDGER.md 35946,BACKLOG,CLOSED,,,Expired: stage.txt is E and the battery passes
+F-P52-5,A comment in core/order_admission.py says nothing reads the token; that is no longer true.,LEDGER.md 35948,BACKLOG,PLACED,B3,no,Corrected when B3 changes that code
+F-P59-2,The header of the broken test engines names an old count (B1 to B14).,LEDGER.md 36390,BACKLOG,PLACED,B3,no,Corrected when B3 extends the battery
+F-P95-3,A test of the comparison tool depends on an empty cache and is fragile.,LEDGER.md 37728,BACKLOG,PLACED,B3,no,The comparison with the old exits ends in B3
+F-P95m-1,A merge report named a wrong time limit (1215 instead of 1350 s).,LEDGER.md 38038,BACKLOG,CLOSED,,,A record error; the contract has the right value
+F-P99a-1,A resting entry blocked new entries for 36 minutes.,LEDGER.md 38037,CARRIED-14E,CLOSED,,,Same as F-R2-33 and F-R1-29; PLN-3 and PLN-7 (B2)
+F-P99b-1,PowerShell drops an empty marker in a command.,LEDGER.md 38636,BACKLOG,CLOSED,,,"Handled by the contract, section Reports"
+F-P99b-2,Two pinned results are equal on one test day.,LEDGER.md 38655,CARRIED-14E,CLOSED,,,"An observation, no defect"
+F-S1a,"The simulator's delays are guesses, not measured.","decisions.md, findings table",CARRIED-PAPER-LIVE,PLACED,B2,no,"SIM-5, SIM-9: 100 ms, marked ASSUMED until measured"
+F-S1b,"Aggressive fills become known at the first quote after they happen, up to 3.1 s late.","decisions.md, findings table",CARRIED-PAPER-LIVE,PLACED,B2,no,SIM-5: the report has its own delay
+F-T10-2,A text in the battery scenarios contradicts decision D-233.,LEDGER.md 36078,BACKLOG,PLACED,B3,no,Corrected when B3 extends the battery
+F-T13-1,A battery helper builds a position id from the wrong number; harmless today.,LEDGER.md 37004,BACKLOG,PLACED,B3,no,Corrected when B3 extends the battery
+F-T14-1,A command that goes to the background is lost.,LEDGER.md 37399,CARRIED-PAPER-LIVE,CLOSED,,,"Handled by the contract, long-run method"
+F-T15p-1,Leftover worktree folders could not be deleted.,LEDGER.md 37549,BACKLOG,CLOSED,,,The repository moved to D: (D-263); the census showed one worktree
+F-T15p-2,One battery member takes 135 s.,LEDGER.md 37552,BACKLOG,CLOSED,,,Same as F-R6-5 (B0-8)
+F-T15p-3,A log shows normal messages as errors.,LEDGER.md 37555,BACKLOG,CLOSED,,,Handled by the contract: the exit file decides
+F-T1a,Paper only warns when the live port is set and does not check the account.,"decisions.md, findings table",CARRIED-PAPER-LIVE,CLOSED,,,Same as F-R1-8 (B6); SES-2
+F-T1c,Old captures included live network tests.,"decisions.md, findings table",CARRIED-PAPER-LIVE,CLOSED,,,A fact about old records; those tests are opt-in since T-1
+F-T6b-1,The script that counts modules is not covered by the capture's fingerprint.,LEDGER.md 35151,BACKLOG,CLOSED,,,"Accepted: no gate reads that block, and baseline.py says so"
+PR323-4780549748,"The capture check reads only LEDGER.md, not the newer ledgers.","PR #323, comment 4780549748",PR #323 thread,PLACED,B0,no,B0-4
+PR323-4810927111,The hook guard misses a gh command with a flag between its two words.,"PR #323, comment 4810927111",PR #323 thread,PLACED,B0,no,"Guard step, B0-10"
+PR323-4810927113,The hook guard misses a command after an option it does not know.,"PR #323, comment 4810927113",PR #323 thread,PLACED,B0,no,"Guard step, B0-10"
+PR323-4810927120,The hook guard misses a push when the arguments come before the program name.,"PR #323, comment 4810927120",PR #323 thread,PLACED,B0,no,"Guard step, B0-10"
+PR323-4868120416,The power calculation divides by zero when all days are equal.,"PR #323, comment 4868120416",PR #323 thread,PLACED,B7,no,STR-3
+PR323-4868120421,"A test with a single day always passes, because it sees no uncertainty.","PR #323, comment 4868120421",PR #323 thread,PLACED,B7,no,STR-4
+PR323-4903334304,An exit policy with NaN or infinity as target or ceiling loads; the error comes only when a position is open.,"PR #323, comment 4903334304",PR #323 thread,PLACED,B3,yes,EXI-1
