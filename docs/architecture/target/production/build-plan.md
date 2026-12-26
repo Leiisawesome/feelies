@@ -72,7 +72,7 @@ Fixed first steps and side work:
 
 | Rung | Stage | Lands | Gate | Parity |
 |---|---|---|---|---|
-| B0-1 | groundwork | open. The 67 older findings (D-318) read in full: each gets a campaign and a row in findings.csv, or is closed with a reason in older-findings.csv. Closes F-R3-22 and F-R6-6 by reference to D-312 and D-313. | operator | hold |
+| B0-1 | groundwork | DONE (merged e282d6fd438ad4b3b3e7e2a27a56e6bc788b06f3, PR #345). The 67 older findings (D-318) read in full: each gets a campaign and a row in findings.csv, or is closed with a reason in older-findings.csv. Closes F-R3-22 and F-R6-6 by reference to D-312 and D-313. | operator | hold |
 | B0-2 | safety | open. PAPER refuses to start (PAP-1). | operator | hold |
 | B0-3 | safety | open. No download by itself; the closed window refused by the loader (RDY-6). Closes F-R8-21. | operator | hold |
 | B0-4 | tooling | open. The ledger tests cover LEDGER_PROD.md. Closes PR323-4780549748. | operator | hold |
@@ -106,7 +106,7 @@ BASELINE IMPACT:  hold
 DELETES:          none
 NET DELTA:        no module, no public symbol
 ROLLBACK:         git revert -m 1 <merge>
-STATUS:           open
+STATUS:           DONE (merged e282d6fd438ad4b3b3e7e2a27a56e6bc788b06f3, PR #345)
 
 STEP:             B0-2 PAPER refuses to start
 CLOSES:           rule PAP-1; no row of the 206

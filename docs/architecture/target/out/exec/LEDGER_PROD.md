@@ -172,3 +172,85 @@ stamp continues the entry. No entry is changed after its merge except by its sta
                  configuration run this rung.
   FINDINGS:      F-R3-22 CLOSED D-312.
                  F-R6-6 CLOSED D-313.
+
+  NOTES:         stamp B0-1s issued from Claude
+                 chat 2 of the Feelies production
+                 review (D-263). The original CI,
+                 MERGE, BUGBOT and CI WATCH lines
+                 above are left as written.
+                 Deviation, not named in the entry
+                 above: the progress checks of the
+                 long runs were not saved; the
+                 report of the session names this.
+                 Gate G3 was not met as written.
+                 PR #345 carries seven comments by
+                 cursor that are service notices
+                 without a finding (8088006686,
+                 8088623951, 8089152154,
+                 8089152680, 8090425320,
+                 8090759657, 8090966392): the
+                 usage limit was reached, then
+                 Bugbot was switched off in the
+                 linked account. The operator
+                 accepted them once, for PR #345
+                 only, by running the merge. The
+                 decision entry follows in the spec
+                 commit of the next rung (D-319).
+                 The operator changed the Bugbot
+                 account on 2026-12-26; Bugbot then
+                 reviewed the unchanged head.
+                 No capture (contract version 11,
+                 lines 54-55). Merge evidence
+                 %USERPROFILE%\feelies-probes\B0-1-M\,
+                 B0-1-T20261226-192716\ and
+                 B0-1-R\; stamp evidence
+                 %USERPROFILE%\feelies-probes\B0-1s\.
+  CI:            PR-head run 51917851519 at
+                 59275c4c2a77d77af38af77f0103ec0a844b1e32
+                 (check 634 s). Tests:
+                 5685 passed in 556.64 s.
+                 Determinism:
+                 148 passed in 7.01 s.
+                 Merge run 51941578885 at
+                 e282d6fd438ad4b3b3e7e2a27a56e6bc788b06f3
+                 (check 1147 s). Tests:
+                 5685 passed in 1043.48 s.
+                 Determinism:
+                 148 passed in 11.17 s.
+                 No dispatch.
+  MERGE:         RESULT SHA
+                 e282d6fd438ad4b3b3e7e2a27a56e6bc788b06f3,
+                 parents
+                 150e180148c77e953d69dc9a93f26a35ca469199
+                 then
+                 59275c4c2a77d77af38af77f0103ec0a844b1e32,
+                 tree
+                 f76dde8275114948d775edfbe5528554251588f0,
+                 ahead_by 5.
+                 PR #345 exec/B0-1 -> arch/exec,
+                 merged 2026-12-26T11:31:54Z. On
+                 head 59275c4c: G1, G2, G4 and G5
+                 PASS; G3 accepted by the operator
+                 as in NOTES. G5 read by GraphQL
+                 (totalCount 0). Merge run
+                 51941578885 as in CI above. PR
+                 #323 open, draft, head e282d6fd;
+                 threads 9, unresolved 7.
+  BUGBOT:        Cursor Bugbot on 59275c4c: two
+                 check runs neutral, it could not
+                 run (07:50Z, 08:25Z); check run
+                 160591673560 completed success
+                 (11:29Z), no issues found. Reviews
+                 1 (by cursor, without a finding),
+                 review comments 0.
+  CI WATCH:      PR-head (run 51917851519) 634
+                 s, ratio 556.64 / 7.01 =
+                 79.4066; merge-head (run
+                 51941578885) 1147 s, ratio 1043.48
+                 / 11.17 = 93.4181. Mean 86.1279.
+                 Mean above 92.84 (D-293): false;
+                 the merge-head ratio alone is
+                 above it. Any check duration above
+                 1350 s (guard 1350 s, 90% of the
+                 check job's 25 minute timeout):
+                 false (634 s, 1147 s). fired no.
