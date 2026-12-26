@@ -4216,6 +4216,38 @@ D-310 to D-316.
 Supersedes: contract version 10 (D-264, D-267).
 END D-317
 
+BEGIN D-318
+D-318 — The older findings: 67, not 55; where each one goes (B0-1)
+
+Decided by the operator, 2026-12-26 (production review, chat 2; option A, and
+the list).
+Evidence: P-14E_findings_register.csv; D-309; the ledgers; the source at
+025bd0bec67821c005c07f0387c47467f2230808, read and not run.
+1 Correction. Page R7 of the review says that the 12 entries carried into
+  campaign 14E were closed by D-309 item 5. D-309 names none of them, and
+  LEDGER_14E.md names none. So 60 rows of the register are open, not 48:
+  BACKLOG 25, CARRIED-PAPER-LIVE 19, OPERATOR-POLICY 4 and CARRIED-14E 12. With
+  the 7 review threads of PR #323 that makes 67. This holds wherever D-314 item
+  4, page R7 or section 26 of the book says 48 or 55. The frozen pages stay as
+  they are.
+2 Each of the 67 has one line in production/older-findings.csv: 38 are placed
+  in a campaign and have a row in findings.csv; 29 are closed there with a
+  reason. That file is the last state of the register. The register itself
+  stays as generated.
+3 Two rows of the register were closed before and never updated: F-P39-1 by
+  D-208, F-P51-1 by D-227.
+4 New SAFETY rows: F-P23g-9 (B4), PR323-4903334304 (B3) and F-P23c-l (Later;
+  ARC-7 refuses portfolio strategies in paper and live).
+5 Three tooling findings of recent rungs get a row in B0: F-C24-1, F-LOCK1-1
+  and F-LOCK2-1. findings.csv then has 247 rows, 77 of them SAFETY.
+6 B0 gets the rung B0-10 for the hook guard. The operator alone runs push and
+  merge, before and after it.
+7 The threads on GitHub are answered and resolved when their row is closed, at
+  the latest at the close of B0 (D-316).
+Supersedes: D-314 item 4 for the number and the list of findings. B1 still does
+not start before all of them are placed.
+END D-318
+
 ### D-66 pre-registered prediction
 
 ```
